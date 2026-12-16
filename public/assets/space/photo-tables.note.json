@@ -1,0 +1,8 @@
+{
+  "name": "photo-tables",
+  "source": "https://unsplash.com/photos/D3A_wvzM6bA",
+  "credit": "Photo by Hichem Loualiche on Unsplash",
+  "license": "Unsplash License (free to use, attribution appreciated)",
+  "placeholder": true,
+  "note": "Sourced reference asset for the LikeBirds concept; swap with an owned asset later."
+}

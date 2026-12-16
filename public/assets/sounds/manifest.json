@@ -1,0 +1,41 @@
+{
+  "updatedAt": 1797461690716,
+  "clips": [
+    {
+      "id": "chirp-soft",
+      "title": "Smart bird chirp",
+      "intensity": "soft",
+      "file": "sounds/chirp-soft.mp3",
+      "durationMs": 371,
+      "credit": "Smart Bird Chirp by qubodup on Freesound",
+      "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://freesound.org/people/qubodup/sounds/812035/",
+      "preview": "Freesound HQ preview mp3",
+      "placeholder": true
+    },
+    {
+      "id": "nightingale-medium",
+      "title": "Nightingale phrase",
+      "intensity": "medium",
+      "file": "sounds/nightingale-medium.mp3",
+      "durationMs": 2616,
+      "credit": "Nightingale 09 by qubodup on Freesound",
+      "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://freesound.org/people/qubodup/sounds/854973/",
+      "preview": "Freesound HQ preview mp3",
+      "placeholder": true
+    },
+    {
+      "id": "robin-heavy",
+      "title": "European robin song",
+      "intensity": "heavy",
+      "file": "sounds/robin-heavy.mp3",
+      "durationMs": 3340,
+      "credit": "Songbirds - European Robin by TheKingOfGeeks360 on Freesound",
+      "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://freesound.org/people/TheKingOfGeeks360/sounds/855901/",
+      "preview": "Freesound HQ preview mp3",
+      "placeholder": true
+    }
+  ]
+}

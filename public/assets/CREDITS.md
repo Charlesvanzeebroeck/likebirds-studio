@@ -25,3 +25,11 @@ Every image stored in `public/assets/` is listed in `manifest.json` with its cre
 Bewick engravings: Thomas Bewick, *A History of British Birds* (1809), public domain, via Wikimedia Commons.
 Photos and textures: Unsplash License (free to use, attribution appreciated), via unsplash.com.
 Fonts: SIL Open Font License 1.1, via Fontsource.
+
+## Sound clips (birdsong punctuation)
+
+- **chirp-soft** — Smart Bird Chirp by qubodup on Freesound. Licence: http://creativecommons.org/publicdomain/zero/1.0/. Source: https://freesound.org/people/qubodup/sounds/812035/ (Freesound HQ preview mp3; placeholder until the final sound edit).
+- **nightingale-medium** — Nightingale 09 by qubodup on Freesound. Licence: http://creativecommons.org/publicdomain/zero/1.0/. Source: https://freesound.org/people/qubodup/sounds/854973/ (Freesound HQ preview mp3; placeholder until the final sound edit).
+- **robin-heavy** — Songbirds - European Robin by TheKingOfGeeks360 on Freesound. Licence: http://creativecommons.org/publicdomain/zero/1.0/. Source: https://freesound.org/people/TheKingOfGeeks360/sounds/855901/ (Freesound HQ preview mp3; placeholder until the final sound edit).
+
+Sound clips are one-shot punctuation, not ambience. The tools default to muted and export silent unless sound is switched on.

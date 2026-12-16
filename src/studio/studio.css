@@ -64,6 +64,21 @@
 .studio-toast.is-on { opacity: 1; transform: none; }
 .studio-toast[data-kind='error'] { background: var(--s-error); }
 
+/* Sound panel (birdsong punctuation, muted by default) */
+.studio .sound-panel { display: grid; gap: 8px; }
+.studio .sound-panel__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.studio .sound-panel__state { font-size: 11px; }
+.studio .sound-panel__grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.studio .sound-panel__actions { gap: 6px; }
+.studio .sound-panel__actions button { min-height: 26px; padding: 0 8px; font-size: 11px; }
+.studio .sound-panel__note { font-size: 11px; line-height: 1.35; }
+.studio .sound-markers { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.studio .sound-marker { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; padding: 4px 6px; border: 1px solid var(--s-line); border-radius: var(--s-radius); background: var(--s-paper); font-size: 11px; }
+.studio .sound-marker__time, .studio .sound-marker__play, .studio .sound-marker__remove { min-height: 22px !important; padding: 0 6px !important; font-size: 11px !important; }
+.studio .sound-marker__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.studio .sound-marker__tools { gap: 4px; flex-wrap: nowrap; }
+.studio .sound-marker-empty { font-size: 11px; }
+
 /* Tool layout: stage left, controls right (Charles's tool pattern) */
 .studio-tool { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--s-4); align-items: start; }
 .studio-tool > .studio-tool__controls { order: 2; }
