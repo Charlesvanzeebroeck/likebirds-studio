@@ -1,0 +1,39 @@
+---
+/**
+ * Renders a library asset by name, or a clearly marked grey placeholder box when the
+ * asset is not in the library yet. Stand-ins are flagged with a small label.
+ */
+import { resolveAsset } from '../../lib/assets';
+interface Props {
+  name: string;
+  alt: string;
+  ratio?: string;          // CSS aspect-ratio for the placeholder / crop, e.g. "4/5"
+  class?: string;
+  fit?: 'cover' | 'contain';
+  treatment?: 'photo' | 'engraving' | 'none';
+  loading?: 'lazy' | 'eager';
+}
+const { name, alt, ratio, class: cls, fit = 'cover', treatment = 'none', loading = 'lazy' } = Astro.props;
+const a = resolveAsset(name);
+const url = a ? `/assets/${a.file}?v=${a.updatedAt}` : null;
+---
+{url ? (
+  <figure class:list={['lb-asset', `lb-asset--${treatment}`, cls]} style={ratio ? `aspect-ratio:${ratio}` : undefined}>
+    <img data-asset={name} src={url} alt={alt} loading={loading} width={a?.width} height={a?.height} style={`object-fit:${fit}`} />
+    {a?.standIn && <span class="lb-asset__flag">Stand-in image</span>}
+  </figure>
+) : (
+  <figure class:list={['lb-asset', 'lb-asset--missing', cls]} style={`aspect-ratio:${ratio ?? '4/3'}`} data-asset={name} role="img" aria-label={`[placeholder] ${alt}`}>
+    <span class="lb-asset__missing">[placeholder] {name}</span>
+  </figure>
+)}
+<style>
+  .lb-asset { position: relative; margin: 0; overflow: hidden; background: var(--lb-color-paper-alt); }
+  .lb-asset img { display: block; width: 100%; height: 100%; }
+  .lb-asset--photo img { filter: var(--lb-photo-filter) var(--lb-film-filter); }
+  .lb-asset--engraving { background: transparent; }
+  .lb-asset--engraving img { mix-blend-mode: multiply; }
+  .lb-asset--missing { display: grid; place-items: center; border: 1px dashed var(--lb-color-rule); }
+  .lb-asset__missing, .lb-asset__flag { font: 500 12px/1.3 var(--lb-font-mono); letter-spacing: 0.04em; color: var(--lb-color-ink-muted); padding: 8px; text-align: center; }
+  .lb-asset__flag { position: absolute; left: 8px; bottom: 8px; background: var(--lb-color-paper); padding: 2px 6px; }
+</style>

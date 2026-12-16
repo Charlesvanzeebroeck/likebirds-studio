@@ -1,0 +1,40 @@
+---
+/** One side of the two-way exchange: what a member gives and what they want to learn. */
+import Asset from './Asset.astro';
+interface Props {
+  member: { id: string; data: { name: string; work: string; gives: string[]; seeks: string[]; side?: string; portrait?: string; optIn: boolean } };
+  quote?: { text: string; name: string };
+  class?: string;
+}
+const { member, quote, class: cls } = Astro.props;
+const m = member.data;
+const showPortrait = m.optIn && m.portrait;
+---
+<article class:list={['lb-exchange', cls]} data-side={m.side} data-member={member.id}>
+  <div class="lb-exchange__inner">
+  {showPortrait ? <Asset name={m.portrait!} alt={`Portrait of ${m.name}`} ratio="var(--lb-crop-card)" treatment="photo" class="lb-exchange__portrait" /> : <Asset name={`portrait-${member.id}`} alt={`Portrait of ${m.name}`} ratio="4/5" class="lb-exchange__portrait" />}
+  <div class="lb-exchange__body">
+    <h3 class="lb-display-m">{m.name}</h3>
+    <p class="lb-small lb-muted">{m.work}</p>
+    <div class="lb-exchange__lists">
+      <div><p class="lb-label">Brings to the table</p><ul class="lb-exchange__chips" data-list="gives">{m.gives.map((g) => <li data-chip>{g}</li>)}</ul></div>
+      <div><p class="lb-label">Wants to learn</p><ul class="lb-exchange__chips" data-list="seeks">{m.seeks.map((g) => <li data-chip>{g}</li>)}</ul></div>
+    </div>
+    {quote && <blockquote class="lb-exchange__quote"><p>“{quote.text}”</p><footer class="lb-small">{quote.name}</footer></blockquote>}
+  </div>
+  </div>
+</article>
+<style>
+  .lb-exchange { container-type: inline-size; }
+  .lb-exchange__inner { display: grid; gap: var(--lb-space-5); align-content: start; }
+  /* Wide column: portrait beside the text instead of above it. */
+  @container (min-width: 34rem) { .lb-exchange__inner { grid-template-columns: 2fr 3fr; gap: var(--lb-space-6); } }
+  .lb-exchange__inner > :global(.lb-exchange__portrait) { max-width: 18rem; }
+  @container (min-width: 34rem) { .lb-exchange__inner > :global(.lb-exchange__portrait) { max-width: none; } }
+  .lb-exchange__body { display: grid; gap: var(--lb-space-3); }
+  .lb-exchange p { margin: 0; }
+  .lb-exchange__lists { display: grid; gap: var(--lb-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+  .lb-exchange__chips { list-style: none; margin: var(--lb-space-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--lb-space-2); }
+  .lb-exchange__chips li { border: var(--lb-line-hairline) solid var(--lb-color-ink); border-radius: var(--lb-radius-pill); padding: var(--lb-space-1) var(--lb-space-3); font-size: var(--lb-type-small-size); }
+  .lb-exchange__quote { margin: 0; border-left: var(--lb-line-rule-strong) solid var(--lb-color-ink); padding-left: var(--lb-space-4); }
+</style>

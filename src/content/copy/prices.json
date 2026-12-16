@@ -1,0 +1,33 @@
+{
+  "label": "Memberships (excl. VAT)",
+  "items": [
+    {
+      "label": "Fly-in Day",
+      "value": "€45",
+      "note": "per day"
+    },
+    {
+      "label": "Raven",
+      "value": "€185",
+      "note": "per month"
+    },
+    {
+      "label": "Falcon",
+      "value": "€240",
+      "note": "per month"
+    },
+    {
+      "label": "Phoenix",
+      "value": "€295",
+      "note": "per month"
+    },
+    {
+      "label": "Resident Bird",
+      "value": "€395",
+      "note": "per month"
+    }
+  ],
+  "note": "What each membership includes: [placeholder] until checked against likebirds.be.",
+  "status": "real",
+  "source": "likebirds.be"
+}

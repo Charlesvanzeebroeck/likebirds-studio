@@ -1,0 +1,45 @@
+---
+/** One programme session (any format). Placeholder fields are shown as [placeholder]. */
+interface Props {
+  entry: { id: string; data: { format: string; kind: string; title: string; summary: string; date?: string; time?: string; host?: string; openToExternals?: boolean; status: string } };
+  hostName?: string;
+  compact?: boolean;
+  headingLevel?: 2 | 3 | 4;
+}
+const { entry, hostName, compact = false, headingLevel = 3 } = Astro.props;
+const H = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
+const d = entry.data;
+const sameAsFormat = d.title === d.format;
+const fmtDate = (s?: string) => {
+  if (!s || s.includes('[placeholder]')) return '[placeholder] date';
+  const dt = new Date(s);
+  return isNaN(+dt) ? s : dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+};
+const time = !d.time || d.time.includes('[placeholder]') ? '[placeholder] time' : d.time;
+---
+<article class:list={['lb-prog', { 'lb-prog--compact': compact }]} data-kind={d.kind}>
+  {sameAsFormat ? (
+    <H class="lb-prog__title">{d.title}</H>
+  ) : (
+    <>
+      <p class="lb-label lb-prog__format">{d.format}</p>
+      <H class="lb-prog__title">{d.title}</H>
+    </>
+  )}
+  <p class="lb-prog__summary">{d.summary}</p>
+  <dl class="lb-small lb-prog__meta">
+    <div><dt class="visually-hidden">When</dt><dd>{fmtDate(d.date)}, {time}</dd></div>
+    <div><dt class="visually-hidden">Host</dt><dd>{hostName ?? (d.host && !d.host.includes('[placeholder]') ? d.host : '[placeholder] host')}</dd></div>
+    {d.openToExternals && <div><dt class="visually-hidden">Guests</dt><dd>{d.status === 'placeholder' && '[placeholder] '}Guests welcome</dd></div>}
+  </dl>
+</article>
+<style>
+  .lb-prog { display: grid; gap: var(--lb-space-3); align-content: start; padding: var(--lb-space-5); background: var(--lb-color-paper-alt); border-radius: var(--lb-radius-card); box-shadow: var(--lb-elev-flat); height: 100%; }
+  .lb-prog__format { margin: 0; color: var(--lb-color-ink-muted); }
+  .lb-prog__title { font-size: var(--lb-type-display-m-size); line-height: var(--lb-type-display-m-leading); letter-spacing: var(--lb-type-display-m-tracking); }
+  .lb-prog--compact .lb-prog__title { font-size: var(--lb-type-body-l-size); line-height: var(--lb-type-body-l-leading); letter-spacing: 0; }
+  .lb-prog__summary { margin: 0; }
+  .lb-prog__meta { margin: 0; display: flex; flex-wrap: wrap; gap: var(--lb-space-1) var(--lb-space-4); color: var(--lb-color-ink-muted); }
+  .lb-prog__meta dd { margin: 0; }
+  .lb-prog--compact { padding: var(--lb-space-4); }
+</style>

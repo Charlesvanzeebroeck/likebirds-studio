@@ -1,0 +1,90 @@
+---
+/** About: who runs it, who we are, values, the space and the floorplans. */
+import { getEntry } from 'astro:content';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Asset from '../design-system/components/Asset.astro';
+import TryOutCTA from '../design-system/components/TryOutCTA.astro';
+
+const about = await getEntry('copy', 'about');
+const values = await getEntry('copy', 'values');
+const free = await getEntry('copy', 'free-birds');
+const better = await getEntry('copy', 'better-is-better');
+const space = await getEntry('copy', 'space');
+const hours = await getEntry('copy', 'hours');
+---
+<SiteLayout title="About">
+  <div class="lb-container">
+    <header class="lb-page-head">
+      <h1 class="lb-display-xl">About</h1>
+      {about?.data.text && <p class="lb-body-l lb-measure">{about.data.text}</p>}
+    </header>
+  </div>
+
+  <section class="lb-section about-who" aria-labelledby="who-h">
+    <div class="lb-container about-two">
+      <div class="lb-stack">
+        <h2 id="who-h" class="lb-display-l">{free?.data.label}</h2>
+        <p class="lb-display-m">{free?.data.text}</p>
+      </div>
+      <div class="lb-stack">
+        <h2 class="lb-label lb-muted">{values?.data.label}</h2>
+        <ul class="lb-list-plain about-values">
+          {values?.data.items?.map((v) => <li class="lb-body-l">{v.label}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {better?.data.text && (
+    <section class="lb-section lb-section--alt" aria-label={better.data.label}>
+      <div class="lb-container">
+        <p class="lb-display-xl about-better">{better.data.text}</p>
+      </div>
+    </section>
+  )}
+
+  <section class="lb-section" aria-labelledby="space-h">
+    <div class="lb-container">
+      <div class="lb-section-head">
+        <h2 id="space-h" class="lb-display-l">{space?.data.label}</h2>
+        <p class="lb-muted">{hours?.data.text}</p>
+      </div>
+      <ul class="lb-list-plain lb-grid about-space">
+        {space?.data.items?.map((i) => {
+          const slug = i.label.toLowerCase().split(',')[0].trim().replace(/\s+/g, '-');
+          return (
+            <li class="lb-stack about-space__item">
+              <Asset name={`photo-${slug}`} alt={i.label} ratio="4/3" />
+              <h3 class="lb-display-m">{i.label}</h3>
+            </li>
+          );
+        })}
+      </ul>
+      <div class="about-plans">
+        <figure class="lb-stack about-plan">
+          <Asset name="floorplan-ground" alt="Floorplan, ground floor" ratio="4/3" fit="contain" />
+          <figcaption class="lb-small lb-muted">Ground floor</figcaption>
+        </figure>
+        <figure class="lb-stack about-plan">
+          <Asset name="floorplan-first" alt="Floorplan, first floor" ratio="4/3" fit="contain" />
+          <figcaption class="lb-small lb-muted">First floor</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <TryOutCTA />
+</SiteLayout>
+
+<style>
+  .about-two { display: grid; gap: var(--lb-space-8) var(--lb-gutter-xl); }
+  @media (min-width: 1080px) { .about-two { grid-template-columns: 7fr 5fr; } }
+  .about-values { display: grid; }
+  .about-values li { padding-block: var(--lb-space-3); border-top: var(--lb-line-rule) solid var(--lb-color-rule); }
+  .about-better { max-width: 18ch; margin: 0; }
+  .about-space { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .about-space__item { gap: var(--lb-space-3); }
+  .about-plans { display: grid; gap: var(--lb-gutter-xl); margin-top: var(--lb-space-8); }
+  @media (min-width: 768px) { .about-plans { grid-template-columns: 1fr 1fr; } }
+  .about-plan { margin: 0; gap: var(--lb-space-2); }
+</style>

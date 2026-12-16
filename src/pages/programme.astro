@@ -1,0 +1,56 @@
+---
+/** All programme sessions, grouped by learning vs social, each sorted by `order`. */
+import { getCollection, getEntry } from 'astro:content';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ProgrammeCard from '../design-system/components/ProgrammeCard.astro';
+import TryOutCTA from '../design-system/components/TryOutCTA.astro';
+
+const all = await getCollection('programme');
+const byOrder = (a: (typeof all)[number], b: (typeof all)[number]) => a.data.order - b.data.order;
+const groups = [
+  { id: 'learning', title: 'Learning', items: all.filter((p) => p.data.kind === 'learning').sort(byOrder) },
+  { id: 'social', title: 'Social', items: all.filter((p) => p.data.kind === 'social').sort(byOrder) },
+];
+const opener = await getEntry('copy', 'programme-opener');
+const why = await getEntry('copy', 'programme-why');
+const thread = await getEntry('copy', 'programme-thread');
+---
+<SiteLayout title="Programme">
+  <div class="lb-container">
+    <header class="lb-page-head">
+      <h1 class="lb-display-xl">Programme</h1>
+      {opener?.data.text && <p class="lb-display-m">{opener.data.text}</p>}
+      {why?.data.text && <p class="lb-body-l lb-muted lb-measure">{why.data.text}</p>}
+    </header>
+    {thread?.data.items && (
+      <section class="thread" aria-labelledby="thread-h">
+        <h2 id="thread-h" class="lb-label">{thread.data.label}</h2>
+        <ul class="lb-list-plain thread__list">
+          {thread.data.items.map((i) => <li class="lb-body-l">{i.label}</li>)}
+        </ul>
+        {thread.data.note && <p class="lb-small lb-muted">{thread.data.note}</p>}
+      </section>
+    )}
+  </div>
+
+  {groups.map((g) => (
+    <section class="lb-section" aria-labelledby={`group-${g.id}`}>
+      <div class="lb-container">
+        <div class="lb-section-head">
+          <h2 id={`group-${g.id}`} class="lb-display-l">{g.title}</h2>
+        </div>
+        <ul class="lb-list-plain lb-grid">
+          {g.items.map((p) => <li><ProgrammeCard entry={p} /></li>)}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <TryOutCTA />
+</SiteLayout>
+
+<style>
+  .thread { display: grid; gap: var(--lb-space-3); padding-block: var(--lb-space-5); border-block: var(--lb-line-rule) solid var(--lb-color-rule); }
+  .thread > * { margin: 0; }
+  .thread__list { display: flex; flex-wrap: wrap; gap: var(--lb-space-2) var(--lb-space-6); }
+</style>

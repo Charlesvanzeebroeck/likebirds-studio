@@ -1,0 +1,47 @@
+---
+/** Memberships from copy 'prices', Fly-in Day first. */
+import { getEntry } from 'astro:content';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import TryOutCTA from '../design-system/components/TryOutCTA.astro';
+
+const prices = await getEntry('copy', 'prices');
+const items = [...(prices?.data.items ?? [])].sort((a, b) => Number(b.label === 'Fly-in Day') - Number(a.label === 'Fly-in Day'));
+const vat = prices?.data.label.match(/\(([^)]+)\)/)?.[1]; // "excl. VAT"
+const title = prices?.data.label.replace(/\s*\([^)]*\)\s*/, '') || 'Memberships';
+---
+<SiteLayout title="Prices">
+  <div class="lb-container">
+    <header class="lb-page-head">
+      <h1 class="lb-display-xl">{title}</h1>
+      {vat && <p class="lb-body-l lb-muted">All prices {vat}.</p>}
+    </header>
+  </div>
+  <section class="lb-section prices" aria-label={prices?.data.label}>
+    <div class="lb-container">
+      <ul class="lb-list-plain lb-grid prices__list">
+        {items.map((i, n) => (
+          <li class:list={['prices__item', { 'prices__item--day': n === 0 }]}>
+            <h2 class="lb-display-m">{i.label}</h2>
+            <p class="prices__value">
+              <span class="lb-display-l">{i.value}</span>
+              {i.note && <span class="lb-muted"> {i.note}</span>}
+            </p>
+            {vat && <p class="lb-small lb-muted">{vat}</p>}
+          </li>
+        ))}
+      </ul>
+      {prices?.data.note && <p class="lb-small lb-muted prices__note">{prices.data.note}</p>}
+    </div>
+  </section>
+  <TryOutCTA />
+</SiteLayout>
+
+<style>
+  .prices { padding-top: 0; }
+  .prices__list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  .prices__item { display: grid; gap: var(--lb-space-3); align-content: start; padding: var(--lb-space-5); background: var(--lb-color-paper-alt); border-radius: var(--lb-radius-card); height: 100%; }
+  .prices__item > * { margin: 0; }
+  .prices__item--day { background: var(--lb-color-block-1); }
+  .prices__value { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--lb-space-2); }
+  .prices__note { margin-top: var(--lb-space-6); }
+</style>

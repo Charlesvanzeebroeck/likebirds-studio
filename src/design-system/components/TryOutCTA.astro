@@ -1,0 +1,27 @@
+---
+/** Free trial day call to action: welcome tour + a day of work + community lunch. */
+import { getEntry } from 'astro:content';
+import Button from './Button.astro';
+interface Props { heading?: string; }
+const trial = await getEntry('copy', 'trial-day');
+const opener = await getEntry('copy', 'programme-opener');
+const { heading = opener?.data.text } = Astro.props;
+---
+<section class="lb-tryout" aria-labelledby="tryout-h">
+  <div class="lb-container lb-tryout__inner">
+    <h2 id="tryout-h" class="lb-display-l">{heading}</h2>
+    <div class="lb-tryout__body">
+      <p class="lb-label">Free trial day</p>
+      <ol class="lb-tryout__steps">{trial?.data.items?.map((i) => <li class="lb-body-l">{i.label}</li>)}</ol>
+      <Button href="/try-out">Book a free trial day</Button>
+    </div>
+  </div>
+</section>
+<style>
+  .lb-tryout { background: var(--lb-color-block-1); padding-block: var(--lb-section-web-sm); }
+  .lb-tryout__inner { display: grid; gap: var(--lb-space-6); }
+  @media (min-width: 768px) { .lb-tryout__inner { grid-template-columns: 3fr 2fr; align-items: end; } }
+  .lb-tryout__body { display: grid; gap: var(--lb-space-4); justify-items: start; }
+  .lb-tryout__body p { margin: 0; }
+  .lb-tryout__steps { margin: 0; padding-left: 1.4em; display: grid; gap: var(--lb-space-1); }
+</style>

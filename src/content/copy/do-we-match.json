@@ -1,0 +1,15 @@
+{
+  "label": "Do we match?",
+  "items": [
+    {
+      "label": "Yes",
+      "value": "You want a calm, creative place to focus, and you value fun fellow entrepreneurs."
+    },
+    {
+      "label": "Not really",
+      "value": "You only want a desk, a chair and internet."
+    }
+  ],
+  "status": "real",
+  "source": "likebirds.be"
+}

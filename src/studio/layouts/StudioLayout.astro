@@ -1,0 +1,70 @@
+---
+/**
+ * Layout for the dev-only Brand Hub and tools. The studio chrome has its own neutral
+ * UI styles (studio.css) so it stays usable whatever direction is active; the
+ * brand tokens are loaded too so previews inside the studio use them.
+ */
+import '../../design-system/generated/tokens.css';
+import '../studio.css';
+import { activeDirection, tokens } from '../../design-system/generated/tokens';
+interface Props { title: string; wide?: boolean; }
+const { title, wide = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const nav = [
+  { group: 'Brand Hub', items: [
+    { href: '/hub', label: 'Overview' },
+    { href: '/hub/library', label: 'Asset library' },
+    { href: '/hub/design-system', label: 'Design system' },
+    { href: '/hub/directions', label: 'Directions' },
+    { href: '/hub/content', label: 'Content' },
+  ]},
+  { group: 'Tools', items: [
+    { href: '/tools/poster', label: '1 · Living Talk Poster' },
+    { href: '/tools/teaser', label: '2 · Pitch Teaser' },
+    { href: '/tools/grid', label: '3 · Exchange Grid' },
+    { href: '/tools/type', label: '4 · Ink-Print Type' },
+  ]},
+  { group: 'Website', items: [ { href: '/', label: 'Homepage' } ] },
+];
+const dirs = Object.entries(tokens.directions as Record<string, any>);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>{title} · LikeBirds Studio</title>
+  </head>
+  <body class="studio">
+    <aside class="studio-nav">
+      <a class="studio-brand" href="/hub">LikeBirds Studio</a>
+      {nav.map((g) => (
+        <nav aria-label={g.group}>
+          <p class="studio-nav__group">{g.group}</p>
+          <ul>{g.items.map((i) => <li><a href={i.href} aria-current={(i.href === path || (i.href !== '/' && i.href !== '/hub' && path.startsWith(i.href))) ? 'page' : undefined}>{i.label}</a></li>)}</ul>
+        </nav>
+      ))}
+      <div class="studio-nav__dir">
+        <label for="studio-direction">Active direction</label>
+        <select id="studio-direction" data-current={activeDirection}>
+          {dirs.map(([id, d]) => <option value={id} selected={id === activeDirection}>{d.label}</option>)}
+        </select>
+      </div>
+    </aside>
+    <main class:list={['studio-main', { 'studio-main--wide': wide }]}>
+      <header class="studio-head"><h1>{title}</h1><slot name="actions" /></header>
+      <slot />
+    </main>
+    <div class="studio-toast" role="status" aria-live="polite"></div>
+    <script>
+      import '../../lib/assets-client';
+      import { setActiveDirection, toast } from '../lib/client';
+      const sel = document.getElementById('studio-direction') as HTMLSelectElement;
+      sel.addEventListener('change', async () => {
+        await setActiveDirection(sel.value);
+        toast(`Active direction: ${sel.selectedOptions[0].text}`);
+      });
+    </script>
+  </body>
+</html>

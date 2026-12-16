@@ -1,0 +1,109 @@
+---
+/**
+ * Brand Hub overview: asset counts, the "needed first" checklist from plan section 9,
+ * links to every hub page and tool, and the WCAG contrast report.
+ */
+import StudioLayout from '../layouts/StudioLayout.astro';
+import { readManifest } from '../lib/store';
+import { CATEGORIES, resolveAsset } from '../../lib/assets';
+import { tokens, activeDirection, contrast } from '../../design-system/generated/tokens';
+import './_hub.css';
+if (!import.meta.env.DEV) return new Response(null, { status: 404 });
+
+const m = readManifest();
+const counts = CATEGORIES.map((c) => ({ c, n: m.assets.filter((a) => a.category === c).length }));
+const directions = Object.entries(tokens.directions as Record<string, any>);
+const realDirections = directions.filter(([id, d]) => id !== 'placeholder' && d.status !== 'placeholder');
+const fontAssets = m.assets.filter((a) => a.category === 'fonts');
+const dirFontFiles = realDirections.filter(([, d]) => (d.type?.fontFiles ?? []).length > 0);
+
+const needed = [
+  { label: 'Logo: wordmark', ok: !!resolveAsset('logo-wordmark', m), detail: 'asset logo-wordmark (logos, SVG one colour, text outlined)', href: '/hub/library#cat-logos' },
+  { label: 'Logo: bird mark', ok: !!resolveAsset('logo-mark', m), detail: 'asset logo-mark (logos)', href: '/hub/library#cat-logos' },
+  { label: 'Typefaces', ok: fontAssets.length > 0 || dirFontFiles.length > 0,
+    detail: fontAssets.length ? `${fontAssets.length} font file(s) in the library` : dirFontFiles.length ? `font files set in ${dirFontFiles.map(([, d]) => d.label).join(', ')}` : 'font files in category fonts, or a Google Fonts name set in a direction', href: '/hub/library#cat-fonts' },
+  { label: 'Colour palette', ok: realDirections.length > 0,
+    detail: realDirections.length ? `direction(s): ${realDirections.map(([, d]) => d.label).join(', ')}` : 'a direction other than "placeholder" (e.g. Charles v1)', href: '/hub/directions' },
+  { label: 'Homepage design: desktop', ok: !!m.assets.find((a) => a.category === 'layouts' && a.base === 'layout-homepage-desktop'), detail: 'asset layout-homepage-desktop (layouts, 1440 px frame)', href: '/hub/library#cat-layouts' },
+  { label: 'Homepage design: mobile', ok: !!m.assets.find((a) => a.category === 'layouts' && a.base === 'layout-homepage-mobile'), detail: 'asset layout-homepage-mobile (layouts, 390 px frame)', href: '/hub/library#cat-layouts' },
+];
+const missing = needed.filter((n) => !n.ok).length;
+
+const links = [
+  { href: '/hub/library', label: 'Asset library', note: 'Drop or paste assets, variants, credits' },
+  { href: '/hub/design-system', label: 'Design system', note: 'Token specimens and token editor' },
+  { href: '/hub/directions', label: 'Directions', note: 'Switch, duplicate, compare' },
+  { href: '/hub/content', label: 'Content', note: 'Programme, members, books, quotes, copy' },
+  { href: '/tools/poster', label: 'Tool 1 · Living Talk Poster', note: 'Intaglio, Folio, Lamp; 9:16, 4:5, A3' },
+  { href: '/tools/teaser', label: 'Tool 2 · Pitch Teaser', note: '5 s, 16:9' },
+  { href: '/tools/grid', label: 'Tool 3 · Exchange Grid', note: 'Component playground' },
+  { href: '/tools/type', label: 'Tool 4 · Ink-Print Type', note: 'Four ink-print variants per glyph' },
+  { href: '/', label: 'Website prototype', note: 'Homepage' },
+];
+const labelOf = (id: string) => (tokens.directions as Record<string, any>)[id]?.label ?? id;
+const fails = contrast.filter((r) => !r.aa).length;
+const recent = [...m.assets].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 6);
+---
+<StudioLayout title="Brand Hub">
+  <div class="hub-stack" data-hub-overview>
+    {activeDirection === 'placeholder' && (
+      <p class="hub-banner">Active direction is <strong>Placeholder (neutral grey)</strong>: the neutral scaffold. Never show it to Vicky.</p>
+    )}
+
+    <section class="studio-panel" aria-labelledby="needed-h">
+      <h2 class="hub-title" id="needed-h">Needed first from Charles <span class="muted">({needed.length - missing} of {needed.length} in)</span></h2>
+      <ul class="hub-needed">
+        {needed.map((n) => (
+          <li>
+            <span class:list={['hub-badge', n.ok ? 'hub-badge--ok' : 'hub-badge--fail']}>{n.ok ? 'present' : 'missing'}</span>
+            <a href={n.href}>{n.label}</a>
+            <span class="muted">{n.detail}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="studio-panel" aria-labelledby="counts-h">
+      <h2 class="hub-title" id="counts-h">Assets <span class="muted">({m.assets.length})</span></h2>
+      <div class="hub-counts">
+        {counts.map(({ c, n }) => (
+          <a class="hub-count" href={`/hub/library#cat-${c}`}><strong>{n}</strong><span class="muted">{c}</span></a>
+        ))}
+      </div>
+      {recent.length > 0 && (
+        <p class="muted" style="margin-top:12px">Last changed: {recent.map((a, i) => <>{i > 0 && ', '}<code>{a.name}</code></>)}</p>
+      )}
+    </section>
+
+    <section class="studio-panel" aria-labelledby="links-h">
+      <h2 class="hub-title" id="links-h">Hub and tools</h2>
+      <div class="hub-links">
+        {links.map((l) => <a href={l.href}><strong>{l.label}</strong><span>{l.note}</span></a>)}
+      </div>
+    </section>
+
+    <section class="studio-panel" aria-labelledby="contrast-h">
+      <h2 class="hub-title" id="contrast-h">Contrast report (WCAG) <span class="muted">{fails ? `${fails} pair(s) below AA` : 'all pairs pass AA'}</span></h2>
+      <p class="muted" style="margin-bottom:8px">Pairs listed per direction in <code>contrastPairs</code> of tokens.json. AA: 4.5 for text, 3 for large text.</p>
+      <table class="hub-table">
+        <thead><tr><th>Direction</th><th>Text</th><th>Background</th><th>Ratio</th><th>AA text</th><th>AA large</th></tr></thead>
+        <tbody>
+          {contrast.map((r) => (
+            <tr class:list={{ 'is-fail': !r.aa }}>
+              <td>{labelOf(r.direction)}{r.direction === activeDirection && <span class="hub-badge hub-badge--on" style="margin-left:6px">active</span>}</td>
+              <td><code>{r.fg}</code></td>
+              <td><code>{r.bg}</code></td>
+              <td>{r.ratio ?? 'n/a'}</td>
+              <td><span class:list={['hub-badge', r.aa ? 'hub-badge--ok' : 'hub-badge--fail']}>{r.aa ? 'pass' : 'fail'}</span></td>
+              <td><span class:list={['hub-badge', r.aaLarge ? 'hub-badge--ok' : 'hub-badge--fail']}>{r.aaLarge ? 'pass' : 'fail'}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  </div>
+</StudioLayout>
+<script>
+  // Counts are read from disk on the server: reload when the manifest changes.
+  window.addEventListener('lb:assets-updated', () => location.reload());
+</script>

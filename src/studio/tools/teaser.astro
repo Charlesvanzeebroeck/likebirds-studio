@@ -1,0 +1,264 @@
+---
+/**
+ * Tool 2 · Pitch Teaser. Dev only.
+ * 5 s, 16:9: floorplan draw-in, daylight, rule, welcome line (copy 'baseline'), Perch & Snap bird, logo end frame.
+ * Timeline scrubber, per-beat timing, MP4/WebM export at 30 fps by deterministic frame stepping, PNG of the frame.
+ */
+import { getEntry } from 'astro:content';
+import StudioLayout from '../layouts/StudioLayout.astro';
+if (!import.meta.env.DEV) return new Response(null, { status: 404 });
+
+const baseline = await getEntry('copy', 'baseline');
+const lines = baseline ? [baseline.data.text ?? '', ...(baseline.data.alternatives ?? [])].filter(Boolean) : [];
+const data = { lines: lines.length ? lines : ['[placeholder] baseline'] };
+---
+<StudioLayout title="Pitch Teaser" wide>
+  <div slot="actions" class="row"><span class="muted">1920 × 1080 · 5 s · 30 fps</span></div>
+  <script type="application/json" id="teaser-data" set:html={JSON.stringify(data)} />
+  <div class="studio-tool">
+    <form class="studio-tool__controls studio-panel" onsubmit="return false">
+      <div class="field">
+        <label for="t-welcome">Welcome line <span class="muted">(copy “baseline”, still open)</span></label>
+        <select id="t-welcome">
+          {data.lines.map((l, i) => <option value={String(i)}>{l}{i === 0 ? ' (current)' : ' (alternative)'}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="t-bird">Bird <span class="muted">(Perch &amp; Snap)</span></label>
+        <select id="t-bird"></select>
+      </div>
+      <p class="muted" id="t-floor-note" style="margin:0;font-size:12px"></p>
+
+      <div class="field">
+        <div class="row">
+          <button type="button" id="t-play">Play</button>
+          <button type="button" id="t-restart" class="secondary">Restart</button>
+          <output id="t-time" class="muted">0.00 s</output>
+        </div>
+        <input type="range" id="t-scrub" min="0" max="5000" step="1" value="5000" aria-label="Timeline" />
+        <p class="muted" id="t-reduced" hidden>Reduced motion is on: the preview shows the end frame until you scrub or play.</p>
+      </div>
+
+      <details open>
+        <summary class="muted" style="font-size:12px;cursor:pointer">Beat timing (ms)</summary>
+        <div id="t-beats" class="studio-grid" style="gap:10px;margin-top:8px"></div>
+        <button type="button" id="t-reset" class="secondary" style="margin-top:8px">Reset to motion tokens</button>
+      </details>
+
+      <div class="field">
+        <p class="muted" style="margin:0;font-size:12px">Export</p>
+        <div class="row">
+          <select id="t-container" style="width:auto">
+            <option value="mp4">MP4</option>
+            <option value="webm">WebM</option>
+          </select>
+          <button type="button" id="t-video">Video 5 s</button>
+          <button type="button" id="t-png" class="secondary">PNG of frame</button>
+        </div>
+        <p class="muted" id="t-codec" style="margin:0;font-size:12px"></p>
+        <progress id="t-progress" max="1" value="0" hidden style="width:100%"></progress>
+        <p class="muted" id="t-status" style="margin:0;font-size:12px" aria-live="polite"></p>
+      </div>
+    </form>
+    <div class="studio-stage" id="teaser-stage">
+      <canvas id="teaser-canvas" aria-label="Teaser preview"></canvas>
+    </div>
+  </div>
+</StudioLayout>
+
+<style is:global>
+  .t-beat { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+  .t-beat > strong { grid-column: 1 / -1; font-size: 12px; font-weight: 600; }
+  .t-beat label { display: grid; gap: 2px; font-size: 11px; }
+</style>
+
+<script>
+  import { assetsIn, type Manifest } from '../../lib/assets-core';
+  import { download, toast } from '../lib/client';
+  import { initialTokens, fetchTokens, fetchManifest, fontsReady, loadAsset, type Img, type Tok } from '../lib/render-kit';
+  import { renderTeaser, defaultBeats, parseFloorplanSvg, BEATS, BEAT_LABELS, TEASER_MS, type Beats, type Floorplan, type TeaserInput } from '../lib/teaser-render';
+  import { exportVideo, videoSupport, type Container } from '../lib/export-video';
+  import { renderPng } from '../lib/export-still';
+
+  const data = JSON.parse(document.getElementById('teaser-data')!.textContent!) as { lines: string[] };
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const el = {
+    welcome: $<HTMLSelectElement>('t-welcome'), bird: $<HTMLSelectElement>('t-bird'), floorNote: $('t-floor-note'),
+    play: $<HTMLButtonElement>('t-play'), restart: $<HTMLButtonElement>('t-restart'), time: $('t-time'), scrub: $<HTMLInputElement>('t-scrub'), reduced: $('t-reduced'),
+    beats: $('t-beats'), reset: $<HTMLButtonElement>('t-reset'),
+    container: $<HTMLSelectElement>('t-container'), video: $<HTMLButtonElement>('t-video'), png: $<HTMLButtonElement>('t-png'), codec: $('t-codec'),
+    progress: $<HTMLProgressElement>('t-progress'), status: $('t-status'),
+    canvas: $<HTMLCanvasElement>('teaser-canvas'), stage: $('teaser-stage'),
+  };
+  const ctx = el.canvas.getContext('2d')!;
+
+  let tok: Tok = initialTokens();
+  let manifest: Manifest = { updatedAt: 0, assets: [] };
+  let beats: Beats = defaultBeats(tok);
+  let beatsTouched = false;
+  const none = (name: string): Img => ({ name, el: null, url: null, isSvg: false });
+  let bird: Img = none('bird-…');
+  let logo: Img = none('logo-wordmark');
+  let floorplan: Floorplan = { img: none('floorplan-ground'), vector: null };
+  const reducedMq = matchMedia('(prefers-reduced-motion: reduce)');
+  let playing = false;
+  let t0 = 0;
+  let tNow = TEASER_MS;
+  let busy = false;
+
+  // ---------- beat sliders ----------
+  function buildBeats() {
+    el.beats.innerHTML = '';
+    for (const id of BEATS) {
+      const wrap = document.createElement('div');
+      wrap.className = 't-beat';
+      wrap.innerHTML = `<strong>${BEAT_LABELS[id]}</strong>
+        <label>start <output data-o="${id}-start">${beats[id].start}</output><input type="range" min="0" max="${TEASER_MS}" step="10" value="${beats[id].start}" data-b="${id}" data-k="start"></label>
+        <label>duration <output data-o="${id}-dur">${beats[id].dur}</output><input type="range" min="0" max="${TEASER_MS}" step="10" value="${beats[id].dur}" data-b="${id}" data-k="dur"></label>`;
+      el.beats.appendChild(wrap);
+    }
+  }
+  el.beats.addEventListener('input', (e) => {
+    const inp = e.target as HTMLInputElement;
+    const id = inp.dataset.b as keyof Beats, k = inp.dataset.k as 'start' | 'dur';
+    if (!id) return;
+    beats[id][k] = Number(inp.value);
+    el.beats.querySelector(`[data-o="${id}-${k}"]`)!.textContent = inp.value;
+    beatsTouched = true;
+  });
+  el.reset.addEventListener('click', () => { beats = defaultBeats(tok); beatsTouched = false; buildBeats(); });
+
+  // ---------- assets ----------
+  async function loadImages() {
+    const bn = el.bird.value;
+    bird = bn && bn !== '__ph' ? await loadAsset(bn, manifest) : none('bird-…');
+    logo = await loadAsset('logo-wordmark', manifest); logo.name = 'logo-wordmark';
+    const img = await loadAsset('floorplan-ground', manifest); img.name = 'floorplan-ground';
+    let vector: Floorplan['vector'] = null;
+    if (img.url && img.isSvg) { try { vector = await parseFloorplanSvg(img.url); } catch (e) { console.warn('floorplan parse', e); } }
+    floorplan = { img, vector };
+    el.floorNote.textContent = !img.url ? 'floorplan-ground is not in the library: a labelled frame stands in.'
+      : vector ? `floorplan-ground: ${vector.paths.length} SVG strokes drawn in.` : 'floorplan-ground is a raster image: it is wiped in (send an SVG with strokes for the draw-in).';
+  }
+  async function refreshManifest(m?: Manifest) {
+    manifest = m ?? (await fetchManifest());
+    const birds = assetsIn('engravings', manifest).map((a) => a.base).filter((n) => n.startsWith('bird-'));
+    const cur = el.bird.value;
+    el.bird.innerHTML = '';
+    if (!birds.length) el.bird.add(new Option('[placeholder] bird-… (none in library)', '__ph'));
+    for (const n of birds) el.bird.add(new Option(n, n));
+    if ([...el.bird.options].some((o) => o.value === cur)) el.bird.value = cur;
+    await loadImages();
+  }
+
+  // ---------- render ----------
+  const input = (reduced = false): TeaserInput => ({ tok, welcome: data.lines[Number(el.welcome.value)] ?? data.lines[0], bird, logo, floorplan, beats, reduced });
+
+  function sizeCanvas() {
+    const W = tok.formats.wide.width, H = tok.formats.wide.height;
+    const maxW = Math.max(320, el.stage.clientWidth - 40), maxH = Math.max(240, window.innerHeight - 200);
+    const s = Math.min(maxW / W, maxH / H);
+    const cssW = Math.round(W * s), cssH = Math.round(H * s);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
+    if (el.canvas.width !== pw || el.canvas.height !== ph) { el.canvas.width = pw; el.canvas.height = ph; }
+    el.canvas.style.width = `${cssW}px`; el.canvas.style.height = `${cssH}px`;
+    return pw / W;
+  }
+
+  function tick(now: number) {
+    if (playing) {
+      tNow = now - t0;
+      if (tNow >= TEASER_MS) { tNow = TEASER_MS; playing = false; el.play.textContent = 'Play'; }
+      el.scrub.value = String(Math.round(tNow));
+    }
+    el.time.textContent = `${(tNow / 1000).toFixed(2)} s`;
+    const s = sizeCanvas();
+    ctx.setTransform(s, 0, 0, s, 0, 0);
+    renderTeaser(ctx, input(), tNow);
+    requestAnimationFrame(tick);
+  }
+
+  el.play.addEventListener('click', () => {
+    if (playing) { playing = false; el.play.textContent = 'Play'; return; }
+    if (tNow >= TEASER_MS) tNow = 0;
+    t0 = performance.now() - tNow; playing = true; el.play.textContent = 'Pause';
+  });
+  el.restart.addEventListener('click', () => { tNow = 0; t0 = performance.now(); playing = true; el.play.textContent = 'Pause'; });
+  el.scrub.addEventListener('input', () => { playing = false; el.play.textContent = 'Play'; tNow = Number(el.scrub.value); });
+  el.bird.addEventListener('change', loadImages);
+
+  // ---------- export ----------
+  function setBusy(b: boolean, msg = '') {
+    busy = b;
+    el.video.disabled = el.png.disabled = b;
+    el.progress.hidden = !b;
+    el.status.textContent = msg;
+    if (!b) updateCodec();
+  }
+  async function updateCodec() {
+    const { width, height } = tok.formats.wide;
+    const sup = await videoSupport(width, height);
+    for (const o of el.container.options) o.disabled = !sup[o.value as Container];
+    if (!sup[el.container.value as Container]) { const ok = (['mp4', 'webm'] as Container[]).find((c) => sup[c]); if (ok) el.container.value = ok; }
+    const c = sup[el.container.value as Container];
+    el.codec.textContent = c ? `Codec: ${c} · 30 fps · ${TEASER_MS / 1000} s` : 'No WebCodecs video encoder available in this browser.';
+    el.video.disabled = busy || !c;
+  }
+  el.container.addEventListener('change', updateCodec);
+
+  el.png.addEventListener('click', async () => {
+    const { width, height } = tok.formats.wide;
+    setBusy(true, 'Rendering PNG…');
+    try {
+      const blob = await renderPng(width, height, (c) => renderTeaser(c, input(), tNow));
+      download(blob, `likebirds-teaser-${Math.round(tNow)}ms.png`);
+      toast(`PNG ${width} × ${height} at ${(tNow / 1000).toFixed(2)} s`);
+    } catch (e) { toast((e as Error).message, 'error'); }
+    setBusy(false);
+  });
+
+  el.video.addEventListener('click', async () => {
+    const { width, height } = tok.formats.wide;
+    const container = el.container.value as Container;
+    playing = false; el.play.textContent = 'Play';
+    setBusy(true, 'Encoding…');
+    try {
+      const inp = input();
+      const { blob, codec, frames } = await exportVideo({
+        width, height, durationMs: TEASER_MS, container,
+        draw: (c, t) => renderTeaser(c, inp, t),
+        onProgress: (d, n) => { el.progress.value = d / n; el.status.textContent = `Encoding frame ${d} / ${n}`; },
+      });
+      download(blob, `likebirds-teaser.${container}`);
+      toast(`${container.toUpperCase()} (${codec}), ${frames} frames`);
+    } catch (e) { toast((e as Error).message, 'error'); el.status.textContent = (e as Error).message; }
+    setBusy(false, el.status.textContent ?? '');
+  });
+
+  // ---------- live updates ----------
+  window.addEventListener('lb:tokens-updated', async () => {
+    tok = await fetchTokens();
+    await fontsReady(tok);
+    if (!beatsTouched) { beats = defaultBeats(tok); buildBeats(); }
+    updateCodec();
+  });
+  window.addEventListener('lb:assets-updated', (e) => refreshManifest((e as CustomEvent).detail));
+  reducedMq.addEventListener('change', () => { el.reduced.hidden = !reducedMq.matches; });
+
+  (async () => {
+    el.reduced.hidden = !reducedMq.matches;
+    buildBeats();
+    await fontsReady(tok);
+    await refreshManifest();
+    const params = new URLSearchParams(location.search);
+    const b = params.get('bird');
+    if (b) { if (![...el.bird.options].some((o) => o.value === b)) el.bird.add(new Option(b, b)); el.bird.value = b; await loadImages(); }
+    const t = params.get('t');
+    if (t !== null) { tNow = Number(t); el.scrub.value = t; }
+    else if (!reducedMq.matches) { tNow = 0; t0 = performance.now(); playing = true; el.play.textContent = 'Pause'; }
+    updateCodec();
+    requestAnimationFrame(tick);
+    (window as any).__teaser = { ready: true, input, renderTeaser, exportVideo, TEASER_MS };
+  })();
+</script>

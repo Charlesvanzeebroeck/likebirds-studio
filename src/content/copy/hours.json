@@ -1,0 +1,12 @@
+{
+  "label": "Opening hours",
+  "text": "Monday to Friday, 08:00 to 18:30",
+  "items": [
+    {
+      "label": "Mon to Fri",
+      "value": "08:00 to 18:30"
+    }
+  ],
+  "status": "real",
+  "source": "likebirds.be"
+}

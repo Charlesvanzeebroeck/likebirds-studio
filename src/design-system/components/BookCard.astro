@@ -1,0 +1,55 @@
+---
+/**
+ * Book pick with its slip (who brought it, why). The slip sits in a pocket at the foot of
+ * the cover with only its top line showing; on hover, focus or `.is-pulled` it slides up
+ * over the cover: the "Library-Slip Pull" motion preset.
+ * Reduced motion (OS setting or `data-reduced-motion` on <html>): the slip fades in, no translate.
+ * Touch: tapping the card focuses it, which pulls the slip.
+ */
+import Asset from './Asset.astro';
+interface Props { entry: { id: string; data: { title: string; author: string; pickedBy: string; why: string; cover?: string } }; pickerName?: string; }
+const { entry, pickerName } = Astro.props;
+const d = entry.data;
+const slipId = `slip-${entry.id}`;
+---
+<article class="lb-book" tabindex="0" aria-describedby={slipId}>
+  <div class="lb-book__cover">
+    <Asset name={d.cover ?? `cover-${entry.id}`} alt={`Cover of ${d.title}`} ratio="2/3" />
+    <div class="lb-book__slip" id={slipId} data-motion="library-slip-pull">
+      <p class="lb-label lb-book__by">Brought by {pickerName ?? d.pickedBy}</p>
+      <p class="lb-small">{d.why}</p>
+    </div>
+  </div>
+  <h3 class="lb-book__title">{d.title}</h3>
+  <p class="lb-small lb-muted">{d.author}</p>
+</article>
+<style>
+  .lb-book {
+    --lb-book-dur: var(--lb-preset-library-slip-pull-duration, var(--lb-dur-slip));
+    --lb-book-ease: var(--lb-preset-library-slip-pull-easing, var(--lb-ease-paper));
+    --lb-book-tab: calc(var(--lb-space-3) * 2 + var(--lb-type-label-size) * var(--lb-type-label-leading));
+    position: relative; display: grid; gap: var(--lb-space-1); align-content: start; outline-offset: var(--lb-focus-offset);
+  }
+  .lb-book p { margin: 0; }
+  .lb-book__cover { position: relative; overflow: hidden; margin-bottom: var(--lb-space-2); }
+  .lb-book__title { font-size: var(--lb-type-body-l-size); line-height: var(--lb-type-body-l-leading); }
+  .lb-book__slip {
+    position: absolute; left: var(--lb-space-3); right: var(--lb-space-3); bottom: 0;
+    display: grid; gap: var(--lb-space-2); padding: var(--lb-space-3);
+    background: var(--lb-color-paper); border: var(--lb-line-hairline) solid var(--lb-color-rule); border-bottom: 0;
+    box-shadow: var(--lb-elev-resting);
+    transform: translateY(calc(100% - var(--lb-book-tab)));
+    transition: transform var(--lb-book-dur) var(--lb-book-ease), box-shadow var(--lb-book-dur) var(--lb-book-ease);
+  }
+  .lb-book__by { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lb-book:hover .lb-book__slip, .lb-book:focus-within .lb-book__slip, .lb-book.is-pulled .lb-book__slip {
+    transform: translateY(calc(-1 * var(--lb-space-3))); box-shadow: var(--lb-elev-lifted);
+  }
+  /* Reduced motion: the slip waits in its pulled place and fades in. */
+  :global(html[data-reduced-motion]) .lb-book__slip { transform: translateY(calc(-1 * var(--lb-space-3))); opacity: 0; transition: opacity var(--lb-book-dur) linear; }
+  :global(html[data-reduced-motion]) .lb-book:is(:hover, :focus-within, .is-pulled) .lb-book__slip { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .lb-book__slip { transform: translateY(calc(-1 * var(--lb-space-3))); opacity: 0; transition: opacity var(--lb-book-dur) linear; }
+    .lb-book:is(:hover, :focus-within, .is-pulled) .lb-book__slip { opacity: 1; }
+  }
+</style>

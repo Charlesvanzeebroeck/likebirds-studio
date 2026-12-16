@@ -1,0 +1,139 @@
+---
+/** Free trial day: what it is, hours, "Do we match?", and a booking form prototype (submits nowhere). */
+import { getEntry } from 'astro:content';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Asset from '../design-system/components/Asset.astro';
+import DoWeMatch from './_home/DoWeMatch.astro';
+
+const trial = await getEntry('copy', 'trial-day');
+const hours = await getEntry('copy', 'hours');
+const baseline = await getEntry('copy', 'baseline');
+const lunch = await getEntry('copy', 'lunch');
+const space = await getEntry('copy', 'space');
+---
+<SiteLayout title="Free trial day">
+  <div class="lb-container">
+    <header class="lb-page-head lb-measure">
+      <h1 class="lb-display-xl">{trial?.data.label}</h1>
+      {trial?.data.text && <p class="lb-body-l">{trial.data.text}</p>}
+      {baseline?.data.text && <p class="lb-display-m lb-muted">{baseline.data.text}</p>}
+    </header>
+  </div>
+
+  <section class="lb-section trial" aria-labelledby="trial-steps-h">
+    <div class="lb-container trial__inner">
+      <div class="lb-stack">
+        <h2 id="trial-steps-h" class="lb-display-l">How the day goes</h2>
+        <ol class="lb-list-plain trial__steps">
+          {trial?.data.items?.map((i, n) => (
+            <li class="trial__step">
+              <span class="lb-label lb-muted">{n + 1}</span>
+              <div class="lb-stack trial__step-body">
+                <h3 class="lb-display-m">{i.label}</h3>
+                {/community lunch/i.test(i.label) && lunch?.data.text && <p class="lb-muted">{lunch.data.text}</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div class="lb-stack">
+        <Asset name="photo-welcome-tour" alt="The welcome tour" ratio="4/3" />
+        <dl class="trial__facts">
+          <div><dt class="lb-label">{hours?.data.label}</dt><dd>{hours?.data.text}</dd></div>
+          <div><dt class="lb-label">{space?.data.label}</dt><dd>{space?.data.items?.map((i) => i.label).join(' · ')}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <DoWeMatch alt />
+
+  <section class="lb-section" aria-labelledby="book-h">
+    <div class="lb-container booking">
+      <div class="lb-stack">
+        <h2 id="book-h" class="lb-display-l">Book your day</h2>
+        <p class="lb-muted">[placeholder] Prototype form. Nothing is sent from this page.</p>
+      </div>
+      <form class="booking__form" data-booking novalidate>
+        <div class="booking__field">
+          <label for="bk-name">Name</label>
+          <input id="bk-name" name="name" type="text" autocomplete="name" required />
+        </div>
+        <div class="booking__field">
+          <label for="bk-email">Email</label>
+          <input id="bk-email" name="email" type="email" autocomplete="email" required />
+        </div>
+        <div class="booking__field">
+          <label for="bk-day">Preferred day</label>
+          <input id="bk-day" name="day" type="date" aria-describedby="bk-day-hint" required />
+          <p id="bk-day-hint" class="lb-small lb-muted">{hours?.data.text}</p>
+        </div>
+        <div class="booking__field">
+          <label for="bk-work">What you work on</label>
+          <textarea id="bk-work" name="work" rows="4"></textarea>
+        </div>
+        <p class="booking__error lb-small" data-error role="alert" hidden></p>
+        <div><button type="submit" class="booking__submit">Book a free trial day</button></div>
+        <p class="booking__note" data-note role="status" tabindex="-1" hidden>[placeholder] Booking goes to Vicky's existing form</p>
+      </form>
+    </div>
+  </section>
+</SiteLayout>
+
+<script>
+  // Prototype: never submits. Checks the required fields, then shows the inline note.
+  document.querySelectorAll<HTMLFormElement>('form[data-booking]').forEach((form) => {
+    const note = form.querySelector<HTMLElement>('[data-note]')!;
+    const error = form.querySelector<HTMLElement>('[data-error]')!;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const invalid = Array.from(form.elements).filter((el): el is HTMLInputElement => el instanceof HTMLInputElement && !el.checkValidity());
+      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      if (invalid.length) {
+        invalid.forEach((el) => el.setAttribute('aria-invalid', 'true'));
+        const names = invalid.map((el) => form.querySelector(`label[for="${el.id}"]`)?.textContent?.trim()).join(', ');
+        error.textContent = `Please fill in: ${names}.`;
+        error.hidden = false;
+        note.hidden = true;
+        invalid[0].focus();
+        return;
+      }
+      error.hidden = true;
+      note.hidden = false;
+      note.focus();
+    });
+  });
+</script>
+
+<style>
+  .trial__inner { display: grid; gap: var(--lb-space-8) var(--lb-gutter-xl); }
+  @media (min-width: 1080px) { .trial__inner { grid-template-columns: 7fr 5fr; } }
+  .trial__steps { display: grid; border-top: var(--lb-line-rule) solid var(--lb-color-rule); }
+  .trial__step { display: grid; grid-template-columns: var(--lb-space-7) 1fr; gap: var(--lb-gutter-md); padding-block: var(--lb-space-5); border-bottom: var(--lb-line-rule) solid var(--lb-color-rule); }
+  .trial__step span { padding-top: var(--lb-space-2); }
+  .trial__step-body { gap: var(--lb-space-2); }
+  .trial__facts { margin: 0; display: grid; gap: var(--lb-space-4); }
+  .trial__facts dd { margin: var(--lb-space-1) 0 0; }
+
+  .booking { display: grid; gap: var(--lb-space-7) var(--lb-gutter-xl); }
+  @media (min-width: 1080px) { .booking { grid-template-columns: 5fr 7fr; } }
+  .booking__form { display: grid; gap: var(--lb-space-5); max-width: 40rem; }
+  .booking__form p { margin: 0; }
+  .booking__field { display: grid; gap: var(--lb-space-2); }
+  .booking__field label { font-weight: var(--lb-type-label-weight); }
+  .booking__field input, .booking__field textarea {
+    font: inherit; color: inherit; width: 100%;
+    padding: var(--lb-space-3); background: var(--lb-color-paper);
+    border: var(--lb-line-rule) solid var(--lb-color-ink-muted); border-radius: var(--lb-radius-button);
+  }
+  .booking__field [aria-invalid='true'] { border-width: var(--lb-line-rule-strong); border-color: var(--lb-color-ink); }
+  .booking__submit {
+    font: inherit; cursor: pointer; border: 0;
+    padding: var(--lb-space-3) var(--lb-space-5); border-radius: var(--lb-radius-button);
+    background: var(--lb-color-accent); color: var(--lb-color-accent-ink);
+    transition: background var(--lb-dur-micro) var(--lb-ease-paper);
+  }
+  .booking__submit:hover { background: var(--lb-color-hover); }
+  .booking__error { font-weight: var(--lb-type-label-weight); }
+  .booking__note { padding: var(--lb-space-4); background: var(--lb-color-block-1); border-left: var(--lb-line-rule-strong) solid var(--lb-color-ink); }
+</style>

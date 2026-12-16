@@ -1,0 +1,20 @@
+---
+import { getEntry } from 'astro:content';
+const hours = await getEntry('copy', 'hours');
+const tagline = await getEntry('copy', 'tagline');
+const space = await getEntry('copy', 'space');
+---
+<footer class="lb-footer">
+  <div class="lb-container lb-footer__inner">
+    <p class="lb-display-m">{tagline?.data.text}</p>
+    <div class="lb-small">
+      <p>{space?.data.items?.[0]?.label}<br />{hours?.data.text}</p>
+      <p><a href="/try-out">Book a free trial day</a> · <a href="/programme">Programme</a> · <a href="/prices">Prices</a> · <a href="/about">About</a></p>
+    </div>
+  </div>
+</footer>
+<style>
+  .lb-footer { border-top: var(--lb-line-rule) solid var(--lb-color-rule); margin-top: 0; padding-block: var(--lb-space-8); }
+  .lb-footer__inner { display: grid; gap: var(--lb-space-6); }
+  @media (min-width: 768px) { .lb-footer__inner { grid-template-columns: 2fr 1fr; align-items: end; } }
+</style>

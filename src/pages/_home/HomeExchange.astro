@@ -1,0 +1,34 @@
+---
+/** Homepage section: the two-way exchange. Shared with Tool 3 (Exchange Grid). */
+import { getCollection, getEntry } from 'astro:content';
+import ExchangeColumn from '../../design-system/components/ExchangeColumn.astro';
+import MemberQuote from '../../design-system/components/MemberQuote.astro';
+const members = await getCollection('members');
+const order = { experienced: 0, newer: 1 } as Record<string, number>;
+const pair = members.filter((m) => m.data.side).sort((a, b) => (order[a.data.side!] ?? 9) - (order[b.data.side!] ?? 9));
+const quotes = await getCollection('quotes');
+const exchange = await getEntry('copy', 'exchange');
+// A quote sits in a member's column only when it is that member's own; the others stand below.
+const quoteFor = (id: string) => quotes.find((q) => q.data.member === id)?.data;
+const loose = quotes.filter((q) => !q.data.member || !pair.some((m) => m.id === q.data.member));
+---
+<section class="lb-section" aria-labelledby="exchange-h" data-section="exchange">
+  <div class="lb-container">
+    <div class="lb-section-head">
+      <h2 id="exchange-h" class="lb-display-l">The exchange</h2>
+      {exchange?.data.text && <p class="lb-body-l">{exchange.data.text}</p>}
+    </div>
+    <div class="home-exchange" data-making-room="exchange">
+      {pair.map((m) => <ExchangeColumn member={m} quote={quoteFor(m.id)} />)}
+    </div>
+    {loose.length > 0 && (
+      <div class="home-exchange__quotes">
+        {loose.map((q) => <MemberQuote quote={q.data} />)}
+      </div>
+    )}
+  </div>
+</section>
+<style>
+  .home-exchange { display: grid; gap: var(--lb-space-7) var(--lb-gutter-xl); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+  .home-exchange__quotes { display: grid; gap: var(--lb-space-7) var(--lb-gutter-xl); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); margin-top: var(--lb-space-8); padding-top: var(--lb-space-7); border-top: var(--lb-line-rule) solid var(--lb-color-rule); }
+</style>

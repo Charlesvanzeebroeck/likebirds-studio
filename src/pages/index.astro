@@ -1,0 +1,104 @@
+---
+/**
+ * Homepage (plan section 6, F1): hero, the exchange, the day, the programme, book picks,
+ * "Do we match?", try-out CTA. Copy only from src/content or visibly marked [placeholder].
+ */
+import { getEntry } from 'astro:content';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Asset from '../design-system/components/Asset.astro';
+import Button from '../design-system/components/Button.astro';
+import TryOutCTA from '../design-system/components/TryOutCTA.astro';
+import HomeExchange from './_home/HomeExchange.astro';
+import HomeProgramme from './_home/HomeProgramme.astro';
+import HomeBooks from './_home/HomeBooks.astro';
+import DoWeMatch from './_home/DoWeMatch.astro';
+
+const tagline = await getEntry('copy', 'tagline');
+const baseline = await getEntry('copy', 'baseline');
+const hours = await getEntry('copy', 'hours');
+const lunch = await getEntry('copy', 'lunch');
+const space = await getEntry('copy', 'space');
+const values = await getEntry('copy', 'values');
+
+// "08:00 to 18:30" -> open / close times, straight from the hours entry.
+const [open, close] = (hours?.data.items?.[0]?.value ?? '').split(/\s+to\s+/);
+const day = [
+  { time: open || '[placeholder]', title: 'Doors open', text: hours?.data.text },
+  { time: '[placeholder]', title: '[placeholder] Quiet work upstairs', text: undefined },
+  { time: '[placeholder] 12:00', title: lunch?.data.label, text: lunch?.data.text },
+  { time: close || '[placeholder]', title: 'Doors close', text: undefined },
+];
+---
+<SiteLayout title="LikeBirds">
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="lb-container hero__inner">
+      <div class="hero__text">
+        <h1 id="hero-h" class="lb-display-xl">{tagline?.data.text}</h1>
+        {baseline?.data.text && <p class="lb-display-m hero__baseline">{baseline.data.text}</p>}
+        <div class="hero__actions">
+          <Button href="/try-out">Book a free trial day</Button>
+          <Button href="/programme" variant="secondary">See the programme</Button>
+        </div>
+      </div>
+      <Asset name="photo-table-noon" alt="Members around the table at lunch" ratio="4/3" loading="eager" class="hero__image" />
+    </div>
+  </section>
+
+  <HomeExchange />
+
+  <section class="lb-section" aria-labelledby="day-h">
+    <div class="lb-container day">
+      <div class="lb-stack">
+        <h2 id="day-h" class="lb-display-l">The day</h2>
+        {space?.data.items && (
+          <ul class="lb-list-plain day__space" aria-label={space.data.label}>
+            {space.data.items.map((i) => <li>{i.label}</li>)}
+          </ul>
+        )}
+      </div>
+      <ol class="lb-list-plain day__list">
+        {day.map((d) => (
+          <li class="day__item">
+            <p class="lb-label day__time">{d.time}</p>
+            <div class="lb-stack day__body">
+              <h3 class="lb-body-l day__title">{d.title}</h3>
+              {d.text && <p class="lb-muted">{d.text}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <HomeProgramme />
+
+  <HomeBooks />
+
+  <DoWeMatch values={values?.data} alt />
+
+  <TryOutCTA />
+</SiteLayout>
+
+<style>
+  .hero { padding-block: var(--lb-space-7) var(--lb-section-web-sm); }
+  .hero__inner { display: grid; gap: var(--lb-space-7); align-items: end; }
+  .hero__text { display: grid; gap: var(--lb-space-5); justify-items: start; }
+  .hero__text > * { margin: 0; }
+  .hero__baseline { color: var(--lb-color-ink-muted); }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: var(--lb-space-3); margin-top: var(--lb-space-3); }
+  @media (min-width: 1080px) {
+    .hero { padding-block: var(--lb-space-8) var(--lb-section-web-md); }
+    .hero__inner { grid-template-columns: 6fr 5fr; gap: var(--lb-gutter-xl); }
+  }
+
+  .day { display: grid; gap: var(--lb-space-7); }
+  .day__space { display: flex; flex-wrap: wrap; gap: var(--lb-space-2) var(--lb-space-5); color: var(--lb-color-ink-muted); }
+  .day__list { display: grid; border-top: var(--lb-line-rule) solid var(--lb-color-rule); }
+  .day__item { display: grid; gap: var(--lb-space-2); padding-block: var(--lb-space-5); border-bottom: var(--lb-line-rule) solid var(--lb-color-rule); }
+  .day__item p { margin: 0; }
+  .day__time { color: var(--lb-color-ink-muted); padding-top: var(--lb-space-1); }
+  .day__title { font-family: var(--lb-font-display); }
+  .day__body { gap: var(--lb-space-1); }
+  @media (min-width: 768px) { .day__item { grid-template-columns: 10rem 1fr; gap: var(--lb-gutter-md); } }
+  @media (min-width: 1080px) { .day { grid-template-columns: 5fr 7fr; gap: var(--lb-gutter-xl); } }
+</style>

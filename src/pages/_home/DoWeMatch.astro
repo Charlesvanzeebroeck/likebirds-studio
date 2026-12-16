@@ -1,0 +1,41 @@
+---
+/** "Do we match?" fit test from copy, optionally with the values beside it. Used on / and /try-out. */
+import { getEntry } from 'astro:content';
+type Items = { label: string; items?: { label: string; value?: string; note?: string }[] };
+interface Props { values?: Items; alt?: boolean; }
+const { values, alt = false } = Astro.props;
+const match = await getEntry('copy', 'do-we-match');
+---
+<section class:list={['lb-section', { 'lb-section--alt': alt }]} aria-labelledby="match-h">
+  <div class:list={['lb-container', 'match', { 'match--solo': !values }]}>
+    <div class="lb-stack">
+      <h2 id="match-h" class="lb-display-l">{match?.data.label}</h2>
+      <dl class="match__list">
+        {match?.data.items?.map((i) => (
+          <div class="match__row">
+            <dt class="lb-label">{i.label}</dt>
+            <dd class="lb-body-l">{i.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    {values && (
+      <div class="lb-stack match__values">
+        <h3 class="lb-display-m">{values.label}</h3>
+        <ul class="lb-list-plain match__values-list">
+          {values.items?.map((v) => <li class="lb-body-l">{v.label}</li>)}
+        </ul>
+      </div>
+    )}
+  </div>
+</section>
+<style>
+  .match { display: grid; gap: var(--lb-space-8) var(--lb-gutter-xl); }
+  @media (min-width: 1080px) { .match:not(.match--solo) { grid-template-columns: 7fr 5fr; } }
+  .match__list { margin: 0; display: grid; }
+  .match__row { display: grid; gap: var(--lb-space-2); padding-block: var(--lb-space-5); border-top: var(--lb-line-rule) solid var(--lb-color-rule); }
+  .match__row dd { margin: 0; }
+  @media (min-width: 768px) { .match__row { grid-template-columns: 10rem 1fr; gap: var(--lb-gutter-md); } }
+  .match__values-list { display: grid; }
+  .match__values-list li { padding-block: var(--lb-space-3); border-top: var(--lb-line-rule) solid var(--lb-color-rule); }
+</style>

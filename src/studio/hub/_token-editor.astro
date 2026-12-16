@@ -1,0 +1,44 @@
+---
+/** Token editor forms. Filled on the client from GET /api/tokens (src/studio/lib/hub-tokens.ts). */
+---
+<div class="hub-editor" data-token-editor>
+  <p class="muted">Edits write <code>src/design-system/tokens.json</code>; the dev server rebuilds the CSS vars and every open page updates.</p>
+  <div class="row">
+    <div class="field" style="min-width: 260px">
+      <label for="te-direction">Direction to edit (colour and type)</label>
+      <select id="te-direction"></select>
+    </div>
+    <span class="hub-dirty" data-dirty hidden>Unsaved changes</span>
+  </div>
+  <p class="hub-banner" data-stale hidden>tokens.json changed on disk while you have unsaved edits here. <button type="button" class="secondary" data-reload>Discard my edits and reload</button></p>
+  <form data-form class="hub-editor" novalidate>
+    <fieldset data-group="color"><legend>Colours</legend><div data-rows class="hub-stack" style="gap:6px"></div>
+      <div class="row" data-add-color>
+        <input type="text" aria-label="New colour role name" placeholder="new role, e.g. block-4" style="max-width: 200px" />
+        <button type="button" class="secondary">Add colour role</button>
+      </div>
+    </fieldset>
+    <fieldset data-group="family"><legend>Type families</legend><div data-rows class="hub-stack" style="gap:6px"></div></fieldset>
+    <fieldset data-group="scale"><legend>Type scales (size · leading · tracking · weight)</legend><div data-rows class="hub-stack" style="gap:6px"></div></fieldset>
+    <fieldset data-group="space"><legend>Space scale (shared)</legend><div data-rows class="hub-form-grid"></div></fieldset>
+    <fieldset data-group="motion"><legend>Motion easings and durations (shared)</legend><div data-rows class="hub-stack" style="gap:6px"></div></fieldset>
+    <div class="row">
+      <button type="submit">Save tokens</button>
+      <button type="button" class="secondary" data-revert>Revert form</button>
+    </div>
+    <p class="err" role="alert" data-error></p>
+  </form>
+  <details class="hub-raw">
+    <summary>Raw JSON editor (fallback for anything the forms do not cover)</summary>
+    <div class="hub-stack" style="margin-top: 8px">
+      <label for="te-raw">tokens.json</label>
+      <textarea id="te-raw" spellcheck="false"></textarea>
+      <div class="row">
+        <button type="button" class="secondary" data-validate>Validate</button>
+        <button type="button" data-save-raw>Save raw JSON</button>
+        <button type="button" class="secondary" data-reload-raw>Reload from disk</button>
+      </div>
+      <p role="status" data-raw-status></p>
+    </div>
+  </details>
+</div>

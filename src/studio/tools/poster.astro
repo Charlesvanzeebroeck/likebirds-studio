@@ -1,0 +1,369 @@
+---
+/**
+ * Tool 1 · Living Talk Poster. Dev only.
+ * Reads every programme session (all formats), renders a living poster (short loop + still end state) on a canvas
+ * from the active direction tokens, and exports PNG, MP4/WebM, A3 PNG (300 dpi) and A3 PDF with bleed.
+ */
+import { getCollection, getEntry } from 'astro:content';
+import StudioLayout from '../layouts/StudioLayout.astro';
+if (!import.meta.env.DEV) return new Response(null, { status: 404 });
+
+const programme = (await getCollection('programme')).sort((a, b) => a.data.order - b.data.order).map((e) => ({ id: e.id, ...e.data }));
+const members = (await getCollection('members')).map((e) => ({ id: e.id, name: e.data.name }));
+const trial = await getEntry('copy', 'trial-day');
+const data = { programme, members, trial: trial?.data.text ?? '[placeholder] trial-day' };
+---
+<StudioLayout title="Living Talk Poster" wide>
+  <div slot="actions" class="row">
+    <span class="muted" id="poster-size"></span>
+  </div>
+  <script type="application/json" id="poster-data" set:html={JSON.stringify(data)} />
+  <div class="studio-tool">
+    <form class="studio-tool__controls studio-panel" id="poster-controls" onsubmit="return false">
+      <div class="field">
+        <label for="p-session">Programme session</label>
+        <select id="p-session">
+          {programme.map((p) => <option value={p.id}>{p.format}{p.title !== p.format ? ` · ${p.title}` : ''}{p.status === 'placeholder' ? ' ([placeholder] details)' : ''}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="p-mode">Mode</label>
+        <select id="p-mode">
+          <option value="intaglio">Intaglio · engraving-led, Ink-Bite</option>
+          <option value="folio">Folio · photo-led, Library-Slip Pull</option>
+          <option value="lamp">Lamp · type-led, Daylight Drift</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="p-format">Format</label>
+        <select id="p-format">
+          <option value="story">9:16 story (1080 × 1920)</option>
+          <option value="post">4:5 post (1080 × 1350)</option>
+          <option value="a3">A3 portrait (300 dpi)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="p-bird">Engraving bird <span class="muted">(Intaglio)</span></label>
+        <select id="p-bird"></select>
+      </div>
+      <div class="field">
+        <label for="p-photo">Photo <span class="muted">(Folio, optional in Lamp)</span></label>
+        <select id="p-photo"></select>
+      </div>
+
+      <fieldset class="field" style="border:0;padding:0;margin:0">
+        <legend class="muted" style="font-size:12px">Overlays (preview only)</legend>
+        <label class="row"><input type="checkbox" id="p-safe" checked /> Safe zones (9:16, 4:5)</label>
+        <label class="row"><input type="checkbox" id="p-bleed" checked /> A3 bleed / trim / margin</label>
+        <label class="row"><input type="checkbox" id="p-ref" /> Charles's layout reference <span class="muted" id="p-ref-note"></span></label>
+        <input type="range" id="p-ref-op" min="0.1" max="0.9" step="0.05" value="0.4" aria-label="Reference opacity" />
+      </fieldset>
+
+      <div class="field">
+        <label for="p-loop">Loop length: <output id="p-loop-out">6.0 s</output></label>
+        <input type="range" id="p-loop" min="3" max="12" step="0.5" value="6" />
+      </div>
+      <div class="field">
+        <div class="row">
+          <button type="button" id="p-play" class="secondary">Pause</button>
+          <output id="p-time" class="muted">0.00 s</output>
+        </div>
+        <input type="range" id="p-scrub" min="0" max="6000" step="1" value="0" aria-label="Time" />
+        <p class="muted" id="p-reduced" hidden>Reduced motion is on: the preview shows the end state.</p>
+      </div>
+
+      <div class="field">
+        <p class="muted" style="margin:0;font-size:12px">Export</p>
+        <div class="row">
+          <button type="button" id="x-png">PNG still</button>
+        </div>
+        <div class="row">
+          <select id="x-container" style="width:auto">
+            <option value="mp4">MP4</option>
+            <option value="webm">WebM</option>
+          </select>
+          <button type="button" id="x-video">Video loop</button>
+        </div>
+        <p class="muted" id="x-codec" style="margin:0;font-size:12px"></p>
+        <div class="row">
+          <button type="button" id="x-a3png" class="secondary">A3 PNG 300 dpi</button>
+          <button type="button" id="x-a3pdf" class="secondary">A3 PDF + bleed</button>
+        </div>
+        <progress id="x-progress" max="1" value="0" hidden style="width:100%"></progress>
+        <p class="muted" id="x-status" style="margin:0;font-size:12px" aria-live="polite"></p>
+      </div>
+    </form>
+
+    <div class="studio-stage" id="poster-stage">
+      <canvas id="poster-canvas" aria-label="Poster preview"></canvas>
+    </div>
+  </div>
+</StudioLayout>
+
+<script>
+  import { assetsIn, type Manifest } from '../../lib/assets-core';
+  import { download, toast } from '../lib/client';
+  import { initialTokens, fetchTokens, fetchManifest, fontsReady, loadAsset, type Img, type Tok } from '../lib/render-kit';
+  import { renderPoster, renderOverlays, type PosterFormat, type PosterMode, type PosterText, type PosterFrame } from '../lib/poster-render';
+  import { exportVideo, videoSupport, type Container } from '../lib/export-video';
+  import { renderPng, a3Geometry, a3Pdf } from '../lib/export-still';
+
+  type Session = { id: string; format: string; title: string; summary: string; date?: string; time?: string; host?: string; location?: string; openToExternals?: boolean; status: string };
+  const data = JSON.parse(document.getElementById('poster-data')!.textContent!) as { programme: Session[]; members: { id: string; name: string }[]; trial: string };
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const el = {
+    session: $<HTMLSelectElement>('p-session'), mode: $<HTMLSelectElement>('p-mode'), format: $<HTMLSelectElement>('p-format'),
+    bird: $<HTMLSelectElement>('p-bird'), photo: $<HTMLSelectElement>('p-photo'),
+    safe: $<HTMLInputElement>('p-safe'), bleed: $<HTMLInputElement>('p-bleed'), ref: $<HTMLInputElement>('p-ref'), refOp: $<HTMLInputElement>('p-ref-op'), refNote: $('p-ref-note'),
+    loop: $<HTMLInputElement>('p-loop'), loopOut: $('p-loop-out'), play: $<HTMLButtonElement>('p-play'), time: $('p-time'), scrub: $<HTMLInputElement>('p-scrub'), reducedNote: $('p-reduced'),
+    png: $<HTMLButtonElement>('x-png'), container: $<HTMLSelectElement>('x-container'), video: $<HTMLButtonElement>('x-video'), codec: $('x-codec'),
+    a3png: $<HTMLButtonElement>('x-a3png'), a3pdf: $<HTMLButtonElement>('x-a3pdf'), progress: $<HTMLProgressElement>('x-progress'), status: $('x-status'),
+    canvas: $<HTMLCanvasElement>('poster-canvas'), stage: $('poster-stage'), size: $('poster-size'),
+  };
+  const ctx = el.canvas.getContext('2d')!;
+
+  let tok: Tok = initialTokens();
+  let manifest: Manifest = { updatedAt: 0, assets: [] };
+  const imgs: { bird: Img | null; photo: Img | null; logo: Img; ref: Img | null } = { bird: null, photo: null, logo: { name: 'logo-wordmark', el: null, url: null, isSvg: false }, ref: null };
+  const reducedMq = matchMedia('(prefers-reduced-motion: reduce)');
+  let playing = !reducedMq.matches;
+  let t0 = performance.now();
+  let tNow = 0;
+  let busy = false;
+
+  // ---------- content ----------
+  const PH = '[placeholder]';
+  const isPh = (v?: string) => !v || v.trim().startsWith(PH);
+  function fmtDate(d?: string) {
+    if (isPh(d)) return `${PH} date`;
+    const dt = new Date(`${d}T12:00:00`);
+    return Number.isNaN(+dt) ? d! : dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+  const fmtTime = (t?: string) => (isPh(t) ? `${PH} time` : t!);
+  function fmtHost(h?: string) {
+    if (isPh(h)) return `${PH} host`;
+    return data.members.find((m) => m.id === h)?.name ?? h!;
+  }
+  function text(): PosterText {
+    const s = data.programme.find((p) => p.id === el.session.value) ?? data.programme[0];
+    return {
+      format: s.format,
+      title: s.title && s.title.trim() !== s.format.trim() ? s.title : null,
+      summary: s.summary,
+      when: `${fmtDate(s.date)} · ${fmtTime(s.time)}`,
+      host: fmtHost(s.host),
+      location: s.location ?? `${PH} location`,
+      guests: s.openToExternals ? '[placeholder] Guests welcome' : null,
+      trial: data.trial,
+    };
+  }
+
+  // ---------- assets ----------
+  function fillSelect(sel: HTMLSelectElement, names: string[], none: string, missing: string) {
+    const cur = sel.value;
+    sel.innerHTML = '';
+    sel.add(new Option(none, ''));
+    if (!names.length) sel.add(new Option(missing, '__ph'));
+    for (const n of names) sel.add(new Option(n, n));
+    if ([...sel.options].some((o) => o.value === cur)) sel.value = cur;
+    else if (names.length) sel.value = names[0];
+    else sel.value = '__ph';
+  }
+  function refName(f: PosterFormat) { return f === 'story' ? 'layout-poster-story' : f === 'a3' ? 'layout-poster-a3' : ''; }
+
+  async function loadImages() {
+    const birdName = el.bird.value, photoName = el.photo.value;
+    imgs.bird = birdName === '' ? null : birdName === '__ph' ? { name: 'bird-…', el: null, url: null, isSvg: false } : await loadAsset(birdName, manifest);
+    imgs.photo = photoName === '' ? null : photoName === '__ph' ? { name: 'photo-…', el: null, url: null, isSvg: false } : await loadAsset(photoName, manifest);
+    imgs.logo = await loadAsset('logo-wordmark', manifest);
+    imgs.logo.name = 'logo-wordmark';
+    const rn = refName(el.format.value as PosterFormat);
+    imgs.ref = rn ? await loadAsset(rn, manifest) : null;
+    const hasRef = !!imgs.ref?.el;
+    el.ref.disabled = !hasRef;
+    el.refNote.textContent = rn ? (hasRef ? `(${rn})` : `(${rn} not in library yet)`) : '(none for 4:5)';
+  }
+
+  async function refreshManifest(m?: Manifest) {
+    manifest = m ?? (await fetchManifest());
+    fillSelect(el.bird, assetsIn('engravings', manifest).map((a) => a.base), 'No bird', '[placeholder] bird-…');
+    fillSelect(el.photo, assetsIn('space', manifest).map((a) => a.base), 'No photo', '[placeholder] photo-…');
+    await loadImages();
+  }
+
+  // ---------- frame + render ----------
+  const fmt = () => el.format.value as PosterFormat;
+  const mode = () => el.mode.value as PosterMode;
+  const loopMs = () => parseFloat(el.loop.value) * 1000;
+  const a3 = () => a3Geometry(tok.formats.a3);
+
+  function frameFor(f: PosterFormat, withBleed: boolean): PosterFrame {
+    if (f === 'a3') {
+      const g = a3();
+      return withBleed ? { w: g.pagePx.w, h: g.pagePx.h, bleed: g.bleedPx } : { w: g.trimPx.w, h: g.trimPx.h, bleed: 0 };
+    }
+    return { w: tok.formats[f].width, h: tok.formats[f].height, bleed: 0 };
+  }
+
+  function input(f: PosterFormat = fmt(), reduced = false) {
+    const m = mode();
+    return {
+      tok, mode: m, format: f, text: text(),
+      bird: m === 'intaglio' ? imgs.bird ?? { name: 'bird-…', el: null, url: null, isSvg: false } : imgs.bird,
+      photo: m === 'folio' ? imgs.photo ?? { name: 'photo-…', el: null, url: null, isSvg: false } : imgs.photo,
+      logo: imgs.logo, loopMs: loopMs(), reduced,
+    };
+  }
+
+  function sizeCanvas(frame: PosterFrame) {
+    const maxH = Math.max(320, window.innerHeight - 160);
+    const maxW = Math.max(240, el.stage.clientWidth - 40);
+    const s = Math.min(maxH / frame.h, maxW / frame.w);
+    const cssW = Math.round(frame.w * s), cssH = Math.round(frame.h * s);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
+    if (el.canvas.width !== pw || el.canvas.height !== ph) { el.canvas.width = pw; el.canvas.height = ph; }
+    el.canvas.style.width = `${cssW}px`; el.canvas.style.height = `${cssH}px`;
+    return pw / frame.w;
+  }
+
+  function draw() {
+    const f = fmt();
+    const frame = frameFor(f, f === 'a3' && el.bleed.checked);
+    const s = sizeCanvas(frame);
+    ctx.setTransform(s, 0, 0, s, 0, 0);
+    const reduced = reducedMq.matches;
+    renderPoster(ctx, input(f, reduced), frame, reduced ? loopMs() : tNow);
+    renderOverlays(ctx, tok, f, frame, { safe: el.safe.checked, bleed: el.bleed.checked, reference: el.ref.checked ? imgs.ref?.el ?? null : null, referenceOpacity: parseFloat(el.refOp.value) }, 1 / s);
+    const g = a3();
+    el.size.textContent = f === 'a3' ? `A3 · trim ${g.trimPx.w} × ${g.trimPx.h} px · with bleed ${g.pagePx.w} × ${g.pagePx.h} px` : `${frame.w} × ${frame.h} px`;
+  }
+
+  function tick(now: number) {
+    if (playing && !reducedMq.matches) {
+      tNow = (now - t0) % loopMs();
+      el.scrub.value = String(Math.round(tNow));
+    }
+    el.time.textContent = `${(tNow / 1000).toFixed(2)} s`;
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  // ---------- exports ----------
+  const slug = () => `likebirds-poster-${el.session.value}-${mode()}`;
+  function setBusy(b: boolean, msg = '') {
+    busy = b;
+    for (const btn of [el.png, el.video, el.a3png, el.a3pdf]) btn.disabled = b;
+    el.progress.hidden = !b;
+    el.status.textContent = msg;
+    if (!b) updateExportState();
+  }
+  async function updateExportState() {
+    const f = fmt();
+    el.video.disabled = busy || f === 'a3';
+    if (f === 'a3') { el.codec.textContent = 'Video is for 9:16 and 4:5.'; return; }
+    const { width, height } = tok.formats[f];
+    const sup = await videoSupport(width, height);
+    for (const o of el.container.options) o.disabled = !sup[o.value as Container];
+    if (!sup[el.container.value as Container]) { const ok = (['mp4', 'webm'] as Container[]).find((c) => sup[c]); if (ok) el.container.value = ok; }
+    const c = sup[el.container.value as Container];
+    el.codec.textContent = c ? `Codec: ${c} · 30 fps · ${loopMs() / 1000} s` : 'This browser has no WebCodecs video encoder for this size.';
+    if (!c) el.video.disabled = true;
+  }
+
+  el.png.addEventListener('click', async () => {
+    const f = fmt();
+    const frame = frameFor(f, false);
+    setBusy(true, 'Rendering PNG…');
+    try {
+      const blob = await renderPng(frame.w, frame.h, (c) => renderPoster(c, input(f), frame, loopMs()));
+      download(blob, `${slug()}-${f}.png`);
+      toast(`PNG ${frame.w} × ${frame.h}`);
+    } catch (e) { toast((e as Error).message, 'error'); }
+    setBusy(false);
+  });
+
+  el.a3png.addEventListener('click', async () => {
+    const frame = frameFor('a3', false);
+    setBusy(true, `Rendering A3 PNG ${frame.w} × ${frame.h}…`);
+    try {
+      const blob = await renderPng(frame.w, frame.h, (c) => renderPoster(c, input('a3'), frame, loopMs()));
+      download(blob, `${slug()}-a3-300dpi.png`);
+      toast('A3 PNG 300 dpi');
+    } catch (e) { toast((e as Error).message, 'error'); }
+    setBusy(false);
+  });
+
+  el.a3pdf.addEventListener('click', async () => {
+    const g = a3();
+    const frame = frameFor('a3', true);
+    setBusy(true, `Rendering A3 PDF (${g.pagePx.w} × ${g.pagePx.h} px incl. bleed)…`);
+    try {
+      const blob = await a3Pdf(g, (c) => renderPoster(c, input('a3'), frame, loopMs()), { title: `LikeBirds poster · ${text().format}` });
+      download(blob, `${slug()}-a3-bleed.pdf`);
+      toast('A3 PDF with 3 mm bleed');
+    } catch (e) { toast((e as Error).message, 'error'); }
+    setBusy(false);
+  });
+
+  el.video.addEventListener('click', async () => {
+    const f = fmt();
+    if (f === 'a3') return;
+    const frame = frameFor(f, false);
+    const container = el.container.value as Container;
+    setBusy(true, 'Encoding…');
+    const wasPlaying = playing; playing = false;
+    try {
+      const inp = input(f);
+      const { blob, codec, frames } = await exportVideo({
+        width: frame.w, height: frame.h, durationMs: loopMs(), container,
+        draw: (c, t) => renderPoster(c, inp, frame, t),
+        onProgress: (d, n) => { el.progress.value = d / n; el.status.textContent = `Encoding frame ${d} / ${n}`; },
+      });
+      download(blob, `${slug()}-${f}.${container}`);
+      toast(`${container.toUpperCase()} (${codec}), ${frames} frames`);
+    } catch (e) { toast((e as Error).message, 'error'); el.status.textContent = (e as Error).message; }
+    playing = wasPlaying; t0 = performance.now() - tNow;
+    setBusy(false, el.status.textContent ?? '');
+  });
+
+  // ---------- controls ----------
+  el.play.addEventListener('click', () => {
+    playing = !playing;
+    el.play.textContent = playing ? 'Pause' : 'Play';
+    t0 = performance.now() - tNow;
+  });
+  el.scrub.addEventListener('input', () => { playing = false; el.play.textContent = 'Play'; tNow = parseFloat(el.scrub.value); });
+  el.loop.addEventListener('input', () => {
+    el.loopOut.textContent = `${parseFloat(el.loop.value).toFixed(1)} s`;
+    el.scrub.max = String(loopMs());
+    updateExportState();
+  });
+  el.format.addEventListener('change', async () => { await loadImages(); updateExportState(); });
+  el.container.addEventListener('change', updateExportState);
+  el.bird.addEventListener('change', loadImages);
+  el.photo.addEventListener('change', loadImages);
+  el.mode.addEventListener('change', () => { tNow = 0; t0 = performance.now(); });
+  reducedMq.addEventListener('change', () => { el.reducedNote.hidden = !reducedMq.matches; });
+
+  window.addEventListener('lb:tokens-updated', async () => { tok = await fetchTokens(); await fontsReady(tok); updateExportState(); });
+  window.addEventListener('lb:assets-updated', (e) => refreshManifest((e as CustomEvent).detail));
+
+  // ---------- start ----------
+  (async () => {
+    el.reducedNote.hidden = !reducedMq.matches;
+    if (!playing) el.play.textContent = 'Play';
+    const params = new URLSearchParams(location.search);
+    for (const k of ['session', 'mode', 'format'] as const) { const v = params.get(k); if (v && [...el[k].options].some((o) => o.value === v)) el[k].value = v; }
+    await fontsReady(tok);
+    await refreshManifest();
+    for (const k of ['bird', 'photo'] as const) { const v = params.get(k); if (v) { if (![...el[k].options].some((o) => o.value === v)) el[k].add(new Option(v, v)); el[k].value = v; } }
+    await loadImages();
+    const t = params.get('t');
+    if (t) { tNow = parseFloat(t); playing = false; el.play.textContent = 'Play'; }
+    updateExportState();
+    requestAnimationFrame(tick);
+    (window as any).__poster = { ready: true, input, frameFor, renderPoster, a3, exportVideo, renderPng, a3Pdf };
+  })();
+</script>

@@ -1,0 +1,66 @@
+---
+import { resolveAsset } from '../../lib/assets';
+const logo = resolveAsset('logo-wordmark');
+const links = [
+  { href: '/programme', label: 'Programme' },
+  { href: '/prices', label: 'Prices' },
+  { href: '/about', label: 'About' },
+];
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (href: string) => (path === href ? 'page' : undefined);
+---
+<header class="lb-header">
+  <div class="lb-container lb-header__inner">
+    <a class="lb-header__logo" href="/" aria-label="LikeBirds home" aria-current={current('/')}>
+      {logo ? <img data-asset="logo-wordmark" src={`/assets/${logo.file}?v=${logo.updatedAt}`} alt="LikeBirds" /> : <span>LikeBirds</span>}
+    </a>
+    <nav class="lb-header__nav" aria-label="Main">
+      <button class="lb-header__toggle" type="button" aria-expanded="false" aria-controls="lb-main-menu" hidden>Menu</button>
+      <ul id="lb-main-menu">
+        {links.map((l) => <li><a href={l.href} aria-current={current(l.href)}>{l.label}</a></li>)}
+        <li class="lb-header__cta-item"><a class="lb-header__cta" href="/try-out" aria-current={current('/try-out')}>Book a free trial day</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<script>
+  // Small screens: the links fold behind a Menu button. Without JS the list simply wraps.
+  document.querySelectorAll<HTMLElement>('.lb-header__nav').forEach((nav) => {
+    const btn = nav.querySelector<HTMLButtonElement>('.lb-header__toggle')!;
+    btn.hidden = false;
+    nav.dataset.enhanced = '';
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+    });
+    nav.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { btn.setAttribute('aria-expanded', 'false'); btn.focus(); }
+    });
+  });
+</script>
+<style>
+  .lb-header { position: relative; }
+  .lb-header__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--lb-space-5); padding-block: var(--lb-space-5); }
+  .lb-header__logo { font-family: var(--lb-font-display); font-size: var(--lb-type-display-m-size); text-decoration: none; line-height: 1; }
+  .lb-header__logo img { height: var(--lb-space-6); width: auto; }
+  ul { display: flex; gap: var(--lb-space-2) var(--lb-space-5); list-style: none; margin: 0; padding: 0; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  a { text-decoration: none; }
+  ul a:not(.lb-header__cta):hover, ul a:not(.lb-header__cta)[aria-current='page'] { text-decoration: underline; }
+  .lb-header__cta { display: inline-block; background: var(--lb-color-accent); color: var(--lb-color-accent-ink); padding: var(--lb-space-2) var(--lb-space-4); border-radius: var(--lb-radius-button); }
+  .lb-header__cta:hover, .lb-header__cta[aria-current='page'] { color: var(--lb-color-accent-ink); background: var(--lb-color-hover); }
+  .lb-header__toggle { font: inherit; color: inherit; background: none; border: var(--lb-line-rule) solid var(--lb-color-ink); border-radius: var(--lb-radius-button); padding: var(--lb-space-2) var(--lb-space-4); cursor: pointer; }
+  .lb-header__toggle[hidden] { display: none; }
+  @media (max-width: 767px) {
+    .lb-header__nav[data-enhanced] ul {
+      display: none; position: absolute; z-index: 10; left: 0; right: 0; top: 100%;
+      flex-direction: column; align-items: stretch; gap: 0;
+      padding: var(--lb-space-2) var(--lb-margin-sm) var(--lb-space-5);
+      background: var(--lb-color-paper); border-bottom: var(--lb-line-rule) solid var(--lb-color-rule); box-shadow: var(--lb-elev-lifted);
+    }
+    .lb-header__nav[data-enhanced] li a { display: block; padding: var(--lb-space-3) 0; }
+    .lb-header__nav[data-enhanced] .lb-header__cta-item { margin-top: var(--lb-space-3); }
+    .lb-header__nav[data-enhanced] .lb-header__cta { padding: var(--lb-space-3) var(--lb-space-4); text-align: center; }
+    .lb-header__nav[data-enhanced]:has(.lb-header__toggle[aria-expanded='true']) ul { display: flex; }
+  }
+  @media (min-width: 768px) { .lb-header__toggle { display: none; } }
+</style>

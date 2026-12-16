@@ -1,0 +1,17 @@
+{
+  "label": "Free trial day",
+  "text": "A welcome tour, a day of work and the community lunch.",
+  "items": [
+    {
+      "label": "Welcome tour"
+    },
+    {
+      "label": "A day of work"
+    },
+    {
+      "label": "Community lunch"
+    }
+  ],
+  "status": "real",
+  "source": "likebirds.be"
+}

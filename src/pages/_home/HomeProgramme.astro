@@ -1,0 +1,36 @@
+---
+/** Homepage section: the programme, learning formats first, each group sorted by `order`. Shared with Tool 3. */
+import { getCollection, getEntry } from 'astro:content';
+import ProgrammeCard from '../../design-system/components/ProgrammeCard.astro';
+import Button from '../../design-system/components/Button.astro';
+const all = await getCollection('programme');
+const byOrder = (a: (typeof all)[number], b: (typeof all)[number]) => a.data.order - b.data.order;
+const learning = all.filter((p) => p.data.kind === 'learning').sort(byOrder);
+const social = all.filter((p) => p.data.kind === 'social').sort(byOrder);
+const thread = await getEntry('copy', 'programme-thread');
+---
+<section class="lb-section" aria-labelledby="programme-h" data-section="programme">
+  <div class="lb-container">
+    <div class="lb-section-head lb-section-head--row">
+      <div class="lb-stack">
+        <h2 id="programme-h" class="lb-display-l">Programme</h2>
+        {thread?.data.items && (
+          <ul class="lb-list-plain home-prog__thread" aria-label={thread.data.label}>
+            {thread.data.items.map((i) => <li>{i.label}</li>)}
+          </ul>
+        )}
+      </div>
+      <Button href="/programme" variant="secondary">See the full programme</Button>
+    </div>
+    <ul class="lb-list-plain lb-grid" aria-label="Learning formats">
+      {learning.map((p) => <li><ProgrammeCard entry={p} /></li>)}
+    </ul>
+    <ul class="lb-list-plain lb-grid home-prog__social" aria-label="Social formats">
+      {social.map((p) => <li><ProgrammeCard entry={p} compact /></li>)}
+    </ul>
+  </div>
+</section>
+<style>
+  .home-prog__thread { display: flex; flex-wrap: wrap; gap: var(--lb-space-2) var(--lb-space-5); }
+  .home-prog__social { --lb-grid-min: 14rem; margin-top: var(--lb-gutter-xl); }
+</style>

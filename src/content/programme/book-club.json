@@ -1,0 +1,14 @@
+{
+  "format": "Book club",
+  "kind": "learning",
+  "title": "Book club",
+  "summary": "One book twice a year, discussed over 2 sessions.",
+  "date": "[placeholder]",
+  "time": "[placeholder]",
+  "host": "[placeholder]",
+  "location": "Eskimofabriek, Ghent",
+  "openToExternals": true,
+  "order": 4,
+  "status": "placeholder",
+  "source": "LikeBirds community programme 2026 (lb-community-program-2026.my.canva.site). Format and summary are real; date, time, host and whether externals are welcome are [placeholder] until Vicky confirms."
+}

@@ -1,0 +1,15 @@
+---
+/**
+ * Exposes every motion preset from tokens.json as CSS custom properties:
+ *   --lb-preset-<id>-duration, --lb-preset-<id>-easing
+ * Components read them with a token fallback, so they also work where this is not included.
+ * Tool 3 (Exchange Grid) overrides them inline on a preview frame to tune easing live.
+ */
+import { active } from '../generated/tokens';
+const presets = (active.motion?.presets ?? {}) as Record<string, { duration: string; easing: string }>;
+const easings = (active.motion?.easing ?? {}) as Record<string, string>;
+const css = `:root{${Object.entries(presets)
+  .map(([id, p]) => `--lb-preset-${id}-duration:${p.duration};--lb-preset-${id}-easing:${easings[p.easing] ?? p.easing};`)
+  .join('')}}`;
+---
+<style is:inline set:html={css}></style>

@@ -1,0 +1,26 @@
+{
+  "name": "likebirds-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "tokens": "node --experimental-strip-types src/design-system/build-tokens.ts",
+    "dev": "npm run tokens && astro dev",
+    "build": "npm run tokens && astro build && node scripts/check-dist.mjs",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "astro": "^7.5.2",
+    "mediabunny": "^1.66.8",
+    "opentype.js": "^2.0.2",
+    "pdf-lib": "^1.17.1",
+    "wawoff2": "^2.0.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.8",
+    "@types/opentype.js": "^1.3.10",
+    "playwright-core": "^1.66.0",
+    "typescript": "^5.9.3"
+  }
+}

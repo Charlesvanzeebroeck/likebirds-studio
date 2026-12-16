@@ -1,0 +1,12 @@
+---
+interface Props { href: string; variant?: 'primary' | 'secondary'; class?: string; }
+const { href, variant = 'primary', class: cls } = Astro.props;
+---
+<a href={href} class:list={['lb-button', `lb-button--${variant}`, cls]}><slot /></a>
+<style>
+  .lb-button { display: inline-flex; align-items: center; gap: var(--lb-space-2); padding: var(--lb-space-3) var(--lb-space-5); border-radius: var(--lb-radius-button); text-decoration: none; font-size: var(--lb-type-body-size); line-height: 1.2; transition: background var(--lb-dur-micro) var(--lb-ease-paper), color var(--lb-dur-micro) var(--lb-ease-paper); }
+  .lb-button--primary { background: var(--lb-color-accent); color: var(--lb-color-accent-ink); }
+  .lb-button--primary:hover { background: var(--lb-color-hover); color: var(--lb-color-accent-ink); }
+  .lb-button--secondary { border: var(--lb-line-rule) solid var(--lb-color-ink); color: var(--lb-color-ink); }
+  .lb-button--secondary:hover { background: var(--lb-color-ink); color: var(--lb-color-paper); }
+</style>

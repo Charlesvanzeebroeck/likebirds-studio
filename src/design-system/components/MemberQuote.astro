@@ -1,0 +1,13 @@
+---
+interface Props { quote: { text: string; name: string; role?: string; channel: string; date?: string }; large?: boolean; }
+const { quote, large = false } = Astro.props;
+---
+<figure class="lb-quote">
+  <blockquote class={large ? 'lb-display-l' : 'lb-display-m'}><p>“{quote.text}”</p></blockquote>
+  <figcaption class="lb-small lb-muted">{quote.name}{quote.role && `, ${quote.role}`} · {quote.channel}</figcaption>
+</figure>
+<style>
+  .lb-quote { margin: 0; display: grid; gap: var(--lb-space-4); }
+  blockquote { margin: 0; }
+  blockquote p { margin: 0; }
+</style>

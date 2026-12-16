@@ -1,0 +1,461 @@
+---
+/**
+ * Tool 4 · Ink-Print Type (/tools/type). Dev only.
+ * Load a base font, generate four ink-print variants per glyph, rotate them with `calt`,
+ * test live, export OTF / WOFF2 and register the result as the direction's ink font token.
+ * Roughening: src/studio/lib/type-ink.ts. Font + calt: src/studio/lib/type-font.ts.
+ * WOFF2 (de)compression: src/studio/api/fonts-woff2.ts (wawoff2 in Node).
+ */
+if (!import.meta.env.DEV) return new Response(null, { status: 404 });
+import { getEntry } from 'astro:content';
+import StudioLayout from '../layouts/StudioLayout.astro';
+import { tokens, activeDirection } from '../../design-system/generated/tokens';
+
+const lines: string[] = [];
+for (const id of ['tagline', 'programme-opener', 'better-is-better']) {
+  const e = await getEntry('copy', id);
+  if (e?.data.text) lines.push(e.data.text);
+}
+const dir = (tokens.directions as Record<string, any>)[activeDirection];
+const displayStack: string = dir?.type?.family?.display ?? '';
+const inkStack: string = dir?.type?.family?.ink ?? '';
+const files: { family: string; src: string }[] = dir?.type?.fontFiles ?? [];
+// The direction's display font file is the default base, once there is one.
+const defaultBase = files.find((f) => displayStack.includes(f.family) && !inkStack.startsWith(`"${f.family}"`)) ?? null;
+const boot = { lines, defaultBase };
+---
+<StudioLayout title="Ink-Print Type" wide>
+  <div class="studio-tool type-tool">
+    <aside class="studio-tool__controls">
+      <section class="studio-panel studio-grid">
+        <strong>Base font</strong>
+        <label class="type-drop" id="drop">
+          <input type="file" id="file" accept=".otf,.ttf,.woff,.woff2,font/otf,font/ttf,font/woff,font/woff2" hidden />
+          <span>Drop an OTF, TTF, WOFF or WOFF2 file here, or click to choose.</span>
+        </label>
+        <div class="field">
+          <label for="lib">From the asset library (fonts)</label>
+          <select id="lib"><option value="">No fonts in the library</option></select>
+        </div>
+        <p class="muted" id="base-info">No base font loaded.</p>
+      </section>
+
+      <fieldset class="studio-panel studio-grid type-params" id="params" disabled>
+        <strong>Ink</strong>
+        <div class="field"><label for="p-spread">Ink spread <output for="p-spread"></output></label><input type="range" id="p-spread" min="-10" max="30" step="0.5" /></div>
+        <div class="field"><label for="p-roughness">Edge roughness <output for="p-roughness"></output></label><input type="range" id="p-roughness" min="0" max="30" step="0.5" /></div>
+        <div class="field"><label for="p-wobble">Wobble frequency <output for="p-wobble"></output></label><input type="range" id="p-wobble" min="1" max="30" step="0.5" /></div>
+        <div class="field"><label for="p-gaps">Pressure gaps <output for="p-gaps"></output></label><input type="range" id="p-gaps" min="0" max="3" step="0.05" /></div>
+        <div class="field"><label for="p-gapDepth">Gap depth <output for="p-gapDepth"></output></label><input type="range" id="p-gapDepth" min="0" max="60" step="1" /></div>
+        <p class="muted type-hint">Spread, roughness and depth in units per 1000 em. Wobble and gaps per 1000 units of outline.</p>
+        <div class="field">
+          <label>Variant seeds (default, .2, .3, .4)</label>
+          <div class="type-seeds">
+            <input type="number" id="s0" aria-label="Seed default" />
+            <input type="number" id="s1" aria-label="Seed .2" />
+            <input type="number" id="s2" aria-label="Seed .3" />
+            <input type="number" id="s3" aria-label="Seed .4" />
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" class="secondary" id="reseed">New seeds</button>
+          <button type="button" class="secondary" id="reset">Reset sliders</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="studio-panel studio-grid" id="export" disabled>
+        <strong>Export</strong>
+        <div class="field"><label for="family">Family name</label><input type="text" id="family" /></div>
+        <div class="field">
+          <label for="charset">Characters</label>
+          <select id="charset">
+            <option value="latin">Basic Latin + Latin-1 (+ tester text)</option>
+            <option value="all">Every encoded glyph (slow, large file for big fonts)</option>
+          </select>
+        </div>
+        <div class="row">
+          <button type="button" id="dl-otf">Export OTF</button>
+          <button type="button" id="dl-woff2">Export WOFF2</button>
+        </div>
+        <button type="button" class="secondary" id="register">Register as font token</button>
+        <p class="muted" id="export-info"></p>
+      </fieldset>
+    </aside>
+
+    <div class="studio-grid type-main">
+      <section class="studio-panel type-empty" id="empty">
+        <p>No font loaded. Drop a font file (OTF, TTF, WOFF or WOFF2) on the Base font box to start.</p>
+        <p class="muted">The active direction's display font becomes the default base once its font file is in the asset library and the direction's font files.</p>
+      </section>
+
+      <section class="studio-panel studio-grid" id="tester-panel" hidden>
+        <div class="row type-tester-bar">
+          <strong>Type tester</strong>
+          <label class="row" for="size">Size <input type="range" id="size" min="16" max="240" value="72" /> <output for="size" id="size-out">72px</output></label>
+          <label class="row" for="calt"><input type="checkbox" id="calt" checked /> calt rotation</label>
+          <label class="row" for="outline"><input type="checkbox" id="outline" /> Base font</label>
+          <span class="muted" id="busy"></span>
+        </div>
+        <textarea id="text" rows="3" aria-label="Tester text"></textarea>
+        <div class="type-preview" id="preview"></div>
+      </section>
+
+      <section class="studio-panel studio-grid" id="grid-panel" hidden>
+        <div class="row"><strong>Variants of</strong> <div class="type-chips" id="chips"></div></div>
+        <div class="type-variants" id="variants">
+          {['default', '.2', '.3', '.4'].map((l, i) => (
+            <figure><canvas data-v={i} width="360" height="360"></canvas><figcaption>{l}</figcaption></figure>
+          ))}
+        </div>
+      </section>
+    </div>
+  </div>
+  <script type="application/json" id="type-boot" set:html={JSON.stringify(boot)} />
+</StudioLayout>
+
+<style>
+  .type-drop { display: grid; place-items: center; min-height: 84px; padding: 12px; border: 1px dashed #bbb; border-radius: 6px; text-align: center; cursor: pointer; color: #555; }
+  .type-drop.is-over { border-color: #1d1d1f; background: #f2f2f2; }
+  .type-params { border: 1px solid #e3e3e3; margin: 0; min-width: 0; }
+  fieldset.studio-panel { margin: 0; min-width: 0; }
+  fieldset:disabled { opacity: 0.55; }
+  .type-params label { display: flex; justify-content: space-between; }
+  .type-hint { font-size: 12px; margin: 0; }
+  .type-seeds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .type-main { min-width: 0; }
+  .type-empty p { margin: 0 0 6px; }
+  .type-tester-bar { gap: 16px; }
+  .type-tester-bar input[type='range'] { width: 160px; }
+  .type-preview { background: #fff; border: 1px solid #eee; border-radius: 6px; padding: 16px 20px; min-height: 160px; line-height: 1.15; white-space: pre-wrap; overflow-wrap: anywhere; color: #111; }
+  .type-preview.no-calt { font-feature-settings: 'calt' 0; }
+  .type-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .type-chips button { min-width: 30px; padding: 2px 8px; }
+  .type-variants { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .type-variants figure { margin: 0; display: grid; gap: 4px; }
+  .type-variants canvas { width: 100%; height: auto; aspect-ratio: 1; background: #fff; border: 1px solid #eee; border-radius: 6px; }
+  .type-variants figcaption { font-size: 12px; color: #666; text-align: center; }
+</style>
+
+<script>
+  import { parse } from 'opentype.js';
+  import { api, download, getManifest, getTokens, putTokens, toast } from '../lib/client';
+  import { buildInkFont, clearInkCache, familyOf, latinCharset, styleOf, variantCommands } from '../lib/type-font';
+  import { DEFAULT_PARAMS, type Cmd, type InkParams } from '../lib/type-ink';
+
+  type Boot = { lines: string[]; defaultBase: { family: string; src: string } | null };
+  const boot: Boot = JSON.parse(document.getElementById('type-boot')!.textContent || '{}');
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+
+  const state = {
+    base: null as any,
+    baseLabel: '',
+    params: { ...DEFAULT_PARAMS } as InkParams,
+    seeds: [11, 23, 37, 41] as [number, number, number, number],
+    glyph: '',
+    previewFace: null as FontFace | null,
+    previewSerial: 0,
+  };
+  const keys: (keyof InkParams)[] = ['spread', 'roughness', 'wobble', 'gaps', 'gapDepth'];
+
+  // ---------------------------------------------------------------- controls
+  function syncControls() {
+    for (const k of keys) {
+      const el = $<HTMLInputElement>(`p-${k}`);
+      el.value = String(state.params[k]);
+      (el.previousElementSibling!.querySelector('output') as HTMLOutputElement).value = String(state.params[k]);
+    }
+    state.seeds.forEach((s, i) => ($<HTMLInputElement>(`s${i}`).value = String(s)));
+  }
+  for (const k of keys) {
+    $<HTMLInputElement>(`p-${k}`).addEventListener('input', (e) => {
+      state.params[k] = Number((e.target as HTMLInputElement).value);
+      syncControls();
+      schedule();
+    });
+  }
+  for (let i = 0; i < 4; i++) {
+    $<HTMLInputElement>(`s${i}`).addEventListener('change', (e) => {
+      state.seeds[i] = Math.abs(Math.round(Number((e.target as HTMLInputElement).value) || 0));
+      schedule();
+    });
+  }
+  $('reseed').addEventListener('click', () => {
+    state.seeds = state.seeds.map(() => Math.floor(Math.random() * 100000)) as typeof state.seeds;
+    syncControls();
+    schedule();
+  });
+  $('reset').addEventListener('click', () => { state.params = { ...DEFAULT_PARAMS }; syncControls(); schedule(); });
+  syncControls();
+
+  const text = $<HTMLTextAreaElement>('text');
+  text.value = boot.lines.join('\n');
+  text.addEventListener('input', () => { renderChips(); schedule(); });
+  const size = $<HTMLInputElement>('size');
+  const preview = $('preview');
+  const applySize = () => { preview.style.fontSize = `${size.value}px`; $<HTMLOutputElement>('size-out').value = `${size.value}px`; };
+  size.addEventListener('input', applySize);
+  applySize();
+  $<HTMLInputElement>('calt').addEventListener('change', (e) => preview.classList.toggle('no-calt', !(e.target as HTMLInputElement).checked));
+  $<HTMLInputElement>('outline').addEventListener('change', () => applyPreviewFont());
+
+  // ---------------------------------------------------------------- loading
+  const isWoff2 = (b: ArrayBuffer) => new TextDecoder().decode(new Uint8Array(b, 0, 4)) === 'wOF2';
+  let baseFace: FontFace | null = null;
+
+  async function loadBase(buf: ArrayBuffer, label: string) {
+    try {
+      if (isWoff2(buf)) {
+        const res = await fetch('/api/fonts-woff2?op=decompress', { method: 'POST', body: buf });
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? 'WOFF2 decompress failed');
+        buf = await res.arrayBuffer();
+      }
+      const font = parse(buf);
+      if (!font.glyphs?.length) throw new Error('No glyphs in this font');
+      clearInkCache();
+      state.base = font;
+      state.baseLabel = label;
+      const fam = familyOf(font);
+      $('base-info').textContent = `${fam} ${styleOf(font)} · ${font.glyphs.length} glyphs · ${font.unitsPerEm} units/em · ${label}`;
+      $<HTMLInputElement>('family').value = `${fam} Ink`;
+      if (baseFace) document.fonts.delete(baseFace);
+      baseFace = new FontFace('InkBase', buf.slice(0));
+      await baseFace.load().catch(() => null);
+      document.fonts.add(baseFace);
+      $<HTMLFieldSetElement>('params').disabled = false;
+      $<HTMLFieldSetElement>('export').disabled = false;
+      $('empty').hidden = true;
+      $('tester-panel').hidden = false;
+      $('grid-panel').hidden = false;
+      lastExport = null;
+      renderChips();
+      schedule(0);
+    } catch (e) {
+      toast(`Could not read ${label}: ${(e as Error).message}`, 'error');
+    }
+  }
+
+  const fileInput = $<HTMLInputElement>('file');
+  fileInput.addEventListener('change', async () => {
+    const f = fileInput.files?.[0];
+    if (f) await loadBase(await f.arrayBuffer(), f.name);
+  });
+  const drop = $('drop');
+  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('is-over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('is-over'));
+  drop.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    drop.classList.remove('is-over');
+    const f = e.dataTransfer?.files?.[0];
+    if (f) await loadBase(await f.arrayBuffer(), f.name);
+  });
+
+  const lib = $<HTMLSelectElement>('lib');
+  async function fillLibrary() {
+    try {
+      const m = await getManifest();
+      const fonts = (m.assets as any[]).filter((a) => a.category === 'fonts' && /\.(otf|ttf|woff2?)$/i.test(a.file));
+      lib.innerHTML = fonts.length
+        ? '<option value="">Choose a font…</option>' + fonts.map((a) => `<option value="/assets/${a.file}?v=${a.updatedAt}">${a.name}</option>`).join('')
+        : '<option value="">No fonts in the library</option>';
+    } catch { /* manifest unavailable */ }
+  }
+  lib.addEventListener('change', async () => {
+    if (!lib.value) return;
+    const res = await fetch(lib.value);
+    if (!res.ok) return toast(`Could not load ${lib.value}`, 'error');
+    await loadBase(await res.arrayBuffer(), lib.selectedOptions[0].text);
+  });
+  fillLibrary();
+  window.addEventListener('lb:assets-updated', fillLibrary);
+
+  if (boot.defaultBase) {
+    fetch(boot.defaultBase.src).then(async (r) => { if (r.ok && !state.base) await loadBase(await r.arrayBuffer(), boot.defaultBase!.family); });
+  }
+
+  // ---------------------------------------------------------------- live preview
+  let timer = 0;
+  let running = false, again = false;
+  function schedule(delay = 90) {
+    clearTimeout(timer);
+    timer = window.setTimeout(regenerate, delay);
+  }
+  const testerChars = () => [...new Set([...text.value].filter((c) => c !== '\n'))];
+
+  async function regenerate() {
+    if (!state.base) return;
+    if (running) { again = true; return; }
+    running = true;
+    $('busy').textContent = 'Updating…';
+    try {
+      const t0 = performance.now();
+      const built = buildInkFont(state.base, { familyName: 'InkPreview', params: state.params, seeds: state.seeds, chars: [...testerChars(), state.glyph].filter(Boolean) });
+      const fam = `InkPreview${++state.previewSerial}`;
+      const face = new FontFace(fam, built.buffer);
+      await face.load();
+      document.fonts.add(face);
+      if (state.previewFace) document.fonts.delete(state.previewFace);
+      state.previewFace = face;
+      applyPreviewFont();
+      drawVariants();
+      $('busy').textContent = `${Math.round(performance.now() - t0)} ms`;
+    } catch (e) {
+      $('busy').textContent = '';
+      toast(`Preview failed: ${(e as Error).message}`, 'error');
+    } finally {
+      running = false;
+      if (again) { again = false; schedule(0); }
+    }
+  }
+  function applyPreviewFont() {
+    const showBase = $<HTMLInputElement>('outline').checked;
+    preview.style.fontFamily = showBase ? 'InkBase' : state.previewFace ? `"${state.previewFace.family}"` : '';
+    preview.textContent = text.value;
+  }
+
+  // ---------------------------------------------------------------- glyph grid
+  function renderChips() {
+    const chars = testerChars().filter((c) => c.trim() && state.base?.charToGlyphIndex(c));
+    if (!state.glyph || !chars.includes(state.glyph)) state.glyph = chars.find((c) => /[a-z]/.test(c)) ?? chars[0] ?? '';
+    const chips = $('chips');
+    chips.innerHTML = '';
+    for (const c of chars) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = c;
+      b.className = c === state.glyph ? '' : 'secondary';
+      b.addEventListener('click', () => { state.glyph = c; renderChips(); drawVariants(); });
+      chips.append(b);
+    }
+  }
+  function drawVariants() {
+    const base = state.base;
+    if (!base || !state.glyph) return;
+    const gi = base.charToGlyphIndex(state.glyph);
+    const g = base.glyphs.get(gi);
+    const upm = base.unitsPerEm;
+    const asc = base.ascender, desc = base.descender;
+    document.querySelectorAll<HTMLCanvasElement>('#variants canvas').forEach((cv) => {
+      const v = Number(cv.dataset.v);
+      const ctx = cv.getContext('2d')!;
+      const W = cv.width, H = cv.height;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const s = (H * 0.86) / (asc - desc);
+      const ox = (W - (g.advanceWidth ?? upm / 2) * s) / 2;
+      const oy = H * 0.07 + asc * s;
+      ctx.strokeStyle = '#ddd';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, oy); ctx.lineTo(W, oy);
+      ctx.moveTo(ox, 0); ctx.lineTo(ox, H);
+      ctx.moveTo(ox + (g.advanceWidth ?? 0) * s, 0); ctx.lineTo(ox + (g.advanceWidth ?? 0) * s, H);
+      ctx.stroke();
+      ctx.setTransform(s, 0, 0, -s, ox, oy);
+      const cmds = variantCommands(base, gi, v, state.seeds, state.params);
+      ctx.fillStyle = '#111';
+      ctx.fill(toPath2D(cmds), 'nonzero');
+      // base outline for comparison
+      ctx.strokeStyle = '#8a8a8a';
+      ctx.lineWidth = 1.5 / s;
+      ctx.stroke(toPath2D((g.path?.commands ?? []) as Cmd[]));
+    });
+  }
+  function toPath2D(cmds: Cmd[]) {
+    const p = new Path2D();
+    for (const c of cmds) {
+      if (c.type === 'M') p.moveTo(c.x, c.y);
+      else if (c.type === 'L') p.lineTo(c.x, c.y);
+      else if (c.type === 'Q') p.quadraticCurveTo(c.x1, c.y1, c.x, c.y);
+      else if (c.type === 'C') p.bezierCurveTo(c.x1, c.y1, c.x2, c.y2, c.x, c.y);
+      else p.closePath();
+    }
+    return p;
+  }
+
+  // ---------------------------------------------------------------- export
+  let lastExport: { key: string; otf: ArrayBuffer; woff2?: ArrayBuffer; summary: string } | null = null;
+  const familyName = () => $<HTMLInputElement>('family').value.trim() || `${familyOf(state.base)} Ink`;
+  const fileSlug = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'ink';
+  const info = $('export-info');
+
+  function setBusy(on: boolean, msg = '') {
+    for (const id of ['dl-otf', 'dl-woff2', 'register']) $<HTMLButtonElement>(id).disabled = on;
+    info.textContent = msg;
+  }
+
+  async function exportOtf(): Promise<ArrayBuffer> {
+    const charset = $<HTMLSelectElement>('charset').value;
+    const key = JSON.stringify([state.baseLabel, familyName(), charset, state.params, state.seeds, charset === 'latin' ? text.value : '']);
+    if (lastExport?.key === key) { info.textContent = lastExport.summary; return lastExport.otf; }
+    await new Promise((r) => setTimeout(r, 30)); // let the status paint
+    const t0 = performance.now();
+    const chars = charset === 'all' ? undefined : [...latinCharset(), ...testerChars()];
+    const built = buildInkFont(state.base, { familyName: familyName(), styleName: styleOf(state.base), params: state.params, seeds: state.seeds, chars });
+    const summary = `${built.glyphCount} glyphs (${built.variantGlyphs} variants) · ${(built.buffer.byteLength / 1024).toFixed(0)} KB OTF · ${Math.round(performance.now() - t0)} ms`;
+    lastExport = { key, otf: built.buffer, summary };
+    info.textContent = summary;
+    return built.buffer;
+  }
+  async function exportWoff2(): Promise<ArrayBuffer> {
+    const otf = await exportOtf();
+    if (lastExport?.woff2) return lastExport.woff2;
+    const res = await fetch('/api/fonts-woff2?op=compress', { method: 'POST', body: otf });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? `WOFF2 compress failed (${res.status})`);
+    const w = await res.arrayBuffer();
+    if (lastExport) lastExport.woff2 = w;
+    return w;
+  }
+
+  $('dl-otf').addEventListener('click', async () => {
+    setBusy(true, 'Building OTF…');
+    try { const b = await exportOtf(); download(new Blob([b], { type: 'font/otf' }), `${fileSlug(familyName())}.otf`); }
+    catch (e) { toast(`OTF export failed: ${(e as Error).message}`, 'error'); }
+    finally { setBusy(false, info.textContent ?? ''); }
+  });
+  $('dl-woff2').addEventListener('click', async () => {
+    setBusy(true, 'Building WOFF2…');
+    try { const b = await exportWoff2(); download(new Blob([b], { type: 'font/woff2' }), `${fileSlug(familyName())}.woff2`); info.textContent += ` · ${(b.byteLength / 1024).toFixed(0)} KB WOFF2`; }
+    catch (e) { toast(`WOFF2 export failed: ${(e as Error).message}`, 'error'); }
+    finally { setBusy(false, info.textContent ?? ''); }
+  });
+
+  $('register').addEventListener('click', async () => {
+    setBusy(true, 'Building and registering…');
+    try {
+      const family = familyName();
+      const slug = fileSlug(family);
+      const otf = await exportOtf();
+      const woff2 = await exportWoff2();
+      const upload = async (bytes: ArrayBuffer, name: string, mime: string, ext: string) => {
+        const form = new FormData();
+        form.append('file', new File([bytes], `${name}${ext}`, { type: mime }));
+        form.append('name', name);
+        form.append('category', 'fonts');
+        form.append('source', `Tool 4 Ink-Print Type, from ${familyOf(state.base)} ${styleOf(state.base)} (${state.baseLabel})`);
+        form.append('tags', 'ink-print');
+        return api<{ file: string }>('/api/assets', { method: 'POST', body: form });
+      };
+      const w = await upload(woff2, slug, 'font/woff2', '.woff2');
+      await upload(otf, `${slug}-otf`, 'font/otf', '.otf');
+
+      const t = await getTokens();
+      const d = t.directions[t.meta.activeDirection];
+      d.type = d.type ?? {};
+      d.type.family = d.type.family ?? {};
+      const weight = String(state.base.tables?.os2?.usWeightClass ?? 400);
+      const style = (state.base.tables?.post?.italicAngle ?? 0) !== 0 ? 'italic' : 'normal';
+      d.type.fontFiles = (d.type.fontFiles ?? []).filter((f: any) => !(f.family === family && f.weight === weight && f.style === style));
+      d.type.fontFiles.push({ family, src: `/assets/${w.file}`, weight, style });
+      const fallback = d.type.family.display || 'serif';
+      d.type.family.ink = `"${family}", ${fallback}`;
+      await putTokens(t);
+      toast(`Registered "${family}" as type.family.ink in ${d.label ?? t.meta.activeDirection}`);
+      info.textContent = `Registered: /assets/${w.file} · type.family.ink = "${family}", ${fallback}`;
+    } catch (e) {
+      toast(`Register failed: ${(e as Error).message}`, 'error');
+      setBusy(false, '');
+      return;
+    }
+    setBusy(false, info.textContent ?? '');
+  });
+</script>

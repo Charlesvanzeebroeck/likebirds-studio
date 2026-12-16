@@ -1,0 +1,26 @@
+---
+/** Homepage section: book picks strip. Shared with Tool 3. */
+import { getCollection } from 'astro:content';
+import BookCard from '../../design-system/components/BookCard.astro';
+const books = await getCollection('books');
+const members = await getCollection('members');
+const nameOf = (id: string) => members.find((m) => m.id === id)?.data.name;
+---
+<section class="lb-section" aria-labelledby="books-h" data-section="books">
+  <div class="lb-container">
+    <div class="lb-section-head">
+      <h2 id="books-h" class="lb-display-l">Book picks</h2>
+      <p class="lb-body-l">[placeholder] One line on the book swap shelf, in Vicky's words.</p>
+    </div>
+    <ul class="lb-list-plain home-books" data-making-room="books">
+      {books.map((b) => <li><BookCard entry={b} pickerName={nameOf(b.data.pickedBy)} /></li>)}
+    </ul>
+  </div>
+</section>
+<style>
+  .home-books { display: grid; gap: var(--lb-gutter-md); grid-auto-flow: column; grid-auto-columns: minmax(12rem, 66%); overflow-x: auto; scroll-snap-type: x mandatory; padding: var(--lb-space-1); margin: calc(-1 * var(--lb-space-1)); }
+  .home-books > li { scroll-snap-align: start; }
+  @media (min-width: 768px) {
+    .home-books { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fill, minmax(12rem, 16rem)); gap: var(--lb-gutter-xl); overflow: visible; }
+  }
+</style>

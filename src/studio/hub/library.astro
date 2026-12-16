@@ -1,0 +1,44 @@
+---
+import StudioLayout from '../layouts/StudioLayout.astro';
+import { active } from '../../design-system/generated/tokens';
+import { CATEGORIES } from '../../lib/assets';
+import './_hub.css';
+if (!import.meta.env.DEV) return new Response(null, { status: 404 });
+const inkThreshold = active?.imageTreatment?.inkThreshold ?? 0.55;
+---
+<StudioLayout title="Asset library" wide>
+  <div class="hub-library" data-hub-library data-ink-threshold={inkThreshold}>
+    <section class="studio-panel hub-intake-panel" aria-labelledby="intake-h">
+      <h2 class="hub-title" id="intake-h">Add assets</h2>
+      <div class="hub-drop" tabindex="0" role="button" aria-describedby="drop-help">
+        <p><strong>Drop image files here</strong> (PNG, JPG, SVG, WebP; fonts: OTF, TTF, WOFF, WOFF2), several at once.</p>
+        <p id="drop-help" class="muted">
+          Or paste anywhere on this page (Cmd/Ctrl+V): a bitmap from Photoshop or Figma "Copy as PNG", or SVG markup from Figma "Copy as SVG".
+          Press Enter here to choose files.
+        </p>
+        <button type="button" class="secondary" id="hub-choose">Choose files</button>
+        <input type="file" id="hub-file-input" multiple accept=".png,.jpg,.jpeg,.svg,.webp,.otf,.ttf,.woff,.woff2,image/png,image/jpeg,image/svg+xml,image/webp" hidden />
+      </div>
+      <p class="muted hub-queue-empty">Nothing waiting. Incoming items show up here as cards to name, categorise and save.</p>
+      <div class="hub-queue" aria-live="polite"></div>
+    </section>
+
+    <section class="hub-lib-wrap" aria-labelledby="lib-h">
+      <div class="row hub-lib-head">
+        <h2 class="hub-title" id="lib-h">Library <span class="muted hub-lib-count"></span></h2>
+        <div class="field hub-lib-filter">
+          <label for="hub-lib-filter">Filter by name, credit, source or tag</label>
+          <input id="hub-lib-filter" type="text" autocomplete="off" />
+        </div>
+      </div>
+      <p class="muted">Variants are named <code>name.v2</code>, <code>name.v3</code>. "Set active" picks the one the tools and the site use. Drop a file onto a card to replace it.</p>
+      <nav class="row hub-jump" aria-label="Categories">
+        {CATEGORIES.map((c) => <a href={`#cat-${c}`}>{c}</a>)}
+      </nav>
+      <div class="hub-lib"><p class="muted">Loading…</p></div>
+    </section>
+  </div>
+</StudioLayout>
+<script>
+  import '../lib/hub-library';
+</script>

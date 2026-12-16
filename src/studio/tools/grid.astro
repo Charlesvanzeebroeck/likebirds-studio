@@ -1,0 +1,285 @@
+---
+/**
+ * Tool 3 · Exchange Grid (dev only). Component playground built from the homepage sections:
+ * desktop/mobile frame, Making Room + Library-Slip Pull demos, live easing editor that saves
+ * to tokens.json shared.motion.
+ */
+if (!import.meta.env.DEV) return new Response(null, { status: 404 });
+import StudioLayout from '../layouts/StudioLayout.astro';
+import { active } from '../../design-system/generated/tokens';
+
+const ids = ['making-room', 'library-slip-pull'] as const;
+const presets = active.motion.presets as Record<string, { label: string; duration: string; easing: string; description: string; reduced: string }>;
+const easings = active.motion.easing as Record<string, string>;
+const initial = Object.fromEntries(ids.map((id) => [id, {
+  label: presets[id].label,
+  durationMs: parseFloat(presets[id].duration),
+  easingName: presets[id].easing,
+  css: easings[presets[id].easing] ?? presets[id].easing,
+  description: presets[id].description,
+  reduced: presets[id].reduced,
+}]));
+---
+<StudioLayout title="3 · Exchange Grid" wide>
+  <div slot="actions" class="row">
+    <div class="row grid-view" role="group" aria-label="Frame width">
+      <button type="button" data-view="1440" aria-pressed="true">Desktop 1440</button>
+      <button type="button" data-view="390" aria-pressed="false" class="secondary">Mobile 390</button>
+    </div>
+    <button type="button" class="secondary" data-act="reload">Reload frame</button>
+  </div>
+
+  <div class="studio-tool">
+    <div class="studio-tool__controls">
+      <section class="studio-panel studio-grid" aria-labelledby="mr-h">
+        <h2 id="mr-h" class="grid-h">Making Room at the Table</h2>
+        <p class="muted grid-note">{initial['making-room'].description}</p>
+        <div class="row">
+          <button type="button" data-act="add-member">Add member card</button>
+          <button type="button" data-act="add-chip">Add chip</button>
+        </div>
+        <div class="row">
+          <button type="button" class="secondary" data-act="replay-member">Replay card</button>
+          <button type="button" class="secondary" data-act="replay-chip">Replay chip</button>
+          <button type="button" class="secondary" data-act="remove-added">Remove added</button>
+        </div>
+      </section>
+
+      <section class="studio-panel studio-grid" aria-labelledby="slip-h">
+        <h2 id="slip-h" class="grid-h">Library-Slip Pull</h2>
+        <p class="muted grid-note">{initial['library-slip-pull'].description}</p>
+        <div class="row">
+          <button type="button" data-act="pull">Pull / tuck slips</button>
+          <button type="button" class="secondary" data-act="replay-slip">Replay</button>
+        </div>
+      </section>
+
+      <section class="studio-panel studio-grid" aria-labelledby="rm-h">
+        <h2 id="rm-h" class="grid-h">Reduced motion</h2>
+        <label class="row"><input type="checkbox" data-reduced /> Preview the reduced-motion fallback</label>
+        <p class="muted grid-note" data-reduced-note>Off: full motion.</p>
+      </section>
+
+      <section class="studio-panel studio-grid" aria-labelledby="ease-h">
+        <h2 id="ease-h" class="grid-h">Easing</h2>
+        <div class="field">
+          <label for="ease-preset">Preset</label>
+          <select id="ease-preset" data-preset>
+            {ids.map((id) => <option value={id}>{initial[id].label}</option>)}
+          </select>
+        </div>
+        <canvas class="grid-canvas" data-canvas aria-label="Bezier curve editor: drag the two handles, or use the number fields below"></canvas>
+        <div class="grid-points">
+          {['x1', 'y1', 'x2', 'y2'].map((k) => (
+            <div class="field">
+              <label for={`pt-${k}`}>{k}</label>
+              <input id={`pt-${k}`} type="number" step="0.01" min={k.startsWith('x') ? 0 : -0.5} max={k.startsWith('x') ? 1 : 1.5} data-pt={k} />
+            </div>
+          ))}
+        </div>
+        <div class="field">
+          <label for="ease-dur">Duration <span data-dur-out></span></label>
+          <input id="ease-dur" type="range" min="80" max="2000" step="10" data-dur-range />
+          <input type="number" min="0" max="20000" step="10" aria-label="Duration in milliseconds" data-dur />
+        </div>
+        <p class="grid-note"><code data-css></code></p>
+        <p class="muted grid-note" data-source></p>
+        <div class="row">
+          <button type="button" data-act="replay-current">Replay</button>
+          <button type="button" class="secondary" data-act="reset-preset">Reset to tokens</button>
+        </div>
+        <div class="row">
+          <button type="button" data-act="save">Save to tokens</button>
+          <span class="warn" data-dirty hidden>Unsaved changes</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="studio-stage grid-stage" data-stage>
+      <div class="grid-frame-box" data-box>
+        <iframe title="Exchange Grid preview" src="/tools/grid-frame" data-frame></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" id="grid-initial" set:html={JSON.stringify(initial)}></script>
+</StudioLayout>
+
+<script>
+  import { getTokens, putTokens, toast } from '../lib/client';
+  import { BezierEditor, bezierCss, parseBezier, sameCurve, type Curve } from '../lib/grid-bezier';
+  import type { GridApi } from '../lib/grid-frame-client';
+
+  type PresetId = 'making-room' | 'library-slip-pull';
+  type Init = { label: string; durationMs: number; easingName: string; css: string; reduced: string };
+  type State = { curve: Curve; durationMs: number };
+
+  const initial = JSON.parse(document.getElementById('grid-initial')!.textContent!) as Record<PresetId, Init>;
+  const state = Object.fromEntries(Object.entries(initial).map(([id, p]) => [id, { curve: parseBezier(p.css), durationMs: p.durationMs }])) as Record<PresetId, State>;
+
+  const $ = <T extends Element>(sel: string) => document.querySelector<T>(sel)!;
+  const frame = $<HTMLIFrameElement>('[data-frame]');
+  const box = $<HTMLElement>('[data-box]');
+  const stage = $<HTMLElement>('[data-stage]');
+  const presetSel = $<HTMLSelectElement>('[data-preset]');
+  const durRange = $<HTMLInputElement>('[data-dur-range]');
+  const durNum = $<HTMLInputElement>('[data-dur]');
+  const durOut = $<HTMLElement>('[data-dur-out]');
+  const cssOut = $<HTMLElement>('[data-css]');
+  const sourceOut = $<HTMLElement>('[data-source]');
+  const dirty = $<HTMLElement>('[data-dirty]');
+  const reducedBox = $<HTMLInputElement>('[data-reduced]');
+  const reducedNote = $<HTMLElement>('[data-reduced-note]');
+  const pts = Array.from(document.querySelectorAll<HTMLInputElement>('[data-pt]'));
+
+  let frameWidth = 1440;
+  let frameHeight = 2400;
+  const current = () => presetSel.value as PresetId;
+  const api = (): GridApi | undefined => (frame.contentWindow as unknown as { lbGrid?: GridApi } | null)?.lbGrid;
+
+  // --- Frame sizing: the iframe is laid out at its real width, then scaled to fit the stage.
+  function fit() {
+    const avail = stage.clientWidth - 32;
+    const scale = Math.min(1, avail / frameWidth);
+    frame.style.width = `${frameWidth}px`;
+    frame.style.height = `${frameHeight}px`;
+    frame.style.transform = `scale(${scale})`;
+    box.style.width = `${frameWidth * scale}px`;
+    box.style.height = `${frameHeight * scale}px`;
+  }
+  new ResizeObserver(fit).observe(stage);
+  window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.source !== frame.contentWindow || e.data?.type !== 'lb-grid-height') return;
+    frameHeight = Math.max(200, e.data.height);
+    fit();
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => {
+    frameWidth = Number(b.dataset.view);
+    document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((o) => {
+      const on = o === b;
+      o.setAttribute('aria-pressed', String(on));
+      o.classList.toggle('secondary', !on);
+    });
+    fit();
+  }));
+
+  // --- Live CSS vars on the frame.
+  const varsFor = (id: PresetId) => ({
+    [`--lb-preset-${id}-duration`]: `${state[id].durationMs}ms`,
+    [`--lb-preset-${id}-easing`]: bezierCss(state[id].curve),
+  });
+  function applyAll() {
+    const a = api();
+    if (!a) return;
+    a.setVars({ ...varsFor('making-room'), ...varsFor('library-slip-pull') });
+    a.setReduced(reducedBox.checked);
+  }
+  frame.addEventListener('load', applyAll);
+
+  // --- Editor.
+  const isDirty = (id: PresetId) => !sameCurve(state[id].curve, parseBezier(initial[id].css)) || state[id].durationMs !== initial[id].durationMs;
+  function syncUi() {
+    const id = current();
+    const s = state[id];
+    pts.forEach((p, i) => { if (document.activeElement !== p) p.value = String(s.curve[i]); });
+    durRange.value = String(s.durationMs);
+    if (document.activeElement !== durNum) durNum.value = String(s.durationMs);
+    durOut.textContent = `(${s.durationMs} ms)`;
+    cssOut.textContent = `${bezierCss(s.curve)} ${s.durationMs}ms`;
+    sourceOut.textContent = `In tokens: easing "${initial[id].easingName}" = ${initial[id].css}, ${initial[id].durationMs} ms. Reduced: ${initial[id].reduced}`;
+    dirty.hidden = !(['making-room', 'library-slip-pull'] as PresetId[]).some(isDirty);
+  }
+  function changed() {
+    syncUi();
+    api()?.setVars(varsFor(current()));
+  }
+  const editor = new BezierEditor($<HTMLCanvasElement>('[data-canvas]'), (c) => { state[current()].curve = c; changed(); });
+  presetSel.addEventListener('change', () => { editor.set(state[current()].curve); syncUi(); });
+  pts.forEach((p, i) => p.addEventListener('input', () => {
+    const v = Number(p.value);
+    if (!Number.isFinite(v) || p.value === '') return;
+    const c = state[current()].curve;
+    c[i] = i % 2 === 0 ? Math.min(1, Math.max(0, v)) : Math.min(1.5, Math.max(-0.5, v));
+    editor.set(c);
+    changed();
+  }));
+  const setDur = (v: number) => { if (Number.isFinite(v) && v >= 0) { state[current()].durationMs = Math.round(v); changed(); } };
+  durRange.addEventListener('input', () => setDur(Number(durRange.value)));
+  durNum.addEventListener('input', () => setDur(Number(durNum.value)));
+
+  // --- Demos.
+  const replayCurrent = () => (current() === 'making-room' ? api()?.replayMakingRoom('member') : api()?.replaySlip());
+  const actions: Record<string, () => void> = {
+    reload: () => frame.contentWindow?.location.reload(),
+    'add-member': () => api()?.addMember(),
+    'add-chip': () => api()?.addChip(),
+    'replay-member': () => api()?.replayMakingRoom('member'),
+    'replay-chip': () => api()?.replayMakingRoom('chip'),
+    'remove-added': () => api()?.removeAdded(true),
+    pull: () => api()?.pullSlip(),
+    'replay-slip': () => api()?.replaySlip(),
+    'replay-current': replayCurrent,
+    'reset-preset': () => {
+      const id = current();
+      state[id] = { curve: parseBezier(initial[id].css), durationMs: initial[id].durationMs };
+      editor.set(state[id].curve);
+      changed();
+    },
+    save,
+  };
+  document.querySelectorAll<HTMLButtonElement>('[data-act]').forEach((b) => b.addEventListener('click', () => actions[b.dataset.act!]?.()));
+
+  reducedBox.addEventListener('change', () => {
+    api()?.setReduced(reducedBox.checked);
+    reducedNote.textContent = reducedBox.checked ? 'On: the frame shows each preset’s reduced fallback.' : 'Off: full motion.';
+  });
+
+  // --- Save: per preset, reuse a named easing when the curve matches one, else store a preset-named easing.
+  async function save() {
+    try {
+      const t = await getTokens();
+      const motion = t.shared.motion;
+      const saved: string[] = [];
+      for (const id of ['making-room', 'library-slip-pull'] as PresetId[]) {
+        if (!isDirty(id)) continue;
+        const css = bezierCss(state[id].curve);
+        const match = Object.entries<string>(motion.easing).find(([, v]) => v !== 'linear' && sameCurve(parseBezier(v), state[id].curve))?.[0];
+        const name = match ?? id;
+        if (!match) motion.easing[id] = css;
+        motion.presets[id].easing = name;
+        motion.presets[id].duration = `${state[id].durationMs}ms`;
+        initial[id] = { ...initial[id], easingName: name, css, durationMs: state[id].durationMs };
+        saved.push(`${initial[id].label} (${name}, ${state[id].durationMs} ms)`);
+      }
+      if (!saved.length) { toast('Nothing to save: matches tokens.json'); return; }
+      const dirOverride = Object.entries<any>(t.directions).filter(([, d]) => d.motion?.presets).map(([k]) => k);
+      const msg = `Saved to tokens: ${saved.join('; ')}${dirOverride.length ? ` (note: ${dirOverride.join(', ')} override presets)` : ''}`;
+      // tokens.json changes can reload this page in dev; keep the confirmation for after the reload.
+      sessionStorage.setItem('lb-grid-saved', msg);
+      await putTokens(t);
+      syncUi();
+      toast(msg);
+      setTimeout(() => sessionStorage.removeItem('lb-grid-saved'), 3000);
+    } catch (e) {
+      toast(`Save failed: ${(e as Error).message}`, 'error');
+    }
+  }
+
+  editor.set(state[current()].curve);
+  syncUi();
+  fit();
+  const savedMsg = sessionStorage.getItem('lb-grid-saved');
+  if (savedMsg) { sessionStorage.removeItem('lb-grid-saved'); toast(savedMsg); }
+</script>
+
+<style>
+  .grid-h { font-size: 14px; font-weight: 600; margin: 0; }
+  .grid-note { margin: 0; font-size: 12px; }
+  .grid-canvas { width: 100%; aspect-ratio: 1; touch-action: none; cursor: grab; border: 1px solid #e3e3e3; border-radius: 4px; background: #fff; }
+  .grid-points { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .grid-stage { place-items: start center; align-content: start; }
+  .grid-frame-box { position: relative; overflow: hidden; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.12); }
+  .grid-frame-box iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; display: block; }
+  .grid-view button[aria-pressed='true'] { cursor: default; }
+</style>

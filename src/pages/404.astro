@@ -1,0 +1,19 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Button from '../design-system/components/Button.astro';
+---
+<SiteLayout title="Page not found">
+  <div class="lb-container">
+    <header class="lb-page-head lb-measure">
+      <h1 class="lb-display-xl">Page not found</h1>
+      <p class="lb-body-l">This page does not exist, or it has moved.</p>
+      <div class="nf-actions">
+        <Button href="/">Go to the homepage</Button>
+        <Button href="/try-out" variant="secondary">Book a free trial day</Button>
+      </div>
+    </header>
+  </div>
+</SiteLayout>
+<style>
+  .nf-actions { display: flex; flex-wrap: wrap; gap: var(--lb-space-3); padding-block-end: var(--lb-section-web-sm); }
+</style>

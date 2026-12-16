@@ -1,0 +1,30 @@
+---
+/**
+ * Tool 3 preview frame (dev only): the homepage exchange, programme and book sections,
+ * rendered with the same partials and components as /. Loaded in an iframe by /tools/grid.
+ * Query: ?sections=exchange,programme,books&reduced=1
+ */
+if (!import.meta.env.DEV) return new Response(null, { status: 404 });
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import ExchangeColumn from '../../design-system/components/ExchangeColumn.astro';
+import HomeExchange from '../../pages/_home/HomeExchange.astro';
+import HomeProgramme from '../../pages/_home/HomeProgramme.astro';
+import HomeBooks from '../../pages/_home/HomeBooks.astro';
+
+const sections = (Astro.url.searchParams.get('sections') ?? 'exchange,programme,books').split(',');
+// The card that "takes a seat" in the Making Room demo. Not real content, so every field is marked.
+const newMember = {
+  id: 'new-member',
+  data: { name: '[placeholder] New member', work: '[placeholder] What they work on', gives: ['[placeholder] Know-how'], seeks: ['[placeholder] A new skill'], side: 'newer', optIn: false },
+};
+---
+<SiteLayout title="Exchange Grid frame" bare>
+  <style slot="head" is:inline>astro-dev-toolbar { display: none !important; }</style>
+  {sections.includes('exchange') && <HomeExchange />}
+  {sections.includes('programme') && <HomeProgramme />}
+  {sections.includes('books') && <HomeBooks />}
+  <template id="lb-new-member"><ExchangeColumn member={newMember} /></template>
+</SiteLayout>
+<script>
+  import '../lib/grid-frame-client';
+</script>

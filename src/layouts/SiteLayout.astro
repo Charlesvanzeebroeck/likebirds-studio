@@ -1,0 +1,40 @@
+---
+/**
+ * Website layout. Only design-system tokens and components.
+ * `bare` drops the prototype bar, header and footer (used by the Tool 3 preview frame).
+ */
+import '../design-system/generated/tokens.css';
+import '../design-system/base.css';
+import SiteHeader from '../design-system/components/SiteHeader.astro';
+import SiteFooter from '../design-system/components/SiteFooter.astro';
+import MotionVars from '../design-system/components/MotionVars.astro';
+import { activeDirection, tokens } from '../design-system/generated/tokens';
+interface Props { title: string; description?: string; bare?: boolean; }
+const { title, description = 'LikeBirds, coworking in the Eskimofabriek, Ghent. Creative minds, serious about business.', bare = false } = Astro.props;
+const isPlaceholder = (tokens.directions as any)[activeDirection]?.status === 'placeholder';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:," />
+    <title>{title === 'LikeBirds' ? title : `${title} · LikeBirds`}</title>
+    <meta name="description" content={description} />
+    <MotionVars />
+    <slot name="head" />
+  </head>
+  <body data-direction={activeDirection}>
+    {!bare && <a class="lb-skip" href="#main">Skip to content</a>}
+    {!bare && isPlaceholder && <div class="lb-proto-bar" role="note">Prototype on a neutral placeholder look. Images marked [placeholder] or Stand-in are not final.</div>}
+    {!bare && <SiteHeader />}
+    <main id="main" tabindex="-1"><slot /></main>
+    {!bare && <SiteFooter />}
+    <script>import '../lib/assets-client';</script>
+  </body>
+</html>
+<style>
+  .lb-proto-bar { font-family: var(--lb-font-mono); font-size: var(--lb-type-label-size); line-height: var(--lb-type-label-leading); background: var(--lb-color-ink); color: var(--lb-color-paper); padding: var(--lb-space-2) var(--lb-space-4); text-align: center; }
+  main:focus { outline: none; }
+</style>
