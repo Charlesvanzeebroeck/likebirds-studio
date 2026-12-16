@@ -25,13 +25,13 @@ const showPortrait = m.optIn && m.portrait;
   </div>
 </article>
 <style>
-  .lb-exchange { container-type: inline-size; }
+  .lb-exchange { container-type: inline-size; cursor: default; }
   .lb-exchange__inner { display: grid; gap: var(--lb-space-5); align-content: start; }
   /* Wide column: portrait beside the text instead of above it. */
-  @container (min-width: 34rem) { .lb-exchange__inner { grid-template-columns: 2fr 3fr; gap: var(--lb-space-6); } }
+  @container (min-width: 26rem) { .lb-exchange__inner { grid-template-columns: 2fr 3fr; gap: var(--lb-space-6); } }
   .lb-exchange__inner > :global(.lb-exchange__portrait) { max-width: 18rem; }
-  @container (min-width: 34rem) { .lb-exchange__inner > :global(.lb-exchange__portrait) { max-width: none; } }
-  .lb-exchange__body { display: grid; gap: var(--lb-space-3); }
+  @container (min-width: 26rem) { .lb-exchange__inner > :global(.lb-exchange__portrait) { max-width: none; } }
+  .lb-exchange__body { display: grid; gap: var(--lb-space-3); align-content: start; }
   .lb-exchange p { margin: 0; }
   .lb-exchange__lists { display: grid; gap: var(--lb-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
   .lb-exchange__chips { list-style: none; margin: var(--lb-space-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--lb-space-2); }

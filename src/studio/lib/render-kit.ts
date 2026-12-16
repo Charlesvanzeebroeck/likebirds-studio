@@ -115,7 +115,7 @@ export function measureBlock(ctx: CanvasRenderingContext2D, text: string, s: Typ
 
 // ---------- images ----------
 
-export type Img = { name: string; el: HTMLImageElement | null; url: string | null; isSvg: boolean };
+export type Img = { name: string; el: HTMLImageElement | null; url: string | null; isSvg: boolean; credit?: string };
 
 const imgCache = new Map<string, Promise<HTMLImageElement | null>>();
 
@@ -137,7 +137,7 @@ export async function loadAsset(name: string, m: Manifest): Promise<Img> {
   const a = name ? resolveAsset(name, m) : undefined;
   if (!a) return { name, el: null, url: null, isSvg: false };
   const url = `/assets/${a.file}?v=${a.updatedAt}`;
-  return { name, el: await loadImage(url), url, isSvg: a.mime === 'image/svg+xml' || a.file.endsWith('.svg') };
+  return { name, el: await loadImage(url), url, isSvg: a.mime === 'image/svg+xml' || a.file.endsWith('.svg'), credit: a.credit };
 }
 
 export const natural = (im: HTMLImageElement) => ({ w: im.naturalWidth || im.width || 1000, h: im.naturalHeight || im.height || 1000 });
@@ -149,24 +149,65 @@ export function fitRect(iw: number, ih: number, x: number, y: number, w: number,
   return { x: x + (w - dw) / 2, y: y + (h - dh) / 2, w: dw, h: dh };
 }
 
-/** Grey box for a missing asset, labelled "[placeholder] <name>" (same look as Asset.astro). */
+/**
+ * Missing asset, drawn as an engraving plate: paper-alt ground, fine ink hatching, a plate mark,
+ * crop marks, and a small "[placeholder] <name>" caption. Composed enough to judge a layout, and
+ * still plainly a placeholder.
+ */
 export function placeholderBox(ctx: CanvasRenderingContext2D, tok: Tok, x: number, y: number, w: number, h: number, name: string, unit = 1) {
+  const ink = tok.color?.ink ?? '#1a1a1a';
+  const muted = tok.color?.['ink-muted'] ?? '#5c5c5c';
+  const u = Math.max(0.5, unit);
   ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
   ctx.fillStyle = tok.color?.['paper-alt'] ?? '#e8e8e8';
   ctx.fillRect(x, y, w, h);
-  ctx.strokeStyle = tok.color?.rule ?? '#c8c8c8';
-  ctx.lineWidth = 2 * unit;
-  ctx.setLineDash([10 * unit, 8 * unit]);
-  ctx.strokeRect(x + unit, y + unit, w - 2 * unit, h - 2 * unit);
-  ctx.setLineDash([]);
-  const size = Math.max(10, Math.min(28 * unit, w / 18));
+  // Hatching: 45° lines, denser toward the lower left like a worn tint plate.
+  const gap = 7 * u;
+  ctx.lineWidth = Math.max(0.5, 0.9 * u);
+  for (let k = -h; k < w; k += gap) {
+    const t = (k + h) / (w + h);
+    ctx.globalAlpha = 0.05 + 0.13 * (1 - t);
+    ctx.strokeStyle = ink;
+    ctx.beginPath();
+    ctx.moveTo(x + k, y + h);
+    ctx.lineTo(x + k + h, y);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  // Plate mark.
+  const inset = Math.min(w, h) * 0.06;
+  ctx.strokeStyle = ink;
+  ctx.globalAlpha = 0.35;
+  ctx.lineWidth = Math.max(0.5, 1.2 * u);
+  ctx.strokeRect(x + inset, y + inset, w - 2 * inset, h - 2 * inset);
+  ctx.globalAlpha = 1;
+  // Crop marks.
+  const cm = 18 * u, co = inset * 0.45;
+  ctx.strokeStyle = muted;
+  ctx.lineWidth = Math.max(0.5, 1 * u);
+  for (const [cx, cy, sx, sy] of [[x + co, y + co, 1, 1], [x + w - co, y + co, -1, 1], [x + co, y + h - co, 1, -1], [x + w - co, y + h - co, -1, -1]] as const) {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + sy * cm); ctx.lineTo(cx, cy); ctx.lineTo(cx + sx * cm, cy);
+    ctx.stroke();
+  }
+  // Caption on a paper slip at the plate's foot.
+  const size = Math.max(9, Math.min(20 * u, w / 26));
   ctx.font = `500 ${size}px ${tok.type?.family?.mono || 'monospace'}`;
   (ctx as any).letterSpacing = '0px';
-  ctx.fillStyle = tok.color?.['ink-muted'] ?? '#5c5c5c';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  const lines = wrap(ctx, `[placeholder] ${name}`, w - 24 * unit);
-  lines.forEach((l, i) => ctx.fillText(l, x + w / 2, y + h / 2 + (i - (lines.length - 1) / 2) * size * 1.3));
+  const lines = wrap(ctx, `[placeholder] ${name}`, w - 2 * inset - 4 * size);
+  const lh = size * 1.35;
+  const boxW = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 1.6 * size;
+  const boxH = lines.length * lh + 0.9 * size;
+  const bx = x + inset + size * 0.8, by = y + h - inset - boxH - size * 0.8;
+  ctx.fillStyle = tok.color?.paper ?? '#f4f4f4';
+  ctx.fillRect(bx, by, boxW, boxH);
+  ctx.fillStyle = muted;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  lines.forEach((l, i) => ctx.fillText(l, bx + 0.8 * size, by + 0.5 * size + i * lh));
   ctx.restore();
 }
 
@@ -312,5 +353,102 @@ export function daylight(ctx: CanvasRenderingContext2D, tok: Tok, x: number, y: 
   g.addColorStop(1, clear);
   ctx.fillStyle = g;
   ctx.fillRect(-band / 2, -h * 2, band, h * 4);
+  ctx.restore();
+}
+
+// ---------- intaglio ink-bite (stepped, darkest strokes first, diagonal press, paper noise) ----------
+
+type BiteSource = { w: number; h: number; order: Float32Array; ink: Float32Array };
+const biteSources = new Map<string, BiteSource>();
+const biteFrames = new Map<string, HTMLCanvasElement>();
+
+function hash(x: number, y: number) {
+  let h = (x * 374761393 + y * 668265263) | 0;
+  h = (h ^ (h >>> 13)) * 1274126177;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+}
+
+/**
+ * The engraving at ink-bite step `step` of `steps` (0 = blank paper, steps = fully inked).
+ * Each ink pixel gets an order value: its luma (darkest first) plus a diagonal press term (top-left
+ * to bottom-right, like a roller) and a little paper noise, so fine hatching blooms after the heavy strokes.
+ */
+export function inkBite(im: HTMLImageElement, w: number, h: number, threshold: number, inkColor: string, step: number, steps: number): HTMLCanvasElement {
+  w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h));
+  if (!imgIds.has(im)) imgIds.set(im, ++inkId);
+  const id = imgIds.get(im)!;
+  const skey = `${id}|${w}x${h}|${threshold.toFixed(3)}`;
+  let src = biteSources.get(skey);
+  if (!src) {
+    const base = inkSource(im, w, h);
+    const order = new Float32Array(w * h), ink = new Float32Array(w * h);
+    const soft = 0.05;
+    for (let y = 0, p = 0; y < h; y++) {
+      for (let x = 0; x < w; x++, p++) {
+        const a = Math.min(1, Math.max(0, (threshold - base.luma[p]) / soft)) * base.alpha[p];
+        ink[p] = a;
+        const diag = (x / w + y / h) / 2;
+        const noise = hash(x >> 1, y >> 1);
+        order[p] = (base.luma[p] / Math.max(0.05, threshold)) * 0.62 + diag * 0.26 + noise * 0.12;
+      }
+    }
+    src = { w, h, order, ink };
+    if (biteSources.size > 8) biteSources.delete(biteSources.keys().next().value!);
+    biteSources.set(skey, src);
+  }
+  const k = Math.max(0, Math.min(steps, step));
+  const fkey = `${skey}|${inkColor}|${k}/${steps}`;
+  const hit = biteFrames.get(fkey);
+  if (hit) return hit;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const cx = c.getContext('2d')!;
+  const out = cx.createImageData(w, h);
+  const [r, g, b] = parseHex(inkColor);
+  const cut = k / steps; // order values below the cut are pressed
+  const band = 0.06;
+  for (let p = 0, i = 0; p < src.ink.length; p++, i += 4) {
+    if (src.ink[p] <= 0) continue;
+    const pressed = k >= steps ? 1 : Math.min(1, Math.max(0, (cut - src.order[p]) / band + 0.5));
+    if (pressed <= 0) continue;
+    out.data[i] = r; out.data[i + 1] = g; out.data[i + 2] = b; out.data[i + 3] = src.ink[p] * pressed * 255;
+  }
+  cx.putImageData(out, 0, 0);
+  if (biteFrames.size > 48) biteFrames.delete(biteFrames.keys().next().value!);
+  biteFrames.set(fkey, c);
+  return c;
+}
+
+/**
+ * Window-mullion daylight (Lamp mode, teaser): a slanted shaft of warm light broken into panes by
+ * the Eskimofabriek's industrial window bars. `p` 0..1 drifts it across the surface.
+ */
+export function windowLight(ctx: CanvasRenderingContext2D, tok: Tok, x: number, y: number, w: number, h: number, p: number, opts: { cols?: number; rows?: number; strength?: number } = {}) {
+  const sun = tok.color?.sun;
+  if (!sun) return;
+  const cols = opts.cols ?? 3, rows = opts.rows ?? 4;
+  const [r, g, b] = parseHex(sun);
+  const aMatch = sun.match(/[\d.]+\)\s*$/);
+  const baseA = aMatch ? parseFloat(aMatch[0]) : 0.5;
+  const strength = opts.strength ?? 1;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  const winW = w * 0.95, winH = h * 1.25;
+  const cx = x - winW * 0.9 + p * (w + winW * 1.3);
+  ctx.translate(cx, y - h * 0.1);
+  ctx.transform(1, 0, -0.42, 1, 0, 0); // slant, like late afternoon light
+  ctx.filter = `blur(${Math.round(w * 0.012)}px)`;
+  const bar = winW * 0.035;
+  const pw = (winW - bar * (cols - 1)) / cols, ph = (winH - bar * (rows - 1)) / rows;
+  for (let i = 0; i < cols; i++) {
+    for (let j = 0; j < rows; j++) {
+      const px = i * (pw + bar), py = j * (ph + bar);
+      const gr = ctx.createLinearGradient(px, py, px + pw, py + ph);
+      gr.addColorStop(0, `rgba(${r},${g},${b},${baseA * 0.55 * strength})`);
+      gr.addColorStop(1, `rgba(${r},${g},${b},${baseA * strength})`);
+      ctx.fillStyle = gr;
+      ctx.fillRect(px, py, pw, ph);
+    }
+  }
   ctx.restore();
 }

@@ -33,7 +33,17 @@ const url = a ? `/assets/${a.file}?v=${a.updatedAt}` : null;
   .lb-asset--photo img { filter: var(--lb-photo-filter) var(--lb-film-filter); }
   .lb-asset--engraving { background: transparent; }
   .lb-asset--engraving img { mix-blend-mode: multiply; }
-  .lb-asset--missing { display: grid; place-items: center; border: 1px dashed var(--lb-color-rule); }
+  /* Missing asset: paper-alt plate with crop marks and the asset name, so layouts read as composed. */
+  .lb-asset--missing {
+    display: grid; place-items: center;
+    background:
+      linear-gradient(var(--lb-color-ink-muted), var(--lb-color-ink-muted)) 10px 10px / 14px 1px,
+      linear-gradient(var(--lb-color-ink-muted), var(--lb-color-ink-muted)) 10px 10px / 1px 14px,
+      linear-gradient(var(--lb-color-ink-muted), var(--lb-color-ink-muted)) calc(100% - 10px) calc(100% - 10px) / 14px 1px,
+      linear-gradient(var(--lb-color-ink-muted), var(--lb-color-ink-muted)) calc(100% - 10px) calc(100% - 10px) / 1px 14px,
+      var(--lb-color-paper-alt);
+    background-repeat: no-repeat;
+  }
   .lb-asset__missing, .lb-asset__flag { font: 500 12px/1.3 var(--lb-font-mono); letter-spacing: 0.04em; color: var(--lb-color-ink-muted); padding: 8px; text-align: center; }
   .lb-asset__flag { position: absolute; left: 8px; bottom: 8px; background: var(--lb-color-paper); padding: 2px 6px; }
 </style>

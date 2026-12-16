@@ -7,14 +7,25 @@
  * Touch: tapping the card focuses it, which pulls the slip.
  */
 import Asset from './Asset.astro';
+import { resolveAsset } from '../../lib/assets';
 interface Props { entry: { id: string; data: { title: string; author: string; pickedBy: string; why: string; cover?: string } }; pickerName?: string; }
 const { entry, pickerName } = Astro.props;
 const d = entry.data;
 const slipId = `slip-${entry.id}`;
+const coverName = d.cover ?? `cover-${entry.id}`;
+// No cover in the library yet: set a plain typographic cover from the entry itself.
+const hasCover = !!resolveAsset(coverName);
+const plainTitle = d.title.replace(/^\[placeholder\]\s*/, '');
 ---
 <article class="lb-book" tabindex="0" aria-describedby={slipId}>
   <div class="lb-book__cover">
-    <Asset name={d.cover ?? `cover-${entry.id}`} alt={`Cover of ${d.title}`} ratio="2/3" />
+    {hasCover ? <Asset name={coverName} alt={`Cover of ${d.title}`} ratio="2/3" /> : (
+      <div class="lb-book__plain" role="img" aria-label={`[placeholder] cover of ${d.title}`}>
+        <span class="lb-book__plain-mark">[placeholder] cover</span>
+        <span class="lb-book__plain-title">{plainTitle}</span>
+        <span class="lb-book__plain-author">{d.author}</span>
+      </div>
+    )}
     <div class="lb-book__slip" id={slipId} data-motion="library-slip-pull">
       <p class="lb-label lb-book__by">Brought by {pickerName ?? d.pickedBy}</p>
       <p class="lb-small">{d.why}</p>
@@ -32,6 +43,15 @@ const slipId = `slip-${entry.id}`;
   }
   .lb-book p { margin: 0; }
   .lb-book__cover { position: relative; overflow: hidden; margin-bottom: var(--lb-space-2); }
+  .lb-book__plain {
+    aspect-ratio: 2/3; display: grid; grid-template-rows: auto 1fr auto; gap: var(--lb-space-3);
+    padding: var(--lb-space-5) var(--lb-space-4) calc(var(--lb-book-tab) + var(--lb-space-4)) calc(var(--lb-space-4) + 10px);
+    background: var(--lb-color-paper-alt); color: var(--lb-color-ink);
+    background-image: linear-gradient(90deg, color-mix(in srgb, var(--lb-color-ink) 14%, transparent) 0 1px, transparent 1px 6px, color-mix(in srgb, var(--lb-color-ink) 8%, transparent) 6px 7px, transparent 7px);
+    border: var(--lb-line-hairline) solid var(--lb-color-rule);
+  }
+  .lb-book__plain-mark, .lb-book__plain-author { font: 500 var(--lb-type-label-size)/var(--lb-type-label-leading) var(--lb-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--lb-color-ink-muted); }
+  .lb-book__plain-title { align-self: center; font-family: var(--lb-font-display); font-size: clamp(1.5rem, 1rem + 1.4vw, 2.1rem); line-height: 1.02; letter-spacing: -0.01em; border-top: var(--lb-line-rule) solid var(--lb-color-ink); border-bottom: var(--lb-line-rule) solid var(--lb-color-ink); padding: var(--lb-space-3) 0; }
   .lb-book__title { font-size: var(--lb-type-body-l-size); line-height: var(--lb-type-body-l-leading); }
   .lb-book__slip {
     position: absolute; left: var(--lb-space-3); right: var(--lb-space-3); bottom: 0;

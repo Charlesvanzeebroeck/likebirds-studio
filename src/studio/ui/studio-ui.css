@@ -1,0 +1,72 @@
+/* Copied from Charles's studio-tools/design (ui.css). Keep in sync by hand. */
+/* Studio UI classes. Optional: plain CSS on top of tokens.css, usable from any stack.
+   Load tokens.css first. */
+
+.s-ui, .s-ui *, .s-ui *::before, .s-ui *::after { box-sizing: border-box; }
+.s-ui {
+  margin: 0;
+  font: var(--s-text)/var(--s-leading) var(--s-sans);
+  letter-spacing: var(--s-tracking);
+  color: var(--s-ink);
+  background: var(--s-paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Text */
+.s-title { font-size: var(--s-text-xl); font-weight: 600; line-height: 1.15; margin: 0; }
+.s-heading { font-size: var(--s-text-md); font-weight: 600; margin: 0; }
+.s-label { font-size: var(--s-text-sm); color: var(--s-ink-2); }
+.s-muted { color: var(--s-ink-2); }
+.s-faint { color: var(--s-ink-3); }
+.s-mono { font-family: var(--s-code); font-size: var(--s-text-sm); }
+.s-num { font-variant-numeric: tabular-nums; }
+
+/* Layout */
+.s-stack { display: flex; flex-direction: column; gap: var(--s-3); }
+.s-row { display: flex; align-items: center; gap: var(--s-2); }
+.s-spread { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.s-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--s-3); }
+
+/* Surfaces */
+.s-panel { background: var(--s-panel); border: 1px solid var(--s-line); border-radius: var(--s-radius-lg); padding: var(--s-4); }
+.s-card { background: var(--s-paper); border: 1px solid var(--s-line); border-radius: var(--s-radius-lg); padding: var(--s-4);
+  transition: border-color var(--s-dur-snap) var(--s-ease-out); }
+.s-card:hover { border-color: var(--s-line-hover); }
+.s-toolbar { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-3);
+  background: var(--s-band); border-bottom: 1px solid var(--s-line); }
+.s-divider { border: 0; border-top: 1px solid var(--s-line); margin: var(--s-3) 0; }
+
+/* Buttons */
+.s-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-height: 32px; padding: 0 var(--s-3); border-radius: var(--s-radius);
+  border: 1px solid var(--s-line); background: var(--s-paper); color: var(--s-ink);
+  font: 500 var(--s-text)/1 var(--s-sans); cursor: pointer; text-decoration: none;
+  transition: background var(--s-dur-snap) var(--s-ease-out), border-color var(--s-dur-snap) var(--s-ease-out); }
+.s-btn:hover { border-color: var(--s-line-hover); background: var(--s-paper-2); }
+.s-btn:focus-visible { outline: 2px solid var(--s-modified); outline-offset: 2px; }
+.s-btn:disabled { opacity: 0.45; cursor: default; }
+.s-btn-primary { background: var(--s-accent); color: var(--s-accent-ink); border-color: var(--s-accent); }
+.s-btn-primary:hover { background: var(--s-accent); opacity: 0.88; }
+.s-btn-ghost { background: transparent; border-color: transparent; }
+.s-btn-ghost:hover { background: var(--s-paper-2); border-color: transparent; }
+
+/* Segmented choice: <div class="s-seg"><button aria-pressed="true">A</button>… */
+.s-seg { display: inline-flex; padding: 2px; gap: 2px; background: var(--s-paper-2); border-radius: var(--s-radius); }
+.s-seg > button { border: 0; background: transparent; color: var(--s-ink-2); padding: 6px 10px; border-radius: var(--s-radius-sm);
+  font: 500 var(--s-text-sm)/1 var(--s-sans); cursor: pointer; }
+.s-seg > button[aria-pressed='true'] { background: var(--s-paper); color: var(--s-ink); box-shadow: 0 0 0 1px var(--s-line); }
+
+/* Fields */
+.s-field { display: grid; gap: var(--s-1); }
+.s-input, .s-select { width: 100%; min-height: 32px; padding: 0 var(--s-2); border-radius: var(--s-radius);
+  border: 1px solid var(--s-line); background: var(--s-paper); color: var(--s-ink); font: var(--s-text) var(--s-sans); }
+.s-input:focus, .s-select:focus { outline: none; border-color: var(--s-modified); }
+.s-range { width: 100%; accent-color: var(--s-accent); }
+
+/* Small things */
+.s-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 var(--s-2); border-radius: 999px;
+  background: var(--s-paper-2); color: var(--s-ink-2); font-size: var(--s-text-xs); font-weight: 500; }
+.s-badge-ok { background: var(--s-ok-bg); color: var(--s-ok-ink); }
+.s-badge-warn { background: var(--s-warn-bg); color: var(--s-warn-ink); }
+.s-kbd { font: var(--s-text-xs) var(--s-code); padding: 1px 5px; border: 1px solid var(--s-line); border-radius: var(--s-radius-sm); }
+.s-error { color: var(--s-error); }

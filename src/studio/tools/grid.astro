@@ -7,10 +7,16 @@
 if (!import.meta.env.DEV) return new Response(null, { status: 404 });
 import StudioLayout from '../layouts/StudioLayout.astro';
 import { active } from '../../design-system/generated/tokens';
+import tokens from '../../design-system/tokens.json';
 
 const ids = ['making-room', 'library-slip-pull'] as const;
 const presets = active.motion.presets as Record<string, { label: string; duration: string; easing: string; description: string; reduced: string }>;
 const easings = active.motion.easing as Record<string, string>;
+// Paper presets from the spec (Cotton / Linen / Walnut) when the token file has them, else every direction.
+const allDirs = tokens.directions as Record<string, { label?: string }>;
+const specPapers = ['cotton', 'linen', 'walnut'].filter((id) => allDirs[id]);
+const papers = (specPapers.length ? specPapers : Object.keys(allDirs)).map((id) => ({ id, label: id[0].toUpperCase() + id.slice(1) }));
+const defaultPaper = papers.some((p) => p.id === tokens.meta.activeDirection) ? tokens.meta.activeDirection : papers[0]?.id;
 const initial = Object.fromEntries(ids.map((id) => [id, {
   label: presets[id].label,
   durationMs: parseFloat(presets[id].duration),
@@ -22,15 +28,36 @@ const initial = Object.fromEntries(ids.map((id) => [id, {
 ---
 <StudioLayout title="3 · Exchange Grid" wide>
   <div slot="actions" class="row">
-    <div class="row grid-view" role="group" aria-label="Frame width">
-      <button type="button" data-view="1440" aria-pressed="true">Desktop 1440</button>
-      <button type="button" data-view="390" aria-pressed="false" class="secondary">Mobile 390</button>
-    </div>
+    <button type="button" class="secondary" data-act="copy-tokens">Copy CSS/JS tokens</button>
     <button type="button" class="secondary" data-act="reload">Reload frame</button>
   </div>
 
   <div class="studio-tool">
     <div class="studio-tool__controls">
+      <section class="studio-panel studio-grid" aria-labelledby="fr-h">
+        <h2 id="fr-h" class="grid-h">Frame</h2>
+        <div class="field">
+          <label for="grid-paper">Paper</label>
+          <select id="grid-paper" data-paper>
+            {papers.map((p) => <option value={p.id} selected={p.id === defaultPaper}>{p.label}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="grid-view">Viewport</label>
+          <select id="grid-view" data-view>
+            <option value="1440">Desktop 1440</option>
+            <option value="390">Mobile 390</option>
+          </select>
+        </div>
+        <fieldset class="grid-modules">
+          <legend>Modules</legend>
+          <label><input type="checkbox" value="exchange" checked data-module /> The exchange</label>
+          <label><input type="checkbox" value="books" checked data-module /> Book picks</label>
+          <label><input type="checkbox" value="programme" data-module /> Programme</label>
+        </fieldset>
+        <p class="muted grid-note">Hover or tap a member column to make room; hover a book to pull its slip.</p>
+      </section>
+
       <section class="studio-panel studio-grid" aria-labelledby="mr-h">
         <h2 id="mr-h" class="grid-h">Making Room at the Table</h2>
         <p class="muted grid-note">{initial['making-room'].description}</p>
@@ -65,7 +92,7 @@ const initial = Object.fromEntries(ids.map((id) => [id, {
         <div class="field">
           <label for="ease-preset">Preset</label>
           <select id="ease-preset" data-preset>
-            {ids.map((id) => <option value={id}>{initial[id].label}</option>)}
+            {ids.map((id) => <option value={id}>{id === 'making-room' ? 'Making Room' : 'Slip Pull'}</option>)}
           </select>
         </div>
         <canvas class="grid-canvas" data-canvas aria-label="Bezier curve editor: drag the two handles, or use the number fields below"></canvas>
@@ -97,7 +124,7 @@ const initial = Object.fromEntries(ids.map((id) => [id, {
 
     <div class="studio-stage grid-stage" data-stage>
       <div class="grid-frame-box" data-box>
-        <iframe title="Exchange Grid preview" src="/tools/grid-frame" data-frame></iframe>
+        <iframe title="Exchange Grid preview" src={`/tools/grid-frame?sections=exchange,books&paper=${defaultPaper}`} data-frame></iframe>
       </div>
     </div>
   </div>
@@ -154,15 +181,17 @@ const initial = Object.fromEntries(ids.map((id) => [id, {
     fit();
   });
 
-  document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => {
-    frameWidth = Number(b.dataset.view);
-    document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((o) => {
-      const on = o === b;
-      o.setAttribute('aria-pressed', String(on));
-      o.classList.toggle('secondary', !on);
-    });
-    fit();
-  }));
+  const viewSel = $<HTMLSelectElement>('[data-view]');
+  viewSel.addEventListener('change', () => { frameWidth = Number(viewSel.value); fit(); });
+
+  // --- Paper preset: switch the frame's direction live; the stage frame takes the paper colour.
+  const paperSel = $<HTMLSelectElement>('[data-paper]');
+  paperSel.addEventListener('change', () => api()?.setPaper(paperSel.value));
+
+  // --- Modules: which homepage sections the frame shows.
+  const modules = Array.from(document.querySelectorAll<HTMLInputElement>('[data-module]'));
+  const frameSrc = () => `/tools/grid-frame?sections=${modules.filter((m) => m.checked).map((m) => m.value).join(',') || 'exchange'}&paper=${paperSel.value}`;
+  modules.forEach((m) => m.addEventListener('change', () => { frame.src = frameSrc(); }));
 
   // --- Live CSS vars on the frame.
   const varsFor = (id: PresetId) => ({
@@ -211,7 +240,8 @@ const initial = Object.fromEntries(ids.map((id) => [id, {
   // --- Demos.
   const replayCurrent = () => (current() === 'making-room' ? api()?.replayMakingRoom('member') : api()?.replaySlip());
   const actions: Record<string, () => void> = {
-    reload: () => frame.contentWindow?.location.reload(),
+    reload: () => { frame.src = frameSrc(); },
+    'copy-tokens': copyTokens,
     'add-member': () => api()?.addMember(),
     'add-chip': () => api()?.addChip(),
     'replay-member': () => api()?.replayMakingRoom('member'),
@@ -234,6 +264,32 @@ const initial = Object.fromEntries(ids.map((id) => [id, {
     api()?.setReduced(reducedBox.checked);
     reducedNote.textContent = reducedBox.checked ? 'On: the frame shows each preset’s reduced fallback.' : 'Off: full motion.';
   });
+
+  // --- Developer handoff: the two presets as edited plus the current paper, as CSS and as JS.
+  async function copyTokens() {
+    const a = api();
+    const colors = a ? a.paperColors() : {};
+    const ids: PresetId[] = ['making-room', 'library-slip-pull'];
+    const css = [
+      `/* LikeBirds · Exchange Grid · paper: ${paperSel.value} */`,
+      ':root {',
+      ...Object.entries(colors).map(([k, v]) => `  ${k}: ${v};`),
+      ...ids.flatMap((id) => [`  --lb-preset-${id}-duration: ${state[id].durationMs}ms;`, `  --lb-preset-${id}-easing: ${bezierCss(state[id].curve)};`]),
+      '}',
+    ].join('\n');
+    const js = `export const exchangeGrid = ${JSON.stringify({
+      paper: paperSel.value,
+      color: Object.fromEntries(Object.entries(colors).map(([k, v]) => [k.replace('--lb-color-', ''), v])),
+      motion: Object.fromEntries(ids.map((id) => [id, { durationMs: state[id].durationMs, easing: bezierCss(state[id].curve) }])),
+    }, null, 2)};`;
+    try {
+      await navigator.clipboard.writeText(`${css}\n\n${js}\n`);
+      toast('Copied CSS variables and JS object to the clipboard');
+    } catch {
+      toast('Clipboard blocked by the browser: tokens logged to the console', 'error');
+      console.log(css, js);
+    }
+  }
 
   // --- Save: per preset, reuse a named easing when the curve matches one, else store a preset-named easing.
   async function save() {
@@ -279,7 +335,9 @@ const initial = Object.fromEntries(ids.map((id) => [id, {
   .grid-canvas { width: 100%; aspect-ratio: 1; touch-action: none; cursor: grab; border: 1px solid #e3e3e3; border-radius: 4px; background: #fff; }
   .grid-points { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .grid-stage { place-items: start center; align-content: start; }
-  .grid-frame-box { position: relative; overflow: hidden; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.12); }
+  .grid-frame-box { position: relative; overflow: hidden; background: transparent; box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.6); border-radius: 4px; }
   .grid-frame-box iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; display: block; }
-  .grid-view button[aria-pressed='true'] { cursor: default; }
+  .grid-modules { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 13px; }
+  .grid-modules legend { font-size: 12px; color: var(--s-text-2, #666); margin-bottom: 4px; padding: 0; }
+  .grid-modules label { display: flex; gap: 8px; align-items: center; }
 </style>

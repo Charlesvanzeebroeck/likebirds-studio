@@ -13,6 +13,8 @@ export type GridApi = {
   replaySlip(): void;
   setReduced(on: boolean): void;
   setVars(vars: Record<string, string>): void;
+  setPaper(direction: string): void;
+  paperColors(): Record<string, string>;
 };
 
 const doc = document;
@@ -82,10 +84,23 @@ function setVars(vars: Record<string, string>) {
   for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
 }
 
-const api: GridApi = { addMember, addChip, removeAdded, replayMakingRoom, pullSlip, replaySlip, setReduced, setVars };
+/** Paper preset = a token direction; the site body carries data-direction. */
+function setPaper(direction: string) {
+  doc.body.dataset.direction = direction;
+}
+
+const COLOR_KEYS = ['paper', 'paper-alt', 'ink', 'ink-muted', 'rule', 'accent', 'accent-ink'];
+function paperColors() {
+  const cs = getComputedStyle(doc.body);
+  return Object.fromEntries(COLOR_KEYS.map((k) => [`--lb-color-${k}`, cs.getPropertyValue(`--lb-color-${k}`).trim()]).filter(([, v]) => v));
+}
+
+const api: GridApi = { addMember, addChip, removeAdded, replayMakingRoom, pullSlip, replaySlip, setReduced, setVars, setPaper, paperColors };
 (window as unknown as { lbGrid: GridApi }).lbGrid = api;
 
-if (new URLSearchParams(location.search).get('reduced') === '1') setReduced(true);
+const q = new URLSearchParams(location.search);
+if (q.get('reduced') === '1') setReduced(true);
+if (q.get('paper')) setPaper(q.get('paper')!);
 
 // Report the content height so the parent can size the (scaled) iframe.
 const report = () => parent.postMessage({ type: 'lb-grid-height', height: Math.ceil(root.scrollHeight) }, location.origin);

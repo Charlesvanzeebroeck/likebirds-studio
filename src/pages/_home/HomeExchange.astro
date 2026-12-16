@@ -28,7 +28,31 @@ const loose = quotes.filter((q) => !q.data.member || !pair.some((m) => m.id === 
     )}
   </div>
 </section>
+<script>
+  // Touch / click: a tapped column stays widened until another one is tapped (Making Room at the Table).
+  document.querySelectorAll<HTMLElement>('[data-making-room="exchange"]').forEach((grid) => {
+    grid.addEventListener('click', (e) => {
+      const col = (e.target as Element).closest<HTMLElement>('.lb-exchange');
+      if (!col || col.parentElement !== grid) return;
+      const open = !col.classList.contains('is-open');
+      grid.querySelectorAll(':scope > .lb-exchange').forEach((c) => c.classList.toggle('is-open', open && c === col));
+    });
+  });
+</script>
 <style>
   .home-exchange { display: grid; gap: var(--lb-space-7) var(--lb-gutter-xl); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+  /* Making Room at the Table: the hovered (or tapped) column widens, its neighbour shifts over. */
+  @media (min-width: 768px) {
+    .home-exchange { display: flex; align-items: start; }
+    .home-exchange > :global(.lb-exchange) {
+      flex: 1 1 0; min-width: 0;
+      transition: flex-grow var(--lb-preset-making-room-duration, var(--lb-dur-slip)) var(--lb-preset-making-room-easing, var(--lb-ease-paper));
+    }
+    .home-exchange > :global(.lb-exchange:is(:hover, :focus-within, .is-open)) { flex-grow: 1.55; }
+    .home-exchange:has(> :global(.is-open)) > :global(.lb-exchange:not(.is-open)) { flex-grow: 1; }
+    .home-exchange:has(> :global(.is-open)) > :global(.lb-exchange.is-open) { flex-grow: 1.55; }
+  }
+  :global(html[data-reduced-motion]) .home-exchange > :global(.lb-exchange) { transition: none; }
+  @media (prefers-reduced-motion: reduce) { .home-exchange > :global(.lb-exchange) { transition: none; } }
   .home-exchange__quotes { display: grid; gap: var(--lb-space-7) var(--lb-gutter-xl); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); margin-top: var(--lb-space-8); padding-top: var(--lb-space-7); border-top: var(--lb-line-rule) solid var(--lb-color-rule); }
 </style>

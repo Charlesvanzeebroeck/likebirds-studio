@@ -13,7 +13,8 @@ if (!import.meta.env.DEV) return new Response(null, { status: 404 });
 const m = readManifest();
 const counts = CATEGORIES.map((c) => ({ c, n: m.assets.filter((a) => a.category === c).length }));
 const directions = Object.entries(tokens.directions as Record<string, any>);
-const realDirections = directions.filter(([id, d]) => id !== 'placeholder' && d.status !== 'placeholder');
+// Working defaults come from the spec, not from Charles, so they don't count as his palette or type.
+const realDirections = directions.filter(([id, d]) => id !== 'placeholder' && d.status !== 'placeholder' && d.status !== 'working-default');
 const fontAssets = m.assets.filter((a) => a.category === 'fonts');
 const dirFontFiles = realDirections.filter(([, d]) => (d.type?.fontFiles ?? []).length > 0);
 
@@ -23,7 +24,7 @@ const needed = [
   { label: 'Typefaces', ok: fontAssets.length > 0 || dirFontFiles.length > 0,
     detail: fontAssets.length ? `${fontAssets.length} font file(s) in the library` : dirFontFiles.length ? `font files set in ${dirFontFiles.map(([, d]) => d.label).join(', ')}` : 'font files in category fonts, or a Google Fonts name set in a direction', href: '/hub/library#cat-fonts' },
   { label: 'Colour palette', ok: realDirections.length > 0,
-    detail: realDirections.length ? `direction(s): ${realDirections.map(([, d]) => d.label).join(', ')}` : 'a direction other than "placeholder" (e.g. Charles v1)', href: '/hub/directions' },
+    detail: realDirections.length ? `direction(s): ${realDirections.map(([, d]) => d.label).join(', ')}` : 'a direction of your own (the Cotton/Linen/Walnut working defaults come from the spec)', href: '/hub/directions' },
   { label: 'Homepage design: desktop', ok: !!m.assets.find((a) => a.category === 'layouts' && a.base === 'layout-homepage-desktop'), detail: 'asset layout-homepage-desktop (layouts, 1440 px frame)', href: '/hub/library#cat-layouts' },
   { label: 'Homepage design: mobile', ok: !!m.assets.find((a) => a.category === 'layouts' && a.base === 'layout-homepage-mobile'), detail: 'asset layout-homepage-mobile (layouts, 390 px frame)', href: '/hub/library#cat-layouts' },
 ];
@@ -46,7 +47,7 @@ const recent = [...m.assets].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 
 ---
 <StudioLayout title="Brand Hub">
   <div class="hub-stack" data-hub-overview>
-    {activeDirection === 'placeholder' && (
+    {(activeDirection as string) === 'placeholder' && (
       <p class="hub-banner">Active direction is <strong>Placeholder (neutral grey)</strong>: the neutral scaffold. Never show it to Vicky.</p>
     )}
 

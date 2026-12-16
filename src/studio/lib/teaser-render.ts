@@ -1,16 +1,15 @@
 /**
- * Tool 2 Pitch Teaser: pure canvas renderer (1920 x 1080, 5 s).
- *
- * Beats (start / duration in ms, defaults from motion tokens):
- *   floorplan  draw-in of floorplan-ground (SVG strokes via dash offset; raster = wipe; missing = labelled frame)
- *   daylight   Daylight Drift light band crossing the frame
- *   rule       a rule drawing across
- *   welcome    the welcome line (copy 'baseline' or one of its alternatives)
- *   bird       Perch & Snap: stepped drop-in onto the rule with the snap easing overshoot
- *   logo       logo-wordmark end frame
+ * Tool 2 Pitch Teaser: canvas renderer (1920 x 1080, 5 s), choreography from the motion spec:
+ *   0.0–1.8 s  floorplan strokes draw in (60 fps, paper friction). No floorplan yet: a clean architectural
+ *              structural grid (bays, column marks) stands in, labelled [placeholder].
+ *   0.8–4.5 s  warm angled afternoon window light drifts across the plan (window mullions)
+ *   1.6–2.6 s  hairline rule draws in; the welcome line masks up in the display face
+ *   2.2–3.4 s  Perch & Snap: the engraved bird hops onto the hairline in 3 discrete 8 fps frames,
+ *              pauses, then one crisp head tilt. No bounce, no flying.
+ *   4.3–5.0 s  clean settle to paper so the deck loop is seamless
  */
 import {
-  type Tok, type Img, typeStyle, setType, wrap, placeholderBox, natural, fitRect, presetOf, beat, stepped, daylight, ease, len, ms,
+  type Tok, type Img, typeStyle, setType, wrap, placeholderBox, natural, fitRect, beat, ease, len, windowLight, inkBite,
 } from './render-kit';
 
 export const TEASER_MS = 5000;
@@ -22,20 +21,15 @@ export const BEAT_LABELS: Record<BeatId, string> = {
   floorplan: 'Floorplan draw-in', daylight: 'Daylight Drift', rule: 'Rule', welcome: 'Welcome line', bird: 'Perch & Snap bird', logo: 'Logo',
 };
 
-/** Default timing from the motion tokens (durations + presets); starts follow the choreography order. */
-export function defaultBeats(tok: Tok): Beats {
-  const d = tok.motion?.duration ?? {};
-  const floor = ms(d.floorplan), reveal = ms(d.reveal), slip = ms(d.slip);
-  const perch = presetOf(tok, 'perch-and-snap').durationMs;
-  const rule = { start: Math.round(floor * 0.5), dur: reveal };
-  const welcome = { start: rule.start + Math.round(reveal * 0.6), dur: reveal };
-  const bird = { start: welcome.start + reveal, dur: perch };
-  const logo = { start: Math.min(TEASER_MS - slip, bird.start + perch + Math.round(slip / 2)), dur: slip };
+/** Default timing: the spec's choreography (ms). */
+export function defaultBeats(_tok: Tok): Beats {
   return {
-    floorplan: { start: 0, dur: floor },
-    // Daylight Drift is a 20 s move; across a 5 s teaser it runs the whole length.
-    daylight: { start: 0, dur: TEASER_MS },
-    rule, welcome, bird, logo,
+    floorplan: { start: 0, dur: 1800 },
+    daylight: { start: 800, dur: 3700 },
+    rule: { start: 1600, dur: 1000 },
+    welcome: { start: 1700, dur: 950 },
+    bird: { start: 2200, dur: 1200 },
+    logo: { start: 2900, dur: 800 },
   };
 }
 
@@ -114,10 +108,53 @@ function layout(tok: Tok) {
   const f = tok.formats.wide;
   const W = f.width, H = f.height;
   const live = { x: f.safeSide, y: f.safeTop, w: W - 2 * f.safeSide, h: H - f.safeTop - f.safeBottom };
-  const gap = len(tok.space?.scale?.['8']);
-  const plan = { x: live.x, y: live.y, w: live.w * 0.5 - gap / 2, h: live.h };
-  const col = { x: live.x + live.w * 0.5 + gap / 2, y: live.y, w: live.w * 0.5 - gap / 2, h: live.h };
+  const gap = len(tok.space?.scale?.['8']) || 64;
+  const plan = { x: live.x, y: live.y, w: live.w * 0.52, h: live.h };
+  const col = { x: live.x + live.w * 0.52 + gap * 1.5, y: live.y, w: live.w * 0.48 - gap * 1.5, h: live.h };
   return { W, H, live, plan, col, gap };
+}
+
+/** Clean architectural stand-in: a structural grid of bays with column marks and axis labels. */
+function structuralGrid(ctx: CanvasRenderingContext2D, tok: Tok, box: { x: number; y: number; w: number; h: number }, p: number, e: (x: number) => number) {
+  const cols = 6, rows = 4;
+  const bw = box.w / cols, bh = box.h / rows;
+  const wall = len(tok.lines?.floorplan?.wall) || 2;
+  const part = len(tok.lines?.floorplan?.partition) || 1;
+  const segs: { x1: number; y1: number; x2: number; y2: number; w: number; c: string }[] = [];
+  // outer wall first, then grid axes
+  segs.push({ x1: box.x, y1: box.y, x2: box.x + box.w, y2: box.y, w: wall, c: tok.color.ink });
+  segs.push({ x1: box.x + box.w, y1: box.y, x2: box.x + box.w, y2: box.y + box.h, w: wall, c: tok.color.ink });
+  segs.push({ x1: box.x + box.w, y1: box.y + box.h, x2: box.x, y2: box.y + box.h, w: wall, c: tok.color.ink });
+  segs.push({ x1: box.x, y1: box.y + box.h, x2: box.x, y2: box.y, w: wall, c: tok.color.ink });
+  for (let i = 1; i < cols; i++) segs.push({ x1: box.x + i * bw, y1: box.y, x2: box.x + i * bw, y2: box.y + box.h, w: part, c: tok.color.rule });
+  for (let j = 1; j < rows; j++) segs.push({ x1: box.x, y1: box.y + j * bh, x2: box.x + box.w, y2: box.y + j * bh, w: part, c: tok.color.rule });
+  const n = segs.length;
+  ctx.save();
+  ctx.lineCap = 'square';
+  segs.forEach((sg, i) => {
+    const lp = e(Math.min(1, Math.max(0, (p - (i / n) * 0.45) / 0.55)));
+    if (lp <= 0) return;
+    ctx.strokeStyle = sg.c; ctx.lineWidth = sg.w;
+    ctx.beginPath(); ctx.moveTo(sg.x1, sg.y1); ctx.lineTo(sg.x1 + (sg.x2 - sg.x1) * lp, sg.y1 + (sg.y2 - sg.y1) * lp); ctx.stroke();
+  });
+  // column marks + axis labels appear once the grid is mostly drawn
+  const cp = e(Math.min(1, Math.max(0, (p - 0.6) / 0.4)));
+  if (cp > 0) {
+    ctx.globalAlpha = cp;
+    ctx.fillStyle = tok.color.ink;
+    const sz = 10;
+    for (let i = 0; i <= cols; i++) for (let j = 0; j <= rows; j++) ctx.fillRect(box.x + i * bw - sz / 2, box.y + j * bh - sz / 2, sz, sz);
+    ctx.font = `500 18px ${tok.type?.family?.mono || 'monospace'}`;
+    (ctx as any).letterSpacing = '0px';
+    ctx.fillStyle = tok.color['ink-muted'];
+    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    for (let i = 0; i < cols; i++) ctx.fillText(String.fromCharCode(65 + i), box.x + (i + 0.5) * bw, box.y - 12);
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let j = 0; j < rows; j++) ctx.fillText(String(j + 1), box.x - 14, box.y + (j + 0.5) * bh);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('[placeholder] floorplan-ground', box.x, box.y + box.h + 14);
+  }
+  ctx.restore();
 }
 
 function drawFloorplan(ctx: CanvasRenderingContext2D, tok: Tok, fp: Floorplan, box: { x: number; y: number; w: number; h: number }, p: number) {
@@ -150,7 +187,6 @@ function drawFloorplan(ctx: CanvasRenderingContext2D, tok: Tok, fp: Floorplan, b
     return;
   }
   if (fp.img.el) {
-    // Raster floorplan: wipe from left to right.
     const { w, h } = natural(fp.img.el);
     const r = fitRect(w, h, box.x, box.y, box.w, box.h, 'contain');
     ctx.save();
@@ -159,27 +195,15 @@ function drawFloorplan(ctx: CanvasRenderingContext2D, tok: Tok, fp: Floorplan, b
     ctx.restore();
     return;
   }
-  // Missing: a labelled frame outline drawn in (not a fake floorplan).
-  const per = 2 * (box.w + box.h);
-  ctx.save();
-  ctx.strokeStyle = tok.color.rule;
-  ctx.lineWidth = wall;
-  ctx.setLineDash([per, per]);
-  ctx.lineDashOffset = per * (1 - e(p));
-  ctx.strokeRect(box.x, box.y, box.w, box.h);
-  ctx.setLineDash([]);
-  ctx.globalAlpha = Math.min(1, p * 2);
-  ctx.font = `500 24px ${tok.type?.family?.mono || 'monospace'}`;
-  (ctx as any).letterSpacing = '0px';
-  ctx.fillStyle = tok.color['ink-muted'];
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('[placeholder] floorplan-ground', box.x + box.w / 2, box.y + box.h / 2);
-  ctx.restore();
+  const inset = 40;
+  structuralGrid(ctx, tok, { x: box.x + inset, y: box.y + inset, w: box.w - inset * 2, h: box.h - inset * 2 }, p, e);
 }
+
+const EXIT_START = 4300, EXIT_END = 5000;
 
 export function renderTeaser(ctx: CanvasRenderingContext2D, input: TeaserInput, tMs: number) {
   const { tok, beats } = input;
-  const t = input.reduced ? TEASER_MS : tMs;
+  const t = input.reduced ? 4000 : ((tMs % TEASER_MS) + TEASER_MS) % TEASER_MS;
   const L = layout(tok);
   const paper = ease(tok, 'paper');
   const b = (id: BeatId) => beat(t, beats[id].start, beats[id].dur);
@@ -189,79 +213,118 @@ export function renderTeaser(ctx: CanvasRenderingContext2D, input: TeaserInput, 
   ctx.fillRect(0, 0, L.W, L.H);
 
   // 1 floorplan
-  drawFloorplan(ctx, tok, input.floorplan, L.plan, b('floorplan'));
+  drawFloorplan(ctx, tok, input.floorplan, L.plan, input.reduced ? 1 : b('floorplan'));
 
-  // welcome line, set from the bottom of the right column upwards
-  const disp = typeStyle(tok, 'social', 'display');
+  // 2 daylight over the plan (window mullions), drifting
+  const dp = input.reduced ? 0.5 : b('daylight');
+  if (dp > 0 && dp < 1 || input.reduced) {
+    const fade = input.reduced ? 1 : Math.min(1, dp * 5, (1 - dp) * 5);
+    windowLight(ctx, tok, 0, 0, L.W, L.H, 0.15 + dp * 0.7, { strength: fade * 1.2, cols: 3, rows: 3 });
+  }
+
+  // welcome line geometry: rule at mid-height of the column, line(s) below it, bird perched on it
+  const disp = { ...typeStyle(tok, 'social', 'display') };
+  disp.size *= 1.1; disp.tracking *= 1.1;
   setType(ctx, disp);
   const lines = wrap(ctx, input.welcome, L.col.w);
   const lh = disp.size * disp.leading;
-  const birdH = L.H * 0.26;
-  const logoH = typeStyle(tok, 'social', 'label').size * 2.4;
-  const ruleY = L.live.y + L.live.h - logoH - L.gap;
-  const textTop = ruleY - birdH - L.gap / 2 - lines.length * lh;
+  const ruleY = L.live.y + L.live.h * 0.46;
+  const textTop = ruleY + L.gap * 0.5;
+  const hair = Math.max(1, (len(tok.lines?.hairline) || 0.5) * 2);
 
-  // 2 welcome
-  const wp = paper(b('welcome'));
-  if (wp > 0) {
-    ctx.save();
-    ctx.globalAlpha = wp;
-    const dy = input.reduced ? 0 : (1 - wp) * disp.size * 0.3;
-    ctx.fillStyle = tok.color.ink;
-    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-    lines.forEach((l, i) => ctx.fillText(l, L.col.x, textTop + disp.size * 0.8 + i * lh + dy));
-    ctx.restore();
-  }
-
-  // 3 rule drawing across the column
-  const rp = paper(b('rule'));
+  // 3 hairline rule draws in
+  const rp = input.reduced ? 1 : paper(b('rule'));
   if (rp > 0) {
-    ctx.save();
-    ctx.strokeStyle = tok.color.ink;
-    ctx.lineWidth = len(tok.lines?.['rule-strong']) || 2;
-    ctx.beginPath(); ctx.moveTo(L.col.x, ruleY); ctx.lineTo(L.col.x + L.col.w * rp, ruleY); ctx.stroke();
-    ctx.restore();
+    ctx.fillStyle = tok.color.ink;
+    ctx.fillRect(L.col.x, ruleY - hair / 2, L.col.w * rp, hair);
   }
 
-  // 4 Perch & Snap bird: stepped drop onto the rule, snap easing overshoots then settles
-  const perch = presetOf(tok, 'perch-and-snap');
-  const bp = b('bird');
-  if (bp > 0) {
-    const q = input.reduced ? 1 : stepped(bp, perch.fps, beats.bird.dur);
-    const k = input.reduced ? 1 : perch.ease(q);
-    const bw = birdH, bx = L.col.x + L.col.w - bw;
-    const restY = ruleY - birdH;
-    const y = restY - (1 - k) * (restY + birdH);
+  // 4 welcome line masks up from behind the rule, tracking settling
+  const wp = input.reduced ? 1 : paper(b('welcome'));
+  if (wp > 0) {
+    lines.forEach((l, i) => {
+      const top = textTop + i * lh;
+      const lpz = input.reduced ? 1 : paper(beat(t, beats.welcome.start + i * 110, beats.welcome.dur));
+      ctx.save();
+      ctx.beginPath(); ctx.rect(L.col.x - 20, top - disp.size * 0.1, L.col.w + 40, lh + disp.size * 0.15); ctx.clip();
+      setType(ctx, { ...disp, tracking: disp.tracking + disp.size * 0.04 * (1 - lpz) });
+      ctx.fillStyle = tok.color.ink;
+      ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+      ctx.fillText(l, L.col.x, top + disp.size * 0.82 + (1 - lpz) * lh);
+      ctx.restore();
+    });
+  }
+
+  // 5 Perch & Snap: 3 discrete hop frames (8 fps) onto the rule, pause, one crisp head tilt
+  const birdH = L.H * 0.24;
+  const birdW = birdH * 1.1;
+  const restX = L.col.x + L.col.w - birdW - L.gap * 0.5;
+  const restY = ruleY - birdH;
+  const bt = t - beats.bird.start;
+  if (input.reduced || bt >= 0) {
+    const frameMs = 125; // 8 fps
+    const hop = [
+      { dx: birdW * 1.05, dy: -birdH * 0.34, rot: -0.05 },
+      { dx: birdW * 0.45, dy: -birdH * 0.2, rot: -0.02 },
+      { dx: 0, dy: 0, rot: 0 },
+    ];
+    let pose = hop[2];
+    let rot = 0;
+    if (!input.reduced) {
+      const f = Math.floor(bt / frameMs);
+      if (f < hop.length) pose = hop[f];
+      // pause, then a crisp tilt: 2 frames tilted, back to rest
+      const tiltAt = Math.round((beats.bird.dur * 0.55) / frameMs);
+      if (f >= tiltAt && f < tiltAt + 2) rot = -0.12;
+    }
+    const x = restX + pose.dx, y = restY + pose.dy;
     ctx.save();
+    ctx.translate(x + birdW / 2, y + birdH);           // pivot at the feet
+    ctx.rotate(pose.rot + rot);
+    ctx.translate(-(x + birdW / 2), -(y + birdH));
     if (input.bird.el) {
       const { w, h } = natural(input.bird.el);
-      const r = fitRect(w, h, bx, y, bw, birdH, 'contain');
-      ctx.drawImage(input.bird.el, r.x, y + birdH - r.h, r.w, r.h); // feet on the rule
+      const r = fitRect(w, h, x, y, birdW, birdH, 'contain');
+      const sc = Math.hypot(ctx.getTransform().a, ctx.getTransform().b) || 1;
+      const pw = Math.min(r.w * sc, 1600);
+      const ink = inkBite(input.bird.el, pw, pw * (r.h / r.w), tok.imageTreatment?.inkThreshold ?? 0.55, tok.imageTreatment?.inkColor ?? tok.color.ink, 1, 1);
+      ctx.drawImage(ink, r.x, y + birdH - r.h, r.w, r.h);
     } else {
-      placeholderBox(ctx, tok, bx, y, bw, birdH, input.bird.name || 'bird-…');
+      placeholderBox(ctx, tok, x, y, birdW, birdH, input.bird.name || 'bird-…');
     }
     ctx.restore();
   }
 
-  // 5 logo end frame
-  const lp = paper(b('logo'));
+  // 6 logo + place, quiet, bottom of the column
+  const lp = input.reduced ? 1 : paper(b('logo'));
   if (lp > 0) {
     ctx.save();
     ctx.globalAlpha = lp;
-    const lw = L.col.w * 0.5, ly = L.live.y + L.live.h - logoH, lx = L.col.x + L.col.w - lw;
+    const label = typeStyle(tok, 'social', 'label', { face: 'mono' });
+    const logoH = label.size * 2;
+    const ly = L.live.y + L.live.h - logoH;
     if (input.logo.el) {
       const { w, h } = natural(input.logo.el);
-      const r = fitRect(w, h, lx, ly, lw, logoH, 'contain');
-      ctx.drawImage(input.logo.el, lx + lw - r.w, r.y, r.w, r.h);
+      const r = fitRect(w, h, L.col.x, ly, L.col.w * 0.4, logoH, 'contain');
+      ctx.drawImage(input.logo.el, L.col.x, r.y, r.w, r.h);
     } else {
-      placeholderBox(ctx, tok, lx, ly, lw, logoH, 'logo-wordmark');
+      const title = typeStyle(tok, 'social', 'title');
+      setType(ctx, { ...title, size: logoH * 0.95 });
+      ctx.fillStyle = tok.color.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText('LikeBirds', L.col.x, ly + logoH * 0.85);
     }
+    setType(ctx, { ...label, weight: '500' });
+    ctx.fillStyle = tok.color['ink-muted']; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('ESKIMOFABRIEK, GHENT', L.col.x + L.col.w, ly + logoH * 0.8);
     ctx.restore();
   }
 
-  // 6 daylight over everything
-  const dp = b('daylight');
-  if (dp > 0 && dp < 1 && !input.reduced) daylight(ctx, tok, 0, 0, L.W, L.H, dp);
-  else if (input.reduced) daylight(ctx, tok, 0, 0, L.W, L.H, 0.4);
+  // 7 settle to paper for a seamless loop
+  if (!input.reduced && t > EXIT_START) {
+    const e = ease(tok, 'ink')(Math.min(1, (t - EXIT_START) / (EXIT_END - EXIT_START - 100)));
+    ctx.globalAlpha = e;
+    ctx.fillStyle = tok.color.paper;
+    ctx.fillRect(0, 0, L.W, L.H);
+  }
   ctx.restore();
 }

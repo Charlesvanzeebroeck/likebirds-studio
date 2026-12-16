@@ -1,0 +1,93 @@
+/* Copied from Charles's studio-tools/design (tokens.css). Keep in sync by hand. */
+/* Studio design tokens. The one shared contract: every tool in tools/ uses these
+   variables for colour, type, spacing, radius and motion.
+   Light and dark come from one value each via light-dark(); the OS decides unless a
+   tool sets data-theme="light" or data-theme="dark" on <html>.
+   Origin: motion-to-code's "quiet editorial monochrome" theme (--s-* names kept). */
+
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces */
+  --s-paper: light-dark(#ffffff, #111113);
+  --s-paper-2: light-dark(#f6f6f4, #17171a);
+  --s-paper-3: light-dark(#ecece8, #202025);
+  --s-canvas: light-dark(#f2f2ef, #0c0c0e);
+  --s-band: light-dark(#fbfbfa, #131316);
+  --s-panel: light-dark(#fbfbfa, #131316);
+
+  /* Ink */
+  --s-ink: light-dark(#141413, #ededec);
+  --s-ink-2: light-dark(#52524e, #a6a6a2);
+  --s-ink-3: light-dark(#82827c, #6e6e6a);
+
+  /* Hairlines */
+  --s-line: light-dark(#e6e6e1, #242428);
+  --s-line-hover: light-dark(#cfcfc8, #34343a);
+
+  /* Accent and status */
+  --s-accent: light-dark(#141413, #ededec);
+  --s-accent-ink: light-dark(#ffffff, #111113);
+  --s-modified: light-dark(#2f62e8, #7c9dff);
+  --s-modified-bg: light-dark(#edf2fe, rgb(124 157 255 / 0.14));
+  --s-ok: light-dark(#18794e, #3dd68c);
+  --s-ok-bg: light-dark(#eaf6f0, rgb(61 214 140 / 0.12));
+  --s-ok-ink: light-dark(#135c3b, #6ee7b7);
+  --s-warn: light-dark(#b45309, #f5a623);
+  --s-warn-bg: light-dark(#fef4e6, rgb(245 166 35 / 0.12));
+  --s-warn-ink: light-dark(#853d07, #fcd34d);
+  --s-error: light-dark(#c92a2a, #ff6b6b);
+  --s-error-bg: light-dark(#fdecec, rgb(255 107 107 / 0.12));
+
+  --s-shadow-color: light-dark(rgb(0 0 0 / 0.07), rgb(0 0 0 / 0.6));
+  --s-artboard-shadow: 0 1px 3px rgb(0 0 0 / 0.05), 0 12px 32px -8px var(--s-shadow-color);
+  --s-scrollbar-thumb: light-dark(#cbcbc4, #36363d);
+
+  /* Type */
+  --s-sans: 'BDO Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+  --s-code: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Monaco, Consolas, monospace;
+  --s-text-xs: 11px;
+  --s-text-sm: 12px;
+  --s-text: 13px;
+  --s-text-md: 15px;
+  --s-text-lg: 18px;
+  --s-text-xl: 24px;
+  --s-leading: 1.45;
+  --s-tracking: -0.006em;
+
+  /* Space (4 px grid) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+
+  /* Radius */
+  --s-radius-sm: 4px;
+  --s-radius: 6px;
+  --s-radius-lg: 10px;
+
+  /* Motion. Durations from the spring tokens; no bounce by default. */
+  --s-dur-instant: 100ms;
+  --s-dur-snap: 250ms;
+  --s-dur-settle: 300ms;
+  --s-dur-glide: 320ms;
+  --s-dur-reflow: 400ms;
+  --s-dur-drift: 850ms;
+  --s-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --s-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --s-ease-ae: cubic-bezier(0.33, 0, 0.67, 1); /* After Effects easy ease */
+  --ease-snappy: var(--s-ease-out); /* old name, kept for motion-to-code */
+}
+
+[data-theme='light'] { color-scheme: light; }
+[data-theme='dark'] { color-scheme: dark; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --s-dur-snap: 0ms; --s-dur-settle: 0ms; --s-dur-glide: 0ms;
+    --s-dur-reflow: 0ms; --s-dur-drift: 0ms;
+  }
+}
