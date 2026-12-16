@@ -116,6 +116,19 @@ function lines(ctx: CanvasRenderingContext2D, text: string, s: TypeStyle, w: num
   return wrap(ctx, text, w);
 }
 
+/** Fit a display headline into a height and line budget by stepping its size down. */
+function fitDisplay(ctx: CanvasRenderingContext2D, text: string, base: TypeStyle, w: number, maxLines: number, maxH: number) {
+  let s = base;
+  for (let i = 0; i < 7; i++) {
+    const ls = lines(ctx, text, s, w);
+    const h = ls.length * s.size * s.leading;
+    if (ls.length <= maxLines && h <= maxH) return { s, ls, h };
+    s = { ...s, size: s.size * 0.9 };
+  }
+  const ls = lines(ctx, text, s, w);
+  return { s, ls, h: ls.length * s.size * s.leading };
+}
+
 /**
  * Headline that rises line by line from behind a clip; tracking tightens from +4% to the token value.
  * Returns the block height.
@@ -238,6 +251,7 @@ function foot(ctx: CanvasRenderingContext2D, input: PosterInput, s: Styles, box:
   const blockH = s.label.size * 1.6 + ls.length * lh;
   const top = box.y + box.h - blockH;
   const p = enter(c, c.L * 0.3, 800, paper);
+  hline(ctx, box.x, top - s.sp(3), box.w, s.hair, tok.color.rule, enter(c, c.L * 0.27, 800, paper));
   ctx.save();
   ctx.globalAlpha = Math.min(1, p * 1.4);
   textLine(ctx, 'FREE TRIAL DAY', s.label, box.x, top, tok.color.accent);
@@ -319,13 +333,15 @@ export function renderPoster(ctx: CanvasRenderingContext2D, input: PosterInput, 
   const footBox = { x: box.x, y: box.y, w: box.w, h: box.h };
 
   if (mode === 'intaglio') {
-    const head = sized(s.display, format === 'post' ? 0.95 : 1.12);
-    const headLines = lines(ctx, headText, head, box.w);
-    const headH = headLines.length * head.size * head.leading;
     const detH = detailsHeight(s, input);
     const sumH = summaryHeight(ctx, input, s, box.w * 0.86);
+    const bottom = footTop(ctx, input, s, footBox) - s.sp(8);
+    const baseHead = sized(s.display, format === 'post' ? 0.95 : 1.12);
+    const head = fitDisplay(ctx, headText, baseHead, box.w, 2, Math.max(baseHead.size, (bottom - y) * 0.42));
+    const headLines = head.ls;
+    const headH = head.h;
     const textH = headH + s.sp(5) + sumH + s.sp(7) + detH;
-    const textTop = footTop(ctx, input, s, box) - s.sp(8) - textH;
+    const textTop = bottom - textH;
     const imgH = Math.max(box.h * 0.12, textTop - s.sp(6) - y);
     // Intaglio ink-bite: 18 steps at 12 fps, then it lifts in reverse steps during the exit.
     const pr = presetOf(tok, 'intaglio-ink-bite');
@@ -343,20 +359,22 @@ export function renderPoster(ctx: CanvasRenderingContext2D, input: PosterInput, 
     engraving(ctx, input, s, box.x, y, box.w, imgH - capH, step, steps, shift);
     credit(ctx, input, s, box.x, y + imgH - capH + s.sp(2), box.w, step / steps);
     y = textTop;
-    y += risingLines(ctx, headLines, head, box.x, y, tok.color.ink, c, L * 0.16, 110, 950, paper) + s.sp(5);
+    y += risingLines(ctx, headLines, head.s, box.x, y, tok.color.ink, c, L * 0.16, 110, 950, paper) + s.sp(5);
     y += summary(ctx, input, s, box.x, y, box.w * 0.86, c, L * 0.24, paper) + s.sp(7);
     details(ctx, input, s, box.x, y, box.w, c, L * 0.3, paper);
     foot(ctx, input, s, footBox, c, paper);
     // Soft angled daylight resting on the sheet.
     windowLight(ctx, tok, 0, 0, frame.w, frame.h, 0.42 + 0.08 * Math.sin((c.t / L) * Math.PI * 2), { strength: 0.55 });
   } else if (mode === 'folio') {
-    const head = sized(s.display, format === 'post' ? 0.9 : 1.02);
-    const headLines = lines(ctx, headText, head, box.w);
-    const headH = headLines.length * head.size * head.leading;
     const sumH = summaryHeight(ctx, input, s, box.w * 0.86);
     const detH = detailsHeight(s, input);
-    const textTop = footTop(ctx, input, s, box) - s.sp(8) - (headH + s.sp(5) + sumH + s.sp(7) + detH);
+    const bottom = footTop(ctx, input, s, footBox) - s.sp(8);
     y = box.y + mastH + s.sp(4);
+    const baseHead = sized(s.display, format === 'post' ? 0.9 : 1.02);
+    const head = fitDisplay(ctx, headText, baseHead, box.w, 2, Math.max(baseHead.size, (bottom - y) * 0.4));
+    const headLines = head.ls;
+    const headH = head.h;
+    const textTop = bottom - (headH + s.sp(5) + sumH + s.sp(7) + detH);
     const imgH = Math.max(box.h * 0.14, textTop - s.sp(7) - y);
     // Curtain reveal left to right (architectural, paper easing).
     const cur = enter(c, L * 0.04, 1100, paper);
@@ -370,7 +388,7 @@ export function renderPoster(ctx: CanvasRenderingContext2D, input: PosterInput, 
     }
     ctx.restore();
     y = textTop;
-    y += risingLines(ctx, headLines, head, box.x, y, tok.color.ink, c, L * 0.14, 110, 950, paper) + s.sp(5);
+    y += risingLines(ctx, headLines, head.s, box.x, y, tok.color.ink, c, L * 0.14, 110, 950, paper) + s.sp(5);
     y += summary(ctx, input, s, box.x, y, box.w * 0.86, c, L * 0.22, paper) + s.sp(7);
     details(ctx, input, s, box.x, y, box.w, c, L * 0.28, paper);
     foot(ctx, input, s, footBox, c, paper);
@@ -384,13 +402,14 @@ export function renderPoster(ctx: CanvasRenderingContext2D, input: PosterInput, 
     }
   } else {
     // Lamp: type-led. A huge headline, the bird perched small, window-mullion light drifting across.
-    const head = sized(s.display, format === 'post' ? 1.25 : 1.6);
-    const headLines = lines(ctx, headText, head, box.w);
-    const headH = headLines.length * head.size * head.leading;
     const sumH = summaryHeight(ctx, input, s, box.w * 0.8);
     const detH = detailsHeight(s, input);
-    const blockH = headH + s.sp(6) + sumH + s.sp(7) + detH;
     const bottom = footTop(ctx, input, s, box) - s.sp(8);
+    const baseHead = sized(s.display, format === 'post' ? 1.25 : 1.6);
+    const head = fitDisplay(ctx, headText, baseHead, box.w, 3, Math.max(baseHead.size, (bottom - y) * 0.6));
+    const headLines = head.ls;
+    const headH = head.h;
+    const blockH = headH + s.sp(6) + sumH + s.sp(7) + detH;
     let ty = Math.max(y + box.h * 0.12, bottom - blockH);
     // 2.5D parallax: the bird drifts a little faster than the type.
     const drift = (c.t / L) * 2 - 1;
@@ -404,7 +423,7 @@ export function renderPoster(ctx: CanvasRenderingContext2D, input: PosterInput, 
     }
     ctx.save();
     ctx.translate(drift * 5 * s.u, 0);
-    ty += risingLines(ctx, headLines, head, box.x, ty, tok.color.ink, c, L * 0.1, 120, 1000, paper) + s.sp(6);
+    ty += risingLines(ctx, headLines, head.s, box.x, ty, tok.color.ink, c, L * 0.1, 120, 1000, paper) + s.sp(6);
     ctx.restore();
     ty += summary(ctx, input, s, box.x, ty, box.w * 0.8, c, L * 0.2, paper) + s.sp(7);
     details(ctx, input, s, box.x, ty, box.w, c, L * 0.26, paper);

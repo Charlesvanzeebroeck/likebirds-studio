@@ -1,110 +1,138 @@
 ---
 /**
- * Brand Hub overview: asset counts, the "needed first" checklist from plan section 9,
- * links to every hub page and tool, and the WCAG contrast report.
+ * Brand Hub home: the visual board (moodboard of the library), grouped palette,
+ * direction strip, real content facts and tool links. Click any image for an instant
+ * poster preview; drop or paste anywhere to add an asset.
  */
+import { getCollection } from 'astro:content';
 import StudioLayout from '../layouts/StudioLayout.astro';
 import { readManifest } from '../lib/store';
-import { CATEGORIES, resolveAsset } from '../../lib/assets';
-import { tokens, activeDirection, contrast } from '../../design-system/generated/tokens';
+import { tokens, activeDirection, active } from '../../design-system/generated/tokens';
+import { posterPreviewData } from '../lib/poster-preview';
+import SwatchGroups from './_swatch-groups.astro';
 import './_hub.css';
 if (!import.meta.env.DEV) return new Response(null, { status: 404 });
 
 const m = readManifest();
-const counts = CATEGORIES.map((c) => ({ c, n: m.assets.filter((a) => a.category === c).length }));
-const directions = Object.entries(tokens.directions as Record<string, any>);
-// Working defaults come from the spec, not from Charles, so they don't count as his palette or type.
-const realDirections = directions.filter(([id, d]) => id !== 'placeholder' && d.status !== 'placeholder' && d.status !== 'working-default');
+const posterData = await posterPreviewData();
+const dirs = Object.entries(tokens.directions as Record<string, any>);
+const dirLabel = (tokens.directions as Record<string, any>)[activeDirection]?.label ?? activeDirection;
+const programme = (await getCollection('programme')).sort((a, b) => a.data.order - b.data.order);
+const copy = await getCollection('copy');
+const factKeys = ['tagline', 'programme-opener', 'lunch', 'hours', 'trial-day'];
+const facts = factKeys
+  .map((id) => copy.find((c) => c.id === id))
+  .filter(Boolean)
+  .map((c) => ({
+    label: c!.data.label,
+    text: c!.data.text ?? (c!.data.items ?? []).map((i) => i.label).join(' · '),
+  }));
+
+const tools = [
+  { href: '/tools/poster', label: 'Living Talk Poster', note: 'Intaglio, Folio, Lamp' },
+  { href: '/tools/teaser', label: 'Pitch Teaser', note: 'One line + bird' },
+  { href: '/tools/grid', label: 'Exchange Grid', note: 'Component playground' },
+  { href: '/tools/type', label: 'Ink-Print Type', note: 'Four ink variants' },
+  { href: '/', label: 'Website', note: 'Homepage' },
+];
+
+const has = (name: string) => m.assets.some((a) => a.base === name || a.name === name);
 const fontAssets = m.assets.filter((a) => a.category === 'fonts');
-const dirFontFiles = realDirections.filter(([, d]) => (d.type?.fontFiles ?? []).length > 0);
-
+const realDirections = dirs.filter(([id, d]) => id !== 'placeholder' && d.status !== 'placeholder' && d.status !== 'working-default');
 const needed = [
-  { label: 'Logo: wordmark', ok: !!resolveAsset('logo-wordmark', m), detail: 'asset logo-wordmark (logos, SVG one colour, text outlined)', href: '/hub/library#cat-logos' },
-  { label: 'Logo: bird mark', ok: !!resolveAsset('logo-mark', m), detail: 'asset logo-mark (logos)', href: '/hub/library#cat-logos' },
-  { label: 'Typefaces', ok: fontAssets.length > 0 || dirFontFiles.length > 0,
-    detail: fontAssets.length ? `${fontAssets.length} font file(s) in the library` : dirFontFiles.length ? `font files set in ${dirFontFiles.map(([, d]) => d.label).join(', ')}` : 'font files in category fonts, or a Google Fonts name set in a direction', href: '/hub/library#cat-fonts' },
-  { label: 'Colour palette', ok: realDirections.length > 0,
-    detail: realDirections.length ? `direction(s): ${realDirections.map(([, d]) => d.label).join(', ')}` : 'a direction of your own (the Cotton/Linen/Walnut working defaults come from the spec)', href: '/hub/directions' },
-  { label: 'Homepage design: desktop', ok: !!m.assets.find((a) => a.category === 'layouts' && a.base === 'layout-homepage-desktop'), detail: 'asset layout-homepage-desktop (layouts, 1440 px frame)', href: '/hub/library#cat-layouts' },
-  { label: 'Homepage design: mobile', ok: !!m.assets.find((a) => a.category === 'layouts' && a.base === 'layout-homepage-mobile'), detail: 'asset layout-homepage-mobile (layouts, 390 px frame)', href: '/hub/library#cat-layouts' },
+  { label: 'Logo wordmark', ok: has('logo-wordmark') },
+  { label: 'Logo mark', ok: has('logo-mark') },
+  { label: 'Floorplan', ok: has('floorplan-ground') },
+  { label: 'Member portraits', ok: has('portrait-experienced-member') },
+  { label: 'Book covers', ok: has('cover-book-pick-1') },
+  { label: 'Layouts', ok: has('layout-homepage-desktop') },
+  { label: 'Colour direction', ok: realDirections.length > 0 },
+  { label: 'Typefaces', ok: fontAssets.length > 0 || dirs.some(([, d]) => (d.type?.fontFiles ?? []).length > 0) },
 ];
-const missing = needed.filter((n) => !n.ok).length;
-
-const links = [
-  { href: '/hub/library', label: 'Asset library', note: 'Drop or paste assets, variants, credits' },
-  { href: '/hub/design-system', label: 'Design system', note: 'Token specimens and token editor' },
-  { href: '/hub/directions', label: 'Directions', note: 'Switch, duplicate, compare' },
-  { href: '/hub/content', label: 'Content', note: 'Programme, members, books, quotes, copy' },
-  { href: '/tools/poster', label: 'Tool 1 · Living Talk Poster', note: 'Intaglio, Folio, Lamp; 9:16, 4:5, A3' },
-  { href: '/tools/teaser', label: 'Tool 2 · Pitch Teaser', note: '5 s, 16:9' },
-  { href: '/tools/grid', label: 'Tool 3 · Exchange Grid', note: 'Component playground' },
-  { href: '/tools/type', label: 'Tool 4 · Ink-Print Type', note: 'Four ink-print variants per glyph' },
-  { href: '/', label: 'Website prototype', note: 'Homepage' },
-];
-const labelOf = (id: string) => (tokens.directions as Record<string, any>)[id]?.label ?? id;
-const fails = contrast.filter((r) => !r.aa).length;
-const recent = [...m.assets].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 6);
 ---
-<StudioLayout title="Brand Hub">
-  <div class="hub-stack" data-hub-overview>
-    {(activeDirection as string) === 'placeholder' && (
-      <p class="hub-banner">Active direction is <strong>Placeholder (neutral grey)</strong>: the neutral scaffold. Never show it to Vicky.</p>
-    )}
+<StudioLayout title="Brand Hub" wide>
+  <div class="hub-home" data-hub-page="overview">
+    <script type="application/json" id="hub-poster-data" set:html={JSON.stringify(posterData)} />
 
-    <section class="studio-panel" aria-labelledby="needed-h">
-      <h2 class="hub-title" id="needed-h">Needed first from Charles <span class="muted">({needed.length - missing} of {needed.length} in)</span></h2>
+    <section class="hub-masthead">
+      <div>
+        <h2 class="hub-masthead__title">Board</h2>
+        <p class="muted">{m.assets.length} assets in the library. Drop or paste anywhere to add. Click any image to see it on a poster.</p>
+      </div>
+      <div class="hub-masthead__actions">
+        <button type="button" data-hub-add>Add files</button>
+        <a class="btn secondary" href="/hub/library">Open library</a>
+      </div>
+    </section>
+
+    <div class="hub-masonry" data-board><p class="muted">Loading the board…</p></div>
+
+    <section class="hub-row-2">
+      <div class="hub-block">
+        <header class="hub-block__head">
+          <h2 class="hub-title">Palette</h2>
+          <a href="/hub/design-system">Design system</a>
+        </header>
+        <p class="muted hub-block__sub">{dirLabel} · paper, ink, accent, blocks</p>
+        <SwatchGroups directionId={activeDirection} color={active.color} compact />
+      </div>
+      <div class="hub-block">
+        <header class="hub-block__head">
+          <h2 class="hub-title">Directions</h2>
+          <a href="/hub/directions">Compare side by side</a>
+        </header>
+        <div class="hub-dir-strip">
+          {dirs.map(([id, d]) => (
+            <a class="hub-dir-mini" href={`/hub/directions#dir-${id}`} data-direction={id}>
+              <span class="hub-dir-mini__chips" aria-hidden="true">
+                {['paper', 'ink', 'accent', 'block-1'].map((r) => <i style={`background: var(--lb-color-${r})`}></i>)}
+              </span>
+              <strong>{d.label ?? id}</strong>
+              {id === activeDirection && <span class="hub-badge hub-badge--on">active</span>}
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="hub-block">
+      <header class="hub-block__head">
+        <h2 class="hub-title">Content</h2>
+        <a href="/hub/content">Edit content</a>
+      </header>
+      <div class="hub-facts">
+        {facts.map((f) => (
+          <article class="hub-fact">
+            <span class="hub-fact__label">{f.label}</span>
+            <p>{f.text}</p>
+          </article>
+        ))}
+      </div>
+      <div class="hub-formats-row" aria-label="2026 programme formats">
+        {programme.slice(0, 5).map((p) => <span class="hub-format-chip" title={p.data.summary}>{p.data.format}</span>)}
+      </div>
+    </section>
+
+    <section class="hub-block">
+      <h2 class="hub-title">Tools</h2>
+      <div class="hub-tools">
+        {tools.map((t) => <a href={t.href}><strong>{t.label}</strong><span>{t.note}</span></a>)}
+      </div>
+    </section>
+
+    <details class="hub-block hub-more">
+      <summary>Still to collect ({needed.filter((n) => n.ok).length} of {needed.length} in)</summary>
       <ul class="hub-needed">
         {needed.map((n) => (
           <li>
-            <span class:list={['hub-badge', n.ok ? 'hub-badge--ok' : 'hub-badge--fail']}>{n.ok ? 'present' : 'missing'}</span>
-            <a href={n.href}>{n.label}</a>
-            <span class="muted">{n.detail}</span>
+            <span class:list={['hub-badge', n.ok ? 'hub-badge--ok' : 'hub-badge--ph']}>{n.ok ? 'in' : 'to add'}</span>
+            {n.label}
           </li>
         ))}
       </ul>
-    </section>
-
-    <section class="studio-panel" aria-labelledby="counts-h">
-      <h2 class="hub-title" id="counts-h">Assets <span class="muted">({m.assets.length})</span></h2>
-      <div class="hub-counts">
-        {counts.map(({ c, n }) => (
-          <a class="hub-count" href={`/hub/library#cat-${c}`}><strong>{n}</strong><span class="muted">{c}</span></a>
-        ))}
-      </div>
-      {recent.length > 0 && (
-        <p class="muted" style="margin-top:12px">Last changed: {recent.map((a, i) => <>{i > 0 && ', '}<code>{a.name}</code></>)}</p>
-      )}
-    </section>
-
-    <section class="studio-panel" aria-labelledby="links-h">
-      <h2 class="hub-title" id="links-h">Hub and tools</h2>
-      <div class="hub-links">
-        {links.map((l) => <a href={l.href}><strong>{l.label}</strong><span>{l.note}</span></a>)}
-      </div>
-    </section>
-
-    <section class="studio-panel" aria-labelledby="contrast-h">
-      <h2 class="hub-title" id="contrast-h">Contrast report (WCAG) <span class="muted">{fails ? `${fails} pair(s) below AA` : 'all pairs pass AA'}</span></h2>
-      <p class="muted" style="margin-bottom:8px">Pairs listed per direction in <code>contrastPairs</code> of tokens.json. AA: 4.5 for text, 3 for large text.</p>
-      <table class="hub-table">
-        <thead><tr><th>Direction</th><th>Text</th><th>Background</th><th>Ratio</th><th>AA text</th><th>AA large</th></tr></thead>
-        <tbody>
-          {contrast.map((r) => (
-            <tr class:list={{ 'is-fail': !r.aa }}>
-              <td>{labelOf(r.direction)}{r.direction === activeDirection && <span class="hub-badge hub-badge--on" style="margin-left:6px">active</span>}</td>
-              <td><code>{r.fg}</code></td>
-              <td><code>{r.bg}</code></td>
-              <td>{r.ratio ?? 'n/a'}</td>
-              <td><span class:list={['hub-badge', r.aa ? 'hub-badge--ok' : 'hub-badge--fail']}>{r.aa ? 'pass' : 'fail'}</span></td>
-              <td><span class:list={['hub-badge', r.aaLarge ? 'hub-badge--ok' : 'hub-badge--fail']}>{r.aaLarge ? 'pass' : 'fail'}</span></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
+    </details>
   </div>
 </StudioLayout>
 <script>
-  // Counts are read from disk on the server: reload when the manifest changes.
-  window.addEventListener('lb:assets-updated', () => location.reload());
+  import '../lib/hub-board';
 </script>

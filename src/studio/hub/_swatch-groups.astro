@@ -1,0 +1,48 @@
+---
+/** Grouped colour swatches: paper, ink, accent, blocks. Reads CSS vars inside [data-direction]. */
+interface Props {
+  directionId: string;
+  color: Record<string, string>;
+  compact?: boolean;
+  editable?: boolean;
+}
+const { directionId, color, compact = false, editable = false } = Astro.props;
+const GROUPS = [
+  { id: 'paper', label: 'Paper', roles: ['paper', 'paper-alt'] },
+  { id: 'ink', label: 'Ink', roles: ['ink', 'ink-muted', 'rule'] },
+  { id: 'accent', label: 'Accent', roles: ['accent', 'accent-ink', 'hover'] },
+  { id: 'blocks', label: 'Blocks', roles: ['block-1', 'block-2'] },
+];
+const NAMES: Record<string, string> = {
+  paper: 'Paper', 'paper-alt': 'Alt paper', ink: 'Ink', 'ink-muted': 'Muted', rule: 'Rule',
+  accent: 'Accent', 'accent-ink': 'On accent', hover: 'Hover', 'block-1': 'Block 1', 'block-2': 'Block 2',
+};
+---
+<div class:list={['hub-swatches', { 'is-compact': compact }]} data-direction={directionId} data-swatches>
+  {GROUPS.map((g) => (
+    <div class="hub-sgroup" data-group={g.id}>
+      <span class="hub-sgroup__label">{g.label}</span>
+      <div class="hub-srow">
+        {g.roles.filter((r) => color[r]).map((r) => (
+          <div class="hub-swatch" data-role={r}>
+            <span class="hub-swatch__chip" style={`background: var(--lb-color-${r})`}></span>
+            <span class="hub-swatch__name">{NAMES[r] ?? r}</span>
+            {!compact && <code class="hub-swatch__val" data-val>{color[r]}</code>}
+            {editable && (
+              <input
+                type="color"
+                class="hub-swatch__pick"
+                value={/^#[0-9a-f]{6}$/i.test(color[r]) ? color[r] : '#000000'}
+                disabled={!/^#[0-9a-f]{6}$/i.test(color[r])}
+                data-dir={directionId}
+                data-role={r}
+                aria-label={`Edit ${r} colour`}
+                title={/^#[0-9a-f]{6}$/i.test(color[r]) ? `Edit ${r}` : 'Not a hex colour: edit tokens.json'}
+              />
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>

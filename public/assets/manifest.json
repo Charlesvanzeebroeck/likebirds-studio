@@ -1,4 +1,409 @@
 {
-  "updatedAt": 1797449852339,
-  "assets": []
+  "updatedAt": 1797454883397,
+  "assets": [
+    {
+      "name": "bird-falcon",
+      "base": "bird-falcon",
+      "category": "engravings",
+      "file": "engravings/bird-falcon.png",
+      "mime": "image/png",
+      "width": 1241,
+      "height": 761,
+      "credit": "Thomas Bewick, Falcon and Lamb, A History of British Birds (1809)",
+      "source": "https://commons.wikimedia.org/wiki/File:A_History_of_British_Birds_-_Volume_1_-_Falcon_and_Lamb.png",
+      "license": "Public domain",
+      "tags": [
+        "bewick",
+        "engraving",
+        "falcon",
+        "raptor"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797454537664,
+      "updatedAt": 1797454537664
+    },
+    {
+      "name": "bird-golden-eagle",
+      "base": "bird-golden-eagle",
+      "category": "engravings",
+      "file": "engravings/bird-golden-eagle.png",
+      "mime": "image/png",
+      "width": 1812,
+      "height": 2210,
+      "credit": "Thomas Bewick, Golden Eagle, A History of British Birds (1809)",
+      "source": "https://commons.wikimedia.org/wiki/File:A_History_of_British_Birds_-_Volume_1_-_The_Golden_Eagle.png",
+      "license": "Public domain",
+      "tags": [
+        "bewick",
+        "engraving",
+        "eagle",
+        "raptor"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797454537664,
+      "updatedAt": 1797454537664
+    },
+    {
+      "name": "bird-pied-wagtail",
+      "base": "bird-pied-wagtail",
+      "category": "engravings",
+      "file": "engravings/bird-pied-wagtail.png",
+      "mime": "image/png",
+      "width": 883,
+      "height": 563,
+      "credit": "Thomas Bewick, Pied Wagtail Nest, A History of British Birds (1809)",
+      "source": "https://commons.wikimedia.org/wiki/File:A_History_of_British_Birds_-_Volume_1_-_Pied_Wagtail_Nest.png",
+      "license": "Public domain",
+      "tags": [
+        "bewick",
+        "engraving",
+        "nest"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797454537664,
+      "updatedAt": 1797454537664
+    },
+    {
+      "name": "bird-redstart",
+      "base": "bird-redstart",
+      "category": "engravings",
+      "file": "engravings/bird-redstart.png",
+      "mime": "image/png",
+      "width": 1589,
+      "height": 991,
+      "credit": "Thomas Bewick, Redstart, A History of British Birds (1809)",
+      "source": "https://commons.wikimedia.org/wiki/File:A_History_of_British_Birds_-_Volume_2_Redstart.png",
+      "license": "Public domain",
+      "tags": [
+        "bewick",
+        "engraving",
+        "songbird"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797454537664,
+      "updatedAt": 1797454537664
+    },
+    {
+      "name": "bird-ringtailed-eagle",
+      "base": "bird-ringtailed-eagle",
+      "category": "engravings",
+      "file": "engravings/bird-ringtailed-eagle.png",
+      "mime": "image/png",
+      "width": 1735,
+      "height": 2147,
+      "credit": "Thomas Bewick, Ring-tailed Eagle, A History of British Birds (1809)",
+      "source": "https://commons.wikimedia.org/wiki/File:A_History_of_British_Birds_-_Volume_1_-_The_Ringtailed_Eagle.png",
+      "license": "Public domain",
+      "tags": [
+        "bewick",
+        "engraving",
+        "eagle",
+        "raptor"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797454537664,
+      "updatedAt": 1797454537664
+    },
+    {
+      "name": "font-ibm-plex-mono-400",
+      "base": "font-ibm-plex-mono-400",
+      "category": "fonts",
+      "file": "fonts/ibm-plex-mono-latin-400-normal.woff2",
+      "mime": "font/woff2",
+      "credit": "IBM Plex Mono (IBM) · Fontsource",
+      "source": "https://fontsource.org/fonts/ibm-plex-mono",
+      "license": "SIL Open Font License 1.1",
+      "tags": [
+        "ibm-plex-mono",
+        "mono"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797454721219,
+      "updatedAt": 1797454721219
+    },
+    {
+      "name": "font-ibm-plex-mono-500",
+      "base": "font-ibm-plex-mono-500",
+      "category": "fonts",
+      "file": "fonts/ibm-plex-mono-latin-500-normal.woff2",
+      "mime": "font/woff2",
+      "credit": "IBM Plex Mono Medium (IBM) · Fontsource",
+      "source": "https://fontsource.org/fonts/ibm-plex-mono",
+      "license": "SIL Open Font License 1.1",
+      "tags": [
+        "ibm-plex-mono",
+        "mono"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797454721219,
+      "updatedAt": 1797454721219
+    },
+    {
+      "name": "font-instrument-serif-400",
+      "base": "font-instrument-serif-400",
+      "category": "fonts",
+      "file": "fonts/instrument-serif-latin-400-normal.woff2",
+      "mime": "font/woff2",
+      "credit": "Instrument Serif (Instrument) · Fontsource",
+      "source": "https://fontsource.org/fonts/instrument-serif",
+      "license": "SIL Open Font License 1.1",
+      "tags": [
+        "instrument-serif",
+        "display"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797454721219,
+      "updatedAt": 1797454721219
+    },
+    {
+      "name": "font-instrument-serif-400-italic",
+      "base": "font-instrument-serif-400-italic",
+      "category": "fonts",
+      "file": "fonts/instrument-serif-latin-400-italic.woff2",
+      "mime": "font/woff2",
+      "credit": "Instrument Serif Italic (Instrument) · Fontsource",
+      "source": "https://fontsource.org/fonts/instrument-serif",
+      "license": "SIL Open Font License 1.1",
+      "tags": [
+        "instrument-serif",
+        "display"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797454721219,
+      "updatedAt": 1797454721219
+    },
+    {
+      "name": "font-inter-400",
+      "base": "font-inter-400",
+      "category": "fonts",
+      "file": "fonts/inter-latin-400-normal.woff2",
+      "mime": "font/woff2",
+      "credit": "Inter (Rasmus Andersson) · Fontsource",
+      "source": "https://fontsource.org/fonts/inter",
+      "license": "SIL Open Font License 1.1",
+      "tags": [
+        "inter",
+        "text"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797454721219,
+      "updatedAt": 1797454721219
+    },
+    {
+      "name": "font-inter-500",
+      "base": "font-inter-500",
+      "category": "fonts",
+      "file": "fonts/inter-latin-500-normal.woff2",
+      "mime": "font/woff2",
+      "credit": "Inter Medium (Rasmus Andersson) · Fontsource",
+      "source": "https://fontsource.org/fonts/inter",
+      "license": "SIL Open Font License 1.1",
+      "tags": [
+        "inter",
+        "text"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797454721219,
+      "updatedAt": 1797454721219
+    },
+    {
+      "name": "font-inter-600",
+      "base": "font-inter-600",
+      "category": "fonts",
+      "file": "fonts/inter-latin-600-normal.woff2",
+      "mime": "font/woff2",
+      "credit": "Inter SemiBold (Rasmus Andersson) · Fontsource",
+      "source": "https://fontsource.org/fonts/inter",
+      "license": "SIL Open Font License 1.1",
+      "tags": [
+        "inter",
+        "text"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797454721219,
+      "updatedAt": 1797454721219
+    },
+    {
+      "name": "photo-coworking",
+      "base": "photo-coworking",
+      "category": "space",
+      "file": "space/photo-coworking.jpg",
+      "mime": "image/jpeg",
+      "width": 1332,
+      "height": 2000,
+      "credit": "Photo by Ceba Solutions on Unsplash",
+      "source": "https://unsplash.com/photos/XDtZjCAo-Aw",
+      "license": "Unsplash License (free to use, attribution appreciated)",
+      "tags": [
+        "coworking",
+        "long table",
+        "plants",
+        "moodboard"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [],
+      "createdAt": 1797454537664,
+      "updatedAt": 1797454537664
+    },
+    {
+      "name": "photo-reading-room",
+      "base": "photo-reading-room",
+      "category": "space",
+      "file": "space/photo-reading-room.jpg",
+      "mime": "image/jpeg",
+      "width": 1333,
+      "height": 2000,
+      "credit": "Photo by LISK OBE on Unsplash",
+      "source": "https://unsplash.com/photos/ebibFiUMfB4",
+      "license": "Unsplash License (free to use, attribution appreciated)",
+      "tags": [
+        "reading room",
+        "wood",
+        "light",
+        "moodboard"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [],
+      "createdAt": 1797454537664,
+      "updatedAt": 1797454537664
+    },
+    {
+      "name": "photo-reading-room-2",
+      "base": "photo-reading-room-2",
+      "category": "space",
+      "file": "space/photo-reading-room-2.jpg",
+      "mime": "image/jpeg",
+      "width": 1333,
+      "height": 2000,
+      "credit": "Photo by Arthur Tseng on Unsplash",
+      "source": "https://unsplash.com/photos/_yMstyP_W9U",
+      "license": "Unsplash License (free to use, attribution appreciated)",
+      "tags": [
+        "reading room",
+        "desk",
+        "lamps",
+        "moodboard"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [],
+      "createdAt": 1797454537664,
+      "updatedAt": 1797454537664
+    },
+    {
+      "name": "photo-tables",
+      "base": "photo-tables",
+      "category": "space",
+      "file": "space/photo-tables.jpg",
+      "mime": "image/jpeg",
+      "width": 1500,
+      "height": 2000,
+      "credit": "Photo by Hichem Loualiche on Unsplash",
+      "source": "https://unsplash.com/photos/D3A_wvzM6bA",
+      "license": "Unsplash License (free to use, attribution appreciated)",
+      "tags": [
+        "reading room",
+        "tables",
+        "shelves",
+        "moodboard"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [],
+      "createdAt": 1797454537664,
+      "updatedAt": 1797454537664
+    },
+    {
+      "name": "texture-book-cloth",
+      "base": "texture-book-cloth",
+      "category": "textures",
+      "file": "textures/texture-book-cloth.jpg",
+      "mime": "image/jpeg",
+      "width": 933,
+      "height": 1400,
+      "credit": "Photo by Safwan Thottoli on Unsplash",
+      "source": "https://unsplash.com/photos/QFQ6vsou7XA",
+      "license": "Unsplash License (free to use, attribution appreciated)",
+      "tags": [
+        "book cloth",
+        "fabric",
+        "texture"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797454537664,
+      "updatedAt": 1797454537664
+    },
+    {
+      "name": "texture-paper",
+      "base": "texture-paper",
+      "category": "textures",
+      "file": "textures/texture-paper.jpg",
+      "mime": "image/jpeg",
+      "width": 1082,
+      "height": 1400,
+      "credit": "Photo by Kiwihug on Unsplash",
+      "source": "https://unsplash.com/photos/XRTlS6TYK1M",
+      "license": "Unsplash License (free to use, attribution appreciated)",
+      "tags": [
+        "paper",
+        "texture",
+        "grain"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797454537664,
+      "updatedAt": 1797454537664
+    },
+    {
+      "name": "texture-paper-grain",
+      "base": "texture-paper-grain",
+      "category": "textures",
+      "file": "textures/texture-paper-grain.jpg",
+      "mime": "image/jpeg",
+      "width": 936,
+      "height": 1400,
+      "credit": "Photo by Kiwihug on Unsplash",
+      "source": "https://unsplash.com/photos/3gifzboyZk0",
+      "license": "Unsplash License (free to use, attribution appreciated)",
+      "tags": [
+        "paper",
+        "texture",
+        "grain"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797454537664,
+      "updatedAt": 1797454537664
+    }
+  ]
 }

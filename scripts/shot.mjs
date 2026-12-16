@@ -1,6 +1,8 @@
 import { chromium } from 'playwright-core';
+import { existsSync } from 'node:fs';
+const chrome = ['/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => existsSync(p)) ?? undefined;
 const [url, out, w = '1440', h = '900'] = process.argv.slice(2);
-const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const b = await chromium.launch({ executablePath: chrome, args: ['--no-sandbox'] });
 const p = await b.newPage({ viewport: { width: +w, height: +h } });
 const errs = [];
 p.on('pageerror', (e) => errs.push(String(e)));

@@ -328,5 +328,12 @@ window.addEventListener('lb:assets-updated', (e) => { manifest = (e as CustomEve
   try { manifest = await getManifest(); } catch { /* asset pickers show "none" */ }
   const [c, id] = location.hash.slice(1).split('/');
   await switchTo(COLLECTIONS.includes(c) ? c : 'programme', id ? decodeURIComponent(id) : undefined);
+  // Open the first entry so the editor pane is never empty.
+  if (!id && entries.length) {
+    current = entries[0].id;
+    openEditor(current);
+    renderList();
+    setHash();
+  }
 })();
 void api;

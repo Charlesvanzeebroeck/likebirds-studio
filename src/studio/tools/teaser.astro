@@ -1,7 +1,7 @@
 ---
 /**
  * Tool 2 · Pitch Teaser. Dev only.
- * 5 s, 16:9: floorplan draw-in, daylight, rule, welcome line (copy 'baseline'), Perch & Snap bird, logo end frame.
+ * 5 s, 16:9: one line of display type (copy 'baseline') under a hairline rule, the Perch & Snap bird, daylight drift.
  * Timeline scrubber, per-beat timing, MP4/WebM export at 30 fps by deterministic frame stepping, PNG of the frame.
  */
 import { getEntry } from 'astro:content';
@@ -27,7 +27,6 @@ const data = { lines: lines.length ? lines : ['[placeholder] baseline'] };
         <label for="t-bird">Bird <span class="muted">(Perch &amp; Snap)</span></label>
         <select id="t-bird"></select>
       </div>
-      <p class="muted" id="t-floor-note" style="margin:0;font-size:12px"></p>
 
       <div class="field">
         <div class="row">
@@ -35,7 +34,7 @@ const data = { lines: lines.length ? lines : ['[placeholder] baseline'] };
           <button type="button" id="t-restart" class="secondary">Restart</button>
           <output id="t-time" class="muted">0.00 s</output>
         </div>
-        <input type="range" id="t-scrub" min="0" max="5000" step="1" value="5000" aria-label="Timeline" />
+        <input type="range" id="t-scrub" min="0" max="5000" step="1" value="3600" aria-label="Timeline" />
         <p class="muted" id="t-reduced" hidden>Reduced motion is on: the preview shows the end frame until you scrub or play.</p>
       </div>
 
@@ -76,14 +75,14 @@ const data = { lines: lines.length ? lines : ['[placeholder] baseline'] };
   import { assetsIn, type Manifest } from '../../lib/assets-core';
   import { download, toast } from '../lib/client';
   import { initialTokens, fetchTokens, fetchManifest, fontsReady, loadAsset, type Img, type Tok } from '../lib/render-kit';
-  import { renderTeaser, defaultBeats, parseFloorplanSvg, BEATS, BEAT_LABELS, TEASER_MS, type Beats, type Floorplan, type TeaserInput } from '../lib/teaser-render';
+  import { renderTeaser, defaultBeats, BEATS, BEAT_LABELS, TEASER_MS, type Beats, type TeaserInput } from '../lib/teaser-render';
   import { exportVideo, videoSupport, type Container } from '../lib/export-video';
   import { renderPng } from '../lib/export-still';
 
   const data = JSON.parse(document.getElementById('teaser-data')!.textContent!) as { lines: string[] };
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const el = {
-    welcome: $<HTMLSelectElement>('t-welcome'), bird: $<HTMLSelectElement>('t-bird'), floorNote: $('t-floor-note'),
+    welcome: $<HTMLSelectElement>('t-welcome'), bird: $<HTMLSelectElement>('t-bird'),
     play: $<HTMLButtonElement>('t-play'), restart: $<HTMLButtonElement>('t-restart'), time: $('t-time'), scrub: $<HTMLInputElement>('t-scrub'), reduced: $('t-reduced'),
     beats: $('t-beats'), reset: $<HTMLButtonElement>('t-reset'),
     container: $<HTMLSelectElement>('t-container'), video: $<HTMLButtonElement>('t-video'), png: $<HTMLButtonElement>('t-png'), codec: $('t-codec'),
@@ -98,12 +97,10 @@ const data = { lines: lines.length ? lines : ['[placeholder] baseline'] };
   let beatsTouched = false;
   const none = (name: string): Img => ({ name, el: null, url: null, isSvg: false });
   let bird: Img = none('bird-…');
-  let logo: Img = none('logo-wordmark');
-  let floorplan: Floorplan = { img: none('floorplan-ground'), vector: null };
   const reducedMq = matchMedia('(prefers-reduced-motion: reduce)');
   let playing = false;
   let t0 = 0;
-  let tNow = TEASER_MS;
+  let tNow = 3600;
   let busy = false;
 
   // ---------- beat sliders ----------
@@ -132,17 +129,12 @@ const data = { lines: lines.length ? lines : ['[placeholder] baseline'] };
   async function loadImages() {
     const bn = el.bird.value;
     bird = bn && bn !== '__ph' ? await loadAsset(bn, manifest) : none('bird-…');
-    logo = await loadAsset('logo-wordmark', manifest); logo.name = 'logo-wordmark';
-    const img = await loadAsset('floorplan-ground', manifest); img.name = 'floorplan-ground';
-    let vector: Floorplan['vector'] = null;
-    if (img.url && img.isSvg) { try { vector = await parseFloorplanSvg(img.url); } catch (e) { console.warn('floorplan parse', e); } }
-    floorplan = { img, vector };
-    el.floorNote.textContent = !img.url ? 'floorplan-ground is not in the library: a labelled frame stands in.'
-      : vector ? `floorplan-ground: ${vector.paths.length} SVG strokes drawn in.` : 'floorplan-ground is a raster image: it is wiped in (send an SVG with strokes for the draw-in).';
   }
   async function refreshManifest(m?: Manifest) {
     manifest = m ?? (await fetchManifest());
-    const birds = assetsIn('engravings', manifest).map((a) => a.base).filter((n) => n.startsWith('bird-'));
+    const pref = ['bird-golden-eagle', 'bird-ringtailed-eagle', 'bird-redstart', 'bird-falcon', 'bird-pied-wagtail'];
+    const birds = assetsIn('engravings', manifest).map((a) => a.base).filter((n) => n.startsWith('bird-'))
+      .sort((a, b) => (pref.indexOf(a) < 0 ? 99 : pref.indexOf(a)) - (pref.indexOf(b) < 0 ? 99 : pref.indexOf(b)) || a.localeCompare(b));
     const cur = el.bird.value;
     el.bird.innerHTML = '';
     if (!birds.length) el.bird.add(new Option('[placeholder] bird-… (none in library)', '__ph'));
@@ -152,7 +144,7 @@ const data = { lines: lines.length ? lines : ['[placeholder] baseline'] };
   }
 
   // ---------- render ----------
-  const input = (reduced = false): TeaserInput => ({ tok, welcome: data.lines[Number(el.welcome.value)] ?? data.lines[0], bird, logo, floorplan, beats, reduced });
+  const input = (reduced = false): TeaserInput => ({ tok, welcome: data.lines[Number(el.welcome.value)] ?? data.lines[0], bird, beats, reduced });
 
   function sizeCanvas() {
     const W = tok.formats.wide.width, H = tok.formats.wide.height;

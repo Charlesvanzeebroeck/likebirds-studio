@@ -1,22 +1,18 @@
 ---
 /**
- * Design System: every token group from plan section 3 as a live specimen (CSS vars from
- * generated/tokens.css, values from generated/tokens.ts), the shared components with real
- * content, and the token editor (writes tokens.json through /api/tokens).
+ * Design system: grouped colour swatches (paper, ink, accent, blocks) with inline colour
+ * editing, type specimens from real content, real components and textures.
  */
 import { getCollection, getEntry } from 'astro:content';
 import StudioLayout from '../layouts/StudioLayout.astro';
-import TokenEditor from './_token-editor.astro';
 import Button from '../../design-system/components/Button.astro';
 import ProgrammeCard from '../../design-system/components/ProgrammeCard.astro';
 import BookCard from '../../design-system/components/BookCard.astro';
-import ExchangeColumn from '../../design-system/components/ExchangeColumn.astro';
 import MemberQuote from '../../design-system/components/MemberQuote.astro';
-import TryOutCTA from '../../design-system/components/TryOutCTA.astro';
 import { tokens, active, activeDirection, contrast } from '../../design-system/generated/tokens';
-import { bezier } from '../../design-system/motion';
 import { readManifest } from '../lib/store';
-import { assetsIn, resolveAsset } from '../../lib/assets';
+import { assetsIn } from '../../lib/assets';
+import SwatchGroups from './_swatch-groups.astro';
 import '../../design-system/base.css';
 import './_hub.css';
 if (!import.meta.env.DEV) return new Response(null, { status: 404 });
@@ -24,439 +20,126 @@ if (!import.meta.env.DEV) return new Response(null, { status: 404 });
 const dir = (tokens.directions as Record<string, any>)[activeDirection];
 const t = active as any;
 const m = readManifest();
-const url = (a?: { file: string; updatedAt: number }) => (a ? `/assets/${a.file}?v=${a.updatedAt}` : null);
-
-// Real copy for specimens.
 const tagline = (await getEntry('copy', 'tagline'))?.data.text ?? '[placeholder] tagline';
 const opener = (await getEntry('copy', 'programme-opener'))?.data.text ?? '[placeholder] programme opener';
-const trial = (await getEntry('copy', 'trial-day'))?.data.text ?? '[placeholder] trial day';
+const lunch = (await getEntry('copy', 'lunch'))?.data.text ?? '[placeholder] lunch';
 const programme = (await getCollection('programme')).sort((a, b) => a.data.order - b.data.order);
-const members = await getCollection('members');
 const books = await getCollection('books');
 const quotes = await getCollection('quotes');
-const prog = programme[0];
-
-const ROLES: Record<string, string> = {
-  paper: 'Background, paper stock', 'paper-alt': 'Alternate paper, cards', ink: 'Text', 'ink-muted': 'Secondary text',
-  rule: 'Rules, hairlines', accent: 'Accent, primary button', 'accent-ink': 'Text on accent', 'block-1': 'Block', 'block-2': 'Block',
-  'block-3': 'Block', sun: 'Sun tint (daylight)', shadow: 'Shadow tint', hover: 'UI state: hover', focus: 'UI state: focus', disabled: 'UI state: disabled',
-};
-const colors = Object.entries<string>(t.color ?? {});
 const pairs = contrast.filter((r) => r.direction === activeDirection);
-
-const families = Object.entries<string>(t.type?.family ?? {});
-const webScale = Object.entries<any>(t.type?.web ?? {});
-const socialScale = Object.entries<any>(t.type?.social ?? {});
-const printScale = Object.entries<any>(t.type?.print ?? {});
-const sampleFor = (k: string) =>
-  k.startsWith('display') ? tagline : k === 'title' ? opener : k.startsWith('body') ? trial : k === 'small' ? prog?.data.summary ?? trial : prog?.data.format ?? 'Label';
-const isDisplay = (k: string) => k.startsWith('display') || k === 'title';
-
-const px = (v: string | number) => parseFloat(String(v));
-const bps = Object.entries<string>(t.grid?.breakpoints ?? {});
-const maxBp = Math.max(...bps.map(([, v]) => px(v)));
-const formats = Object.entries<any>(t.formats ?? {});
-const social = formats.filter(([, f]) => !f.widthMm);
-const print = formats.filter(([, f]) => f.widthMm);
-const FS = 1 / 8; // social formats drawn at 1/8 (1080 px -> 135 px)
-
-const lines = t.lines ?? {};
-const lineSizes = Object.entries<string>(lines).filter(([, v]) => typeof v === 'string');
-const textures = Object.entries<any>(t.texture ?? {});
-const it = t.imageTreatment ?? {};
-const engraving = assetsIn('engravings', m)[0];
-const spacePhoto = assetsIn('space', m)[0];
-const motion = t.motion ?? {};
-const curve = (css: string) => {
-  const f = bezier(css);
-  const pts = Array.from({ length: 41 }, (_, i) => { const x = i / 40; return `${(x * 100).toFixed(1)},${(100 - f(x) * 100).toFixed(1)}`; });
-  return `M${pts.join(' L')}`;
-};
-const presets = Object.entries<any>(motion.presets ?? {});
-const logo = t.logo ?? {};
-const wordmark = resolveAsset(logo.wordmark ?? 'logo-wordmark', m);
-const mark = resolveAsset(logo.mark ?? 'logo-mark', m);
-const editorial = t.editorial ?? {};
-const a11y = t.accessibility ?? {};
-const memberQuote = (id: string) => quotes.find((q) => q.data.member === id)?.data;
-
-const toc = [
-  ['colour', 'Colour'], ['type', 'Type'], ['space', 'Space'], ['grid', 'Grids & breakpoints'], ['formats', 'Formats'], ['lines', 'Lines'],
-  ['elevation', 'Elevation'], ['texture', 'Texture'], ['image', 'Image treatment'], ['motion', 'Motion'], ['logo', 'Logo'],
-  ['editorial', 'Editorial details'], ['a11y', 'Accessibility'], ['components', 'Components'], ['editor', 'Token editor'],
-];
+const textures = assetsIn('textures', m);
+const families = Object.entries<string>(t.type?.family ?? {}).filter(([, v]) => v);
+const url = (a: { file: string; updatedAt: number }) => `/assets/${a.file}?v=${a.updatedAt}`;
 ---
 <StudioLayout title="Design system" wide>
-  <a slot="actions" class="btn secondary" href="#editor">Edit tokens</a>
-  <div class="hub-ds">
-    <nav class="hub-ds__toc" aria-label="Token groups">
-      {toc.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
-    </nav>
-    <div class="hub-ds__body">
-      <p class:list={['hub-banner', { 'hub-banner--neutral': dir?.status !== 'placeholder' }]}>
-        Showing direction <strong>{dir?.label}</strong> (<code>{activeDirection}</code>).
-        {dir?.status === 'placeholder' && ' Neutral scaffold: never show it to Vicky. '}
-        Switch it in the sidebar or on <a href="/hub/directions">Directions</a>.
-      </p>
+  <div class="hub-ds2">
+    <p class:list={['hub-banner', { 'hub-banner--neutral': dir?.status !== 'placeholder' }]}>
+      Active direction: <strong>{dir?.label}</strong> (<code>{activeDirection}</code>).
+      {dir?.status === 'placeholder' && ' Neutral scaffold: never show it to Vicky.'}
+      Switch or compare on <a href="/hub/directions">Directions</a>.
+    </p>
 
-      <!-- Colour -->
-      <section id="colour" class="studio-panel hub-spec" aria-labelledby="colour-h">
+    <section class="hub-ds-section" aria-labelledby="colour-h">
+      <header>
         <h2 class="hub-title" id="colour-h">Colour</h2>
-        <div class="hub-swatches">
-          {colors.map(([k, v]) => (
-            <div class="hub-swatch">
-              <div class="hub-swatch__chip" style={`background: var(--lb-color-${k})`}></div>
-              <div class="hub-swatch__meta"><strong>{k}</strong><code>{v}</code><span class="muted">{ROLES[k] ?? 'Custom role'}</span></div>
-            </div>
-          ))}
-        </div>
-        <h3 class="hub-title">Contrast pairs (WCAG AA)</h3>
-        <div class="hub-pairs">
+        <span class="muted">Paper, ink, one accent, two blocks. Pick a swatch colour to edit it.</span>
+      </header>
+      <SwatchGroups directionId={activeDirection} color={active.color} editable />
+
+      <details class="hub-more">
+        <summary>Contrast checks ({pairs.filter((r) => r.aa).length} of {pairs.length} pass AA)</summary>
+        <div class="hub-pairs" style="margin-top:10px">
           {pairs.map((r) => (
-            <div class="hub-pair">
+            <div class="hub-pair" data-direction={activeDirection}>
               <div class="hub-pair__sample" style={`color: var(--lb-color-${r.fg}); background: var(--lb-color-${r.bg}); font-family: var(--lb-font-text)`}>{tagline}</div>
               <div class="hub-pair__meta">
                 <code>{r.fg}</code> on <code>{r.bg}</code> <strong>{r.ratio ?? 'n/a'}</strong>
                 <span class:list={['hub-badge', r.aa ? 'hub-badge--ok' : 'hub-badge--fail']}>AA {r.aa ? 'pass' : 'fail'}</span>
-                <span class:list={['hub-badge', r.aaLarge ? 'hub-badge--ok' : 'hub-badge--fail']}>AA large {r.aaLarge ? 'pass' : 'fail'}</span>
               </div>
             </div>
           ))}
-          {pairs.length === 0 && <p class="muted">No contrastPairs listed for this direction.</p>}
         </div>
-      </section>
+      </details>
+    </section>
 
-      <!-- Type -->
-      <section id="type" class="studio-panel hub-spec" aria-labelledby="type-h">
+    <section class="hub-ds-section" aria-labelledby="type-h">
+      <header>
         <h2 class="hub-title" id="type-h">Type</h2>
-        <h3 class="hub-title">Families</h3>
-        <div class="hub-brand">
-          {families.map(([k, v]) => (
-            <div class="hub-typerow">
-              <div class="hub-spec-meta"><strong>{k}</strong><br />{v || 'not set'}</div>
-              <div class="hub-typerow__sample" style={v ? `font-family: var(--lb-font-${k}); font-size: var(--lb-type-body-l-size)` : undefined}>
-                {v ? tagline : <span class="lb-small lb-muted">{k === 'ink' ? 'Not set. Tool 4 registers its ink-print font here.' : 'Not set.'}</span>}
-              </div>
-            </div>
-          ))}
+        <span class="muted">Specimens set in the active direction's type tokens.</span>
+      </header>
+      <div class="hub-type-panel">
+        <p class="hub-type-display">{tagline}</p>
+        <p class="hub-type-title">{opener}</p>
+        <p class="hub-type-body">{lunch}</p>
+        <p class="hub-type-label">Eskimofabriek, Ghent · 08:00–18:30</p>
+        <div class="hub-type-fams">
+          {families.map(([k, v]) => <span><strong>{k}</strong> {v}</span>)}
         </div>
-        <p class="hub-spec-meta">Italic accent: {t.type?.italicAccent} · Figures: {t.type?.figures} · Font files: {(t.type?.fontFiles ?? []).length || 'none (system fonts)'}</p>
+      </div>
+    </section>
 
-        <h3 class="hub-title">Web scale</h3>
-        <div class="hub-brand">
-          {webScale.map(([k, s]) => (
-            <div class="hub-typerow">
-              <div class="hub-spec-meta"><strong>{k}</strong><br />{s.size}<br />leading {s.leading} · tracking {s.tracking}{s.weight && ` · ${s.weight}`}</div>
-              <div class="hub-typerow__sample" style={`font-family: var(--lb-font-${k.startsWith('display') ? 'display' : 'text'}); font-size: var(--lb-type-${k}-size); line-height: var(--lb-type-${k}-leading); letter-spacing: var(--lb-type-${k}-tracking); font-weight: var(--lb-type-${k}-weight);${k === 'label' ? ' text-transform: uppercase;' : ''}`}>{sampleFor(k)}</div>
-            </div>
-          ))}
-        </div>
-
-        <h3 class="hub-title">Social scale <span class="muted">(px in a 1080 px wide frame, shown at size)</span></h3>
-        <div class="hub-brand">
-          {socialScale.map(([k, s]) => (
-            <div class="hub-typerow">
-              <div class="hub-spec-meta"><strong>{k}</strong><br />{s.size}<br />leading {s.leading} · tracking {s.tracking}</div>
-              <div class="hub-typerow__sample" style={`font-family: var(--lb-font-${isDisplay(k) ? 'display' : 'text'}); font-size: var(--lb-social-${k}-size); line-height: var(--lb-social-${k}-leading); letter-spacing: var(--lb-social-${k}-tracking);${k === 'label' ? ' text-transform: uppercase;' : ''}`}>{sampleFor(k)}</div>
-            </div>
-          ))}
-        </div>
-
-        <h3 class="hub-title">Print scale <span class="muted">(A3, pt, shown at size)</span></h3>
-        <div class="hub-brand">
-          {printScale.map(([k, s]) => (
-            <div class="hub-typerow">
-              <div class="hub-spec-meta"><strong>{k}</strong><br />{s.size}<br />leading {s.leading} · tracking {s.tracking}</div>
-              <div class="hub-typerow__sample" style={`font-family: var(--lb-font-${isDisplay(k) ? 'display' : 'text'}); font-size: var(--lb-print-${k}-size); line-height: var(--lb-print-${k}-leading); letter-spacing: var(--lb-print-${k}-tracking);${k === 'label' ? ' text-transform: uppercase;' : ''}`}>{sampleFor(k)}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- Space -->
-      <section id="space" class="studio-panel hub-spec" aria-labelledby="space-h">
-        <h2 class="hub-title" id="space-h">Space</h2>
-        <div class="hub-bars">
-          {Object.entries<string>(t.space?.scale ?? {}).map(([k, v]) => (
-            <div class="hub-bar"><span><code>space-{k}</code> {v}</span><div class="hub-bar__fill" style={`width: var(--lb-space-${k})`}></div></div>
-          ))}
-        </div>
-        <h3 class="hub-title">Section rhythm (web)</h3>
-        <div class="hub-bars">
-          {Object.entries<string>(t.space?.section ?? {}).map(([k, v]) => (
-            <div class="hub-bar"><span><code>section-{k}</code> {v}</span><div class="hub-bar__fill" style={`width: var(--lb-section-${k})`}></div></div>
-          ))}
-        </div>
-      </section>
-
-      <!-- Grid -->
-      <section id="grid" class="studio-panel hub-spec" aria-labelledby="grid-h">
-        <h2 class="hub-title" id="grid-h">Grids & breakpoints</h2>
-        <p class="hub-spec-meta">Max width {t.grid?.maxWidth} · baseline {t.grid?.baseline} · drawn to scale (widest = {maxBp} px)</p>
-        {bps.map(([k, v]) => {
-          const w = px(v), cols = t.grid.columns[k], gut = px(t.grid.gutter[k]), mar = px(t.grid.margin[k]);
-          const colW = (w - 2 * mar - (cols - 1) * gut) / cols;
-          return (
-            <div class="hub-diagram">
-              <p class="hub-spec-meta"><strong>{k}</strong> ≥ {v} · {cols} columns · gutter {t.grid.gutter[k]} · margin {t.grid.margin[k]}</p>
-              <svg viewBox={`0 0 ${w} 60`} style={`width: ${(w / maxBp) * 100}%`} role="img" aria-label={`${k}: ${cols} columns`}>
-                <rect x="0" y="0" width={w} height="60" fill="#fafafa" stroke="#bbb" />
-                <rect x="0" y="0" width={mar} height="60" fill="#f3d7db" />
-                <rect x={w - mar} y="0" width={mar} height="60" fill="#f3d7db" />
-                {Array.from({ length: cols }, (_, i) => <rect x={mar + i * (colW + gut)} y="0" width={colW} height="60" fill="#d8d8d8" />)}
-              </svg>
-            </div>
-          );
-        })}
-        <p class="hub-spec-meta">Pink: outer margins · grey: columns · white: gutters</p>
-      </section>
-
-      <!-- Formats -->
-      <section id="formats" class="studio-panel hub-spec" aria-labelledby="formats-h">
-        <h2 class="hub-title" id="formats-h">Formats</h2>
-        <p class="hub-spec-meta">Social formats drawn at 1/8 scale (same scale for all). Dashed: safe zone (Instagram UI on stories).</p>
-        <div class="hub-formats">
-          {social.map(([k, f]) => (
-            <div class="hub-format">
-              <svg width={f.width * FS} height={f.height * FS} viewBox={`0 0 ${f.width} ${f.height}`} role="img" aria-label={`${f.label} ${f.width} by ${f.height}`}>
-                <rect x="0" y="0" width={f.width} height={f.height} fill="var(--lb-color-paper)" stroke="#1d1d1f" stroke-width="8" />
-                <rect x={f.safeSide} y={f.safeTop} width={f.width - 2 * f.safeSide} height={f.height - f.safeTop - f.safeBottom} fill="none" stroke="#b00020" stroke-width="6" stroke-dasharray="24 16" />
-              </svg>
-              <span><strong>{f.label}</strong> {k} · {f.width} × {f.height}</span>
-              <span class="muted">safe: top {f.safeTop}, bottom {f.safeBottom}, sides {f.safeSide}</span>
-            </div>
-          ))}
-          {print.map(([k, f]) => {
-            const b = f.bleedMm, W = f.widthMm + 2 * b, H = f.heightMm + 2 * b, s = 300 / H;
-            return (
-              <div class="hub-format">
-                <svg width={W * s} height={H * s} viewBox={`${-b} ${-b} ${W} ${H}`} role="img" aria-label={`${f.label} with ${b} mm bleed`}>
-                  <rect x={-b} y={-b} width={W} height={H} fill="#d8d8d8" />
-                  <rect x="0" y="0" width={f.widthMm} height={f.heightMm} fill="var(--lb-color-paper)" stroke="#1d1d1f" stroke-width="0.8" />
-                  <rect x={f.marginMm} y={f.marginMm} width={f.widthMm - 2 * f.marginMm} height={f.heightMm - 2 * f.marginMm} fill="none" stroke="#b00020" stroke-width="0.7" stroke-dasharray="3 2" />
-                </svg>
-                <span><strong>{f.label}</strong> {f.widthMm} × {f.heightMm} mm · {f.dpi} dpi = {f.width} × {f.height} px</span>
-                <span class="muted">bleed {b} mm (grey), margin {f.marginMm} mm (dashed); own scale</span>
-              </div>
-            );
-          })}
-        </div>
-        <p class="hub-legend"><span class="is-trim">trim / frame</span><span>safe zone</span><span class="is-bleed">bleed</span></p>
-      </section>
-
-      <!-- Lines -->
-      <section id="lines" class="studio-panel hub-spec" aria-labelledby="lines-h">
-        <h2 class="hub-title" id="lines-h">Lines</h2>
-        <div class="hub-brand hub-bars">
-          {lineSizes.map(([k, v]) => (
-            <div class="hub-bar"><span class="hub-spec-meta">{k} {v}</span><div style={`border-top: var(--lb-line-${k}) solid var(--lb-color-ink)`}></div></div>
-          ))}
-          {Object.entries<string>(lines.style ?? {}).map(([k, v]) => (
-            <div class="hub-bar"><span class="hub-spec-meta">style {k}: {v}</span><div style={`border-top: 3px ${v} var(--lb-color-ink)`}></div></div>
-          ))}
-        </div>
-        <h3 class="hub-title">Floorplan strokes</h3>
-        <div class="hub-brand hub-bars">
-          {Object.entries<string>(lines.floorplan ?? {}).map(([k, v]) => (
-            <div class="hub-bar">
-              <span class="hub-spec-meta">{k} {v}</span>
-              <svg height="12" width="100%" aria-hidden="true"><line x1="0" y1="6" x2="100%" y2="6" style={`stroke: var(--lb-color-ink); stroke-width: var(--lb-line-floorplan-${k})`} /></svg>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- Elevation -->
-      <section id="elevation" class="studio-panel hub-spec" aria-labelledby="elev-h">
-        <h2 class="hub-title" id="elev-h">Elevation</h2>
-        <div class="hub-brand hub-elev">
-          {Object.keys(t.elevation ?? {}).map((k) => (
-            <div style={`background: var(--lb-color-paper); box-shadow: var(--lb-elev-${k}); border-radius: var(--lb-radius-card)`}><span class="hub-spec-meta">{k}</span></div>
-          ))}
-        </div>
-      </section>
-
-      <!-- Texture -->
-      <section id="texture" class="studio-panel hub-spec" aria-labelledby="tex-h">
-        <h2 class="hub-title" id="tex-h">Texture slots</h2>
-        <div class="hub-cols">
-          {textures.map(([k, v]) => {
-            const on = Number(v.opacity) > 0 && !!v.asset;
-            return (
-              <div class="hub-swatch">
-                {on ? <div class="hub-swatch__chip" style={`background-color: var(--lb-color-paper); background-image: var(--lb-texture-${k}); opacity: var(--lb-texture-${k}-opacity); mix-blend-mode: var(--lb-texture-${k}-blend)`}></div>
-                    : <div class="hub-swatch__chip hub-ph-box">off</div>}
-                <div class="hub-swatch__meta">
-                  <strong>{k} <span class:list={['hub-badge', on && 'hub-badge--on']}>{on ? 'on' : 'off'}</span></strong>
-                  <span class="muted">asset: {v.asset || 'none'} · opacity {v.opacity} · {v.blend}</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <!-- Image treatment -->
-      <section id="image" class="studio-panel hub-spec" aria-labelledby="img-h">
-        <h2 class="hub-title" id="img-h">Image treatment</h2>
-        <h3 class="hub-title">Engraving ink threshold</h3>
-        {engraving ? (
-          <div class="hub-ink-demo" data-ink-demo data-src={url(engraving)} data-threshold={it.inkThreshold}>
-            <figure style="margin:0"><img src={url(engraving)!} alt={engraving.name} /><figcaption class="hub-spec-meta">original: {engraving.name}</figcaption></figure>
-            <figure style="margin:0" class="hub-brand"><canvas aria-label="Ink extraction preview"></canvas><figcaption class="hub-spec-meta">ink {it.inkColor}, threshold <output>{it.inkThreshold}</output></figcaption></figure>
-            <div class="field" style="grid-column: 1 / -1">
-              <label for="ink-thr">Try a threshold (demo only; the token is {it.inkThreshold}, edit it below or in raw JSON)</label>
-              <input id="ink-thr" type="range" min="0.05" max="0.99" step="0.01" value={it.inkThreshold} />
-            </div>
+    <section class="hub-ds-section" aria-labelledby="comp-h">
+      <header>
+        <h2 class="hub-title" id="comp-h">Components</h2>
+        <span class="muted">Shared components with real content.</span>
+      </header>
+      <div class="hub-comp-grid">
+        <div class="hub-comp">
+          <span class="hub-comp__label">Button</span>
+          <div class="hub-brand" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <Button href="/try-out">Book a free trial day</Button>
+            <Button href="/programme" variant="secondary">See the programme</Button>
           </div>
-        ) : (
-          <div class="hub-ph-box" style="aspect-ratio: 3/2; max-width: 360px">[placeholder] engraving (no asset in engravings yet) · threshold {it.inkThreshold}, ink {it.inkColor}</div>
-        )}
-        <h3 class="hub-title">Optional treatments</h3>
-        <table class="hub-table">
-          <tbody>
-            <tr><th>Engraving filter</th><td><span class:list={['hub-badge', it.engravingFilter && 'hub-badge--on']}>{it.engravingFilter ? 'on' : 'off'}</span></td><td></td></tr>
-            <tr><th>Ink duotone</th><td><span class:list={['hub-badge', it.duotone?.enabled && 'hub-badge--on']}>{it.duotone?.enabled ? 'on' : 'off'}</span></td><td class="hub-spec-meta">dark {it.duotone?.dark} · light {it.duotone?.light}</td></tr>
-            <tr><th>Warm film grade</th><td><span class:list={['hub-badge', it.filmGrade?.enabled && 'hub-badge--on']}>{it.filmGrade?.enabled ? 'on' : 'off'}</span></td><td class="hub-spec-meta">warmth {it.filmGrade?.warmth} · contrast {it.filmGrade?.contrast} · saturation {it.filmGrade?.saturation}</td></tr>
-            <tr><th>Offset shadow</th><td><span class:list={['hub-badge', it.offsetShadow?.enabled && 'hub-badge--on']}>{it.offsetShadow?.enabled ? 'on' : 'off'}</span></td><td class="hub-spec-meta">{it.offsetShadow?.x} {it.offsetShadow?.y} {it.offsetShadow?.color}</td></tr>
-            <tr><th>Image mask</th><td><span class:list={['hub-badge', it.mask && it.mask !== 'none' && 'hub-badge--on']}>{it.mask && it.mask !== 'none' ? 'on' : 'off'}</span></td><td class="hub-spec-meta">{it.mask}</td></tr>
-            <tr><th>Grayscale photos</th><td><span class:list={['hub-badge', it.grayscalePhotos && 'hub-badge--on']}>{it.grayscalePhotos ? 'on' : 'off'}</span></td><td></td></tr>
-          </tbody>
-        </table>
-        <div class="hub-brand hub-crops">
-          <div>
-            {spacePhoto
-              ? <img src={url(spacePhoto)!} alt={spacePhoto.name} style="width: 220px; aspect-ratio: 3/2; object-fit: cover; filter: var(--lb-photo-filter) var(--lb-film-filter); box-shadow: var(--lb-offset-shadow)" />
-              : <div class="hub-ph-box" style="width: 220px; aspect-ratio: 3/2; box-shadow: var(--lb-offset-shadow)">[placeholder] photo (space)</div>}
-            <span class="hub-spec-meta">photo filter + film grade + offset shadow as set</span>
-          </div>
-          {Object.entries<string>(it.portraitCrop ?? {}).map(([k, v]) => (
-            <div><div class="hub-ph-box" style={`width: 120px; aspect-ratio: var(--lb-crop-${k})`}>{v}</div><span class="hub-spec-meta">portrait crop: {k}</span></div>
-          ))}
         </div>
-      </section>
-
-      <!-- Motion -->
-      <section id="motion" class="studio-panel hub-spec" aria-labelledby="motion-h">
-        <h2 class="hub-title" id="motion-h">Motion</h2>
-        <div class="hub-cols">
-          {Object.entries<string>(motion.easing ?? {}).map(([k, v]) => (
-            <div class="row" style="align-items: start; flex-wrap: nowrap">
-              <svg class="hub-curve" viewBox="-10 -40 120 180" aria-hidden="true">
-                <rect x="0" y="0" width="100" height="100" fill="none" stroke="#ddd" />
-                <path d={curve(v)} fill="none" stroke="#1d1d1f" stroke-width="2" />
-              </svg>
-              <div class="hub-spec-meta"><strong>ease-{k}</strong><br />{v}</div>
-            </div>
-          ))}
+        <div class="hub-comp">
+          <span class="hub-comp__label">Programme card</span>
+          <div class="hub-brand">{programme[0] && <ProgrammeCard entry={{ id: programme[0].id, data: programme[0].data }} />}</div>
         </div>
-        <p class="hub-spec-meta">
-          Durations: {Object.entries<string>(motion.duration ?? {}).map(([k, v]) => `${k} ${v}`).join(' · ')}<br />
-          Layer speeds: {Object.entries<number>(motion.fps ?? {}).map(([k, v]) => `${k} ${v ? `${v} fps` : 'continuous'}`).join(' · ')}
-        </p>
-        <label class="row hub-check"><input type="checkbox" id="motion-reduced" /> Preview the reduced-motion fallbacks (on automatically when the system asks for reduced motion)</label>
-        <div class="hub-motion" data-motion-demos>
-          {presets.map(([id, p]) => (
-            <div class="hub-motion__row" data-preset={id}>
-              <div class="hub-stack" style="gap: 4px">
-                <strong>{p.label}</strong>
-                <span class="hub-spec-meta">{p.duration} · ease-{p.easing} · {p.fps ? `${p.fps} fps` : 'continuous'}</span>
-                <span>{p.description}</span>
-                <span class="muted">Reduced motion: {p.reduced}</span>
-                <div class="row"><button type="button" class="secondary" data-play>Play</button></div>
-              </div>
-              <div class="hub-brand hub-motion__stage" style="padding: 0" data-stage>
-                {id === 'perch-and-snap' && <div data-el style="position:absolute; left: 50%; bottom: 16px; width: 48px; height: 48px; margin-left: -24px; background: var(--lb-color-ink)"></div>}
-                {id === 'library-slip-pull' && (
-                  <div style="position:absolute; left: 50%; bottom: 0; width: 160px; height: 100px; margin-left: -80px; overflow: hidden">
-                    <div data-el style="position:absolute; left: 12px; right: 12px; top: 8px; height: 110px; background: var(--lb-color-paper); border: var(--lb-line-hairline) solid var(--lb-color-rule); box-shadow: var(--lb-elev-resting)"></div>
-                    <div style="position:absolute; left: 0; right: 0; bottom: 0; height: 56px; background: var(--lb-color-block-2)"></div>
-                  </div>
-                )}
-                {id === 'making-room' && (
-                  <div style="position:absolute; inset: 24px; display: flex; gap: 8px; justify-content: center">
-                    <div style="flex: 0 0 64px; background: var(--lb-color-block-2)"></div>
-                    <div data-el style="flex: 0 0 0px; background: var(--lb-color-ink)"></div>
-                    <div style="flex: 0 0 64px; background: var(--lb-color-block-2)"></div>
-                    <div style="flex: 0 0 64px; background: var(--lb-color-block-2)"></div>
-                  </div>
-                )}
-                {id === 'intaglio-ink-bite' && <div data-el style="position:absolute; inset: 20px 35%; background: var(--lb-ink-color); opacity: 1"></div>}
-                {id === 'daylight-drift' && <div data-el style="position:absolute; top: 0; bottom: 0; width: 40%; left: 30%; background: linear-gradient(90deg, transparent, var(--lb-color-sun), transparent)"></div>}
-              </div>
-            </div>
-          ))}
+        <div class="hub-comp">
+          <span class="hub-comp__label">Member quote</span>
+          <div class="hub-brand">{quotes[0] && <MemberQuote quote={quotes[0].data} />}</div>
         </div>
-      </section>
-
-      <!-- Logo -->
-      <section id="logo" class="studio-panel hub-spec" aria-labelledby="logo-h">
-        <h2 class="hub-title" id="logo-h">Logo</h2>
-        <div class="hub-brand row" style="gap: 24px; align-items: end">
-          {(logo.lockups ?? ['wordmark', 'mark']).map((l: string) => (
-            <div class="hub-stack" style="gap: 6px">
-              <div class="row" style="gap: 12px; flex-wrap: nowrap">
-                {l.split('+').map((part) => {
-                  const a = part === 'mark' ? mark : wordmark;
-                  const name = part === 'mark' ? (logo.mark ?? 'logo-mark') : (logo.wordmark ?? 'logo-wordmark');
-                  return a ? <img data-asset={name} src={url(a)!} alt={name} style={part === 'mark' ? 'height: 48px; width: auto' : 'height: 40px; width: auto'} />
-                           : <div class="hub-ph-box" style={part === 'mark' ? 'flex: 0 0 96px; height: 48px' : 'flex: 0 0 200px; height: 40px'}>[placeholder] {name}</div>;
-                })}
-              </div>
-              <span class="hub-spec-meta">lockup: {l}</span>
-            </div>
-          ))}
+        <div class="hub-comp">
+          <span class="hub-comp__label">Book card</span>
+          <div class="hub-brand">{books[0] && <BookCard entry={{ id: books[0].id, data: books[0].data }} />}</div>
         </div>
-        <p class="hub-spec-meta">Clear space: {logo.clearSpace} · Minimum sizes: {Object.entries<string>(logo.minSize ?? {}).map(([k, v]) => `${k} ${v}`).join(' · ')}</p>
-      </section>
+      </div>
+    </section>
 
-      <!-- Editorial -->
-      <section id="editorial" class="studio-panel hub-spec" aria-labelledby="ed-h">
-        <h2 class="hub-title" id="ed-h">Editorial details <span class:list={['hub-badge', editorial.enabled && 'hub-badge--on']}>{editorial.enabled ? 'on' : 'off by default'}</span></h2>
-        <p class="muted">Available as components, not used on the site unless the design asks for them (no-fluff rule).</p>
-        <table class="hub-table"><tbody>
-          {Object.entries<any>(editorial).filter(([k]) => k !== 'enabled').map(([k, v]) => <tr><th>{k}</th><td><code>{String(v)}</code></td></tr>)}
-        </tbody></table>
-      </section>
-
-      <!-- Accessibility -->
-      <section id="a11y" class="studio-panel hub-spec" aria-labelledby="a11y-h">
-        <h2 class="hub-title" id="a11y-h">Accessibility</h2>
-        <div class="hub-brand row" style="gap: 24px">
-          <span style="display:inline-block; padding: var(--lb-space-2) var(--lb-space-4); outline: var(--lb-focus-width) var(--lb-focus-style) var(--lb-color-focus); outline-offset: var(--lb-focus-offset)">Focus ring</span>
-          <Button href="#a11y" variant="secondary">Book a free trial day</Button>
-          <span class="lb-small lb-muted">Tab to the button to see the live focus ring.</span>
-        </div>
-        <p class="hub-spec-meta">Focus ring: {a11y.focusRing?.width} {a11y.focusRing?.style}, offset {a11y.focusRing?.offset}, colour focus · {a11y.reducedMotion}</p>
-        <p class="hub-spec-meta">Minimum text: {Object.entries<string>(a11y.minText ?? {}).map(([k, v]) => `${k} ${v}`).join(' · ')}</p>
-      </section>
-
-      <!-- Components -->
-      <section id="components" class="studio-panel hub-spec" aria-labelledby="comp-h">
-        <h2 class="hub-title" id="comp-h">Components <span class="muted">(shared with the site and Tool 3, real content entries)</span></h2>
-        <div class="hub-brand hub-stack">
-          <p class="hub-spec-meta">Button</p>
-          <div class="row" style="gap: 12px"><Button href="#components">Book a free trial day</Button><Button href="#components" variant="secondary">Book a free trial day</Button></div>
-          <p class="hub-spec-meta">ProgrammeCard</p>
-          <div class="hub-cols">{programme.slice(0, 3).map((e) => <ProgrammeCard entry={e} />)}</div>
-          <p class="hub-spec-meta">BookCard</p>
-          <div class="hub-cols" style="padding-top: 120px">{books.slice(0, 3).map((b) => <BookCard entry={b} />)}</div>
-          <p class="hub-spec-meta">ExchangeColumn</p>
-          <div class="hub-cols" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr))">{members.slice(0, 2).map((mm) => <ExchangeColumn member={mm} quote={memberQuote(mm.id)} />)}</div>
-          <p class="hub-spec-meta">MemberQuote</p>
-          <div class="hub-cols" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr))">{quotes.slice(0, 2).map((q) => <MemberQuote quote={q.data} />)}</div>
-          <p class="hub-spec-meta">TryOutCTA</p>
-          <TryOutCTA />
-        </div>
-      </section>
-
-      <section id="editor" class="studio-panel hub-spec" aria-labelledby="editor-h">
-        <h2 class="hub-title" id="editor-h">Token editor</h2>
-        <TokenEditor />
-      </section>
-    </div>
+    <section class="hub-ds-section" aria-labelledby="tex-h">
+      <header>
+        <h2 class="hub-title" id="tex-h">Textures</h2>
+        <a href="/hub/library#cat-textures">Library</a>
+      </header>
+      <div class="hub-texture-grid">
+        {textures.map((a) => (
+          <figure class="hub-texture" style="margin:0">
+            <img src={url(a)} alt={a.name} loading="lazy" />
+            <figcaption><strong>{a.name.replace(/^texture-/, '')}</strong> <span class="muted">{a.credit}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
   </div>
 </StudioLayout>
 <script>
-  import '../lib/hub-ds';
+  import { getTokens, putTokens, toast } from '../lib/client';
+  document.querySelectorAll<HTMLInputElement>('.hub-swatch__pick').forEach((inp) => {
+    inp.addEventListener('input', () => {
+      const chip = inp.parentElement?.querySelector<HTMLElement>('.hub-swatch__chip');
+      if (chip) chip.style.background = inp.value;
+    });
+    inp.addEventListener('change', async () => {
+      const dir = inp.dataset.dir!;
+      const role = inp.dataset.role!;
+      try {
+        const t = await getTokens();
+        t.directions[dir].color[role] = inp.value.toUpperCase();
+        await putTokens(t);
+        const val = inp.parentElement?.querySelector<HTMLElement>('[data-val]');
+        if (val) val.textContent = inp.value.toUpperCase();
+        toast(`Saved ${role}`);
+      } catch (e) { toast((e as Error).message, 'error'); }
+    });
+  });
 </script>

@@ -166,7 +166,7 @@ const data = { programme, members, trial: trial?.data.text ?? '[placeholder] tri
     sel.add(new Option(none, ''));
     if (!names.length) sel.add(new Option(missing, '__ph'));
     for (const n of names) sel.add(new Option(n, n));
-    if ([...sel.options].some((o) => o.value === cur)) sel.value = cur;
+    if (cur && [...sel.options].some((o) => o.value === cur)) sel.value = cur;
     else if (names.length) sel.value = names[0];
     else sel.value = '__ph';
   }
@@ -185,10 +185,14 @@ const data = { programme, members, trial: trial?.data.text ?? '[placeholder] tri
     el.refNote.textContent = rn ? (hasRef ? `(${rn})` : `(${rn} not in library yet)`) : '(none for 4:5)';
   }
 
+  const prefer = (names: string[], first: string[]) => [...names].sort((a, b) => {
+    const ia = first.indexOf(a), ib = first.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+  });
   async function refreshManifest(m?: Manifest) {
     manifest = m ?? (await fetchManifest());
-    fillSelect(el.bird, assetsIn('engravings', manifest).map((a) => a.base), 'No bird', '[placeholder] bird-…');
-    fillSelect(el.photo, assetsIn('space', manifest).map((a) => a.base), 'No photo', '[placeholder] photo-…');
+    fillSelect(el.bird, prefer(assetsIn('engravings', manifest).map((a) => a.base), ['bird-golden-eagle', 'bird-ringtailed-eagle', 'bird-redstart', 'bird-falcon', 'bird-pied-wagtail']), 'No bird', '[placeholder] bird-…');
+    fillSelect(el.photo, prefer(assetsIn('space', manifest).map((a) => a.base), ['photo-reading-room-2', 'photo-reading-room', 'photo-coworking', 'photo-tables']), 'No photo', '[placeholder] photo-…');
     await loadImages();
   }
 
