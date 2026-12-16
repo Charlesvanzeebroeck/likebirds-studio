@@ -1,14 +1,12 @@
 /**
  * Tool 1 Living Talk Poster: canvas renderer.
  *
- * Composition (all three modes share it so a series reads as one system):
- *   masthead  — wordmark (logo asset, or the name set in the display face) + place, hairline rule drawing in
- *   image     — engraving (Intaglio, Lamp) or photo (Folio)
- *   headline  — the programme format (or title) in the display face; lines rise from behind a clip while
+ * Composition (editorial, one big image and one big title carry the sheet):
+ *   wordmark  — small, top left (logo asset, or the name in the display face)
+ *   image     — engraved bird (Intaglio, Lamp) or one photograph edge to edge (Folio)
+ *   headline  — the programme format (or title), fitted large; lines rise from behind a clip while
  *               the tracking tightens into place
- *   summary   — the real format description
- *   details   — When / Host / Where rows on hairlines
- *   foot      — free trial day line
+ *   info      — two quiet lines: when (accent), where · guests. No labels, rules or tables.
  *
  * Choreography (motion spec, likebirds-motion-tools.md, Tool 1):
  *   Intaglio — 18 stepped letterpress frames at 12 fps: darkest strokes press in first, hatching follows,
@@ -103,7 +101,7 @@ function styles(tok: Tok, format: PosterFormat, trimW: number) {
     title: ts('title'),
     body: ts('body', 'text'),
     label: { ...ts('label', 'mono'), weight: '500' } as TypeStyle,
-    sp, u,
+    sp, u, print,
     hair: Math.max(1, len(tok.lines?.hairline ?? '0.5px') * 2 * u),
     rule: Math.max(1, len(tok.lines?.rule ?? '1px') * 1.5 * u),
   };
@@ -149,103 +147,6 @@ function textLine(ctx: CanvasRenderingContext2D, text: string, s: TypeStyle, x: 
   ctx.fillText(text, x, y + s.size * 0.8);
 }
 
-function hline(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, lw: number, color: string, p = 1) {
-  if (p <= 0) return;
-  ctx.save();
-  ctx.fillStyle = color;
-  ctx.fillRect(x, y - lw / 2, w * p, lw);
-  ctx.restore();
-}
-
-// ---------------------------------------------------------------- blocks
-
-function masthead(ctx: CanvasRenderingContext2D, input: PosterInput, s: Styles, box: { x: number; y: number; w: number }, c: Clock, paper: (x: number) => number) {
-  const { tok } = input;
-  const h = s.title.size * 0.9;
-  const a = enter(c, c.L * 0.02, 700, paper);
-  ctx.save();
-  ctx.globalAlpha = a;
-  if (input.logo.el) {
-    const { w: iw, h: ih } = natural(input.logo.el);
-    const r = fitRect(iw, ih, box.x, box.y, box.w * 0.4, h, 'contain');
-    ctx.drawImage(input.logo.el, box.x, r.y, r.w, r.h);
-  } else {
-    textLine(ctx, 'LikeBirds', sized(s.title, 0.62), box.x, box.y + h * 0.08, tok.color.ink);
-  }
-  textLine(ctx, input.text.location.toUpperCase(), s.label, box.x + box.w, box.y + h * 0.3, tok.color['ink-muted'], 'right');
-  ctx.restore();
-  const ruleY = box.y + h + s.sp(4);
-  hline(ctx, box.x, ruleY, box.w, s.hair, tok.color.ink, enter(c, c.L * 0.03, 900, paper));
-  return ruleY - box.y;
-}
-
-function detailRows(input: PosterInput) {
-  const t = input.text;
-  const rows: [string, string][] = [['When', t.when], ['Host', t.host], ['Where', t.location]];
-  if (t.guests) rows.push(['Guests', t.guests.replace(/^\[placeholder\] /, '[placeholder] ')]);
-  return rows;
-}
-
-function detailsHeight(s: Styles, input: PosterInput) {
-  const rowH = s.body.size * 1.2 + s.sp(4) * 2;
-  return detailRows(input).length * rowH;
-}
-
-/** When / Host / Where on hairlines; rows rise one after the other. */
-function details(ctx: CanvasRenderingContext2D, input: PosterInput, s: Styles, x: number, y: number, w: number, c: Clock, startMs: number, paper: (x: number) => number) {
-  const { tok } = input;
-  const rowH = s.body.size * 1.2 + s.sp(4) * 2;
-  const body = sized(s.body, 0.86);
-  const labelW = w * 0.24;
-  detailRows(input).forEach(([k, v], i) => {
-    const p = enter(c, startMs + i * 90, 700, paper);
-    const top = y + i * rowH;
-    hline(ctx, x, top, w, s.hair, tok.color.rule, p);
-    if (p <= 0) return;
-    ctx.save();
-    ctx.beginPath(); ctx.rect(x, top + s.hair, w, rowH); ctx.clip();
-    const dy = (1 - p) * rowH * 0.6;
-    textLine(ctx, k.toUpperCase(), s.label, x, top + s.sp(4) + (body.size - s.label.size) * 0.55 + dy, tok.color['ink-muted']);
-    textLine(ctx, v, body, x + labelW, top + s.sp(4) + dy, tok.color.ink);
-    ctx.restore();
-  });
-  const end = detailRows(input).length * rowH;
-  hline(ctx, x, y + end, w, s.hair, tok.color.rule, enter(c, startMs + detailRows(input).length * 90, 700, paper));
-  return end;
-}
-
-function summary(ctx: CanvasRenderingContext2D, input: PosterInput, s: Styles, x: number, y: number, w: number, c: Clock, startMs: number, paper: (x: number) => number) {
-  const body = s.body;
-  const ls = lines(ctx, input.text.summary, body, w);
-  return risingLines(ctx, ls, body, x, y, input.tok.color.ink, c, startMs, 70, 800, paper);
-}
-
-function summaryHeight(ctx: CanvasRenderingContext2D, input: PosterInput, s: Styles, w: number) {
-  return lines(ctx, input.text.summary, s.body, w).length * s.body.size * s.body.leading;
-}
-
-function footTop(ctx: CanvasRenderingContext2D, input: PosterInput, s: Styles, box: { y: number; w: number; h: number }) {
-  const body = sized(s.body, 0.78);
-  const n = lines(ctx, input.text.trial, body, box.w * 0.62).length;
-  return box.y + box.h - (s.label.size * 1.6 + n * body.size * body.leading);
-}
-
-function foot(ctx: CanvasRenderingContext2D, input: PosterInput, s: Styles, box: { x: number; y: number; w: number; h: number }, c: Clock, paper: (x: number) => number) {
-  const { tok } = input;
-  const body = sized(s.body, 0.78);
-  const ls = lines(ctx, input.text.trial, body, box.w * 0.62);
-  const lh = body.size * body.leading;
-  const blockH = s.label.size * 1.6 + ls.length * lh;
-  const top = box.y + box.h - blockH;
-  const p = enter(c, c.L * 0.3, 800, paper);
-  ctx.save();
-  ctx.globalAlpha = Math.min(1, p * 1.4);
-  textLine(ctx, 'FREE TRIAL DAY', s.label, box.x, top, tok.color.accent);
-  ls.forEach((l, i) => textLine(ctx, l, body, box.x, top + s.label.size * 1.6 + i * lh, tok.color.ink));
-  ctx.restore();
-  return blockH;
-}
-
 /** Engraving with the ink-bite (Intaglio) or fully inked; `shift` adds the 8 fps registration jitter. */
 function engraving(ctx: CanvasRenderingContext2D, input: PosterInput, s: Styles, x: number, y: number, w: number, h: number, step: number, steps: number, shift: [number, number]) {
   const { tok, bird } = input;
@@ -253,7 +154,7 @@ function engraving(ctx: CanvasRenderingContext2D, input: PosterInput, s: Styles,
     if (step <= 0) return null;
     ctx.save();
     ctx.globalAlpha = Math.min(1, step / steps * 1.5);
-    placeholderBox(ctx, tok, x, y, w, h, `${bird?.name || 'bird-…'} · Bewick engraving, drop in Library`, s.u);
+    placeholderBox(ctx, tok, x, y, w, h, bird?.name || 'bird', s.u);
     ctx.restore();
     return null;
   }
@@ -266,18 +167,6 @@ function engraving(ctx: CanvasRenderingContext2D, input: PosterInput, s: Styles,
   const frame = inkBite(bird.el, pw, pw * (r.h / r.w), tok.imageTreatment?.inkThreshold ?? 0.55, tok.imageTreatment?.inkColor ?? tok.color.ink, step, steps);
   ctx.drawImage(frame, r.x + shift[0], r.y + shift[1], r.w, r.h);
   return r;
-}
-
-function credit(ctx: CanvasRenderingContext2D, input: PosterInput, s: Styles, x: number, y: number, w: number, alpha: number) {
-  const cr = input.bird?.credit;
-  if (!cr || alpha <= 0) return;
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  const small = sized(s.label, 0.78);
-  setType(ctx, small);
-  const ls = wrap(ctx, cr, w);
-  ls.slice(0, 2).forEach((l, i) => textLine(ctx, l, small, x, y + i * small.size * 1.3, input.tok.color['ink-muted']));
-  ctx.restore();
 }
 
 function photo(ctx: CanvasRenderingContext2D, input: PosterInput, s: Styles, x: number, y: number, w: number, h: number) {
@@ -300,117 +189,148 @@ function photo(ctx: CanvasRenderingContext2D, input: PosterInput, s: Styles, x: 
 
 // ---------------------------------------------------------------- modes
 
+/** Largest headline size (<= max) whose lines fit the width in at most `maxLines` lines. */
+function fitHead(ctx: CanvasRenderingContext2D, text: string, base: TypeStyle, max: number, w: number, maxLines: number) {
+  let st = { ...base, size: max, tracking: base.tracking * (max / base.size) };
+  for (let i = 0; i < 40; i++) {
+    setType(ctx, st);
+    const ls = wrap(ctx, text, w);
+    if (ls.length <= maxLines && ls.every((l) => ctx.measureText(l).width <= w)) return { st, ls };
+    st = sized(st, 0.95);
+  }
+  setType(ctx, st);
+  return { st, ls: wrap(ctx, text, w) };
+}
+
+/** Small wordmark: the logo asset, or the name in the display face. */
+function wordmark(ctx: CanvasRenderingContext2D, input: PosterInput, s: Styles, x: number, y: number, color: string, alpha: number) {
+  if (alpha <= 0) return;
+  const h = s.title.size * 0.55;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  if (input.logo.el) {
+    const { w: iw, h: ih } = natural(input.logo.el);
+    const r = fitRect(iw, ih, x, y, h * 6, h, 'contain');
+    ctx.drawImage(input.logo.el, x, r.y, r.w, r.h);
+  } else textLine(ctx, 'LikeBirds', { ...s.title, size: h }, x, y, color);
+  ctx.restore();
+}
+
+/** When, then where: two quiet lines, no labels. Returns the block height. */
+const infoStyle = (s: Styles) => sized(s.body, s.print ? 1.35 : 0.9);
+function infoHeight(s: Styles) { const b = infoStyle(s); return b.size * b.leading * 2; }
+function info(ctx: CanvasRenderingContext2D, input: PosterInput, s: Styles, x: number, bottom: number, color: string, accent: string, alpha: number) {
+  if (alpha <= 0) return;
+  const b = infoStyle(s);
+  const lh = b.size * b.leading;
+  const t = input.text;
+  const where = [t.location, t.guests].filter(Boolean).join(' · ');
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  if (t.when) textLine(ctx, t.when, b, x, bottom - 2 * lh, accent);
+  textLine(ctx, where, b, x, bottom - lh, color);
+  ctx.restore();
+}
+
 export function renderPoster(ctx: CanvasRenderingContext2D, input: PosterInput, frame: PosterFrame, tMs: number) {
   const { tok, mode, format, text } = input;
   const box = liveBox(tok, format, frame);
-  const s = styles(tok, format, box.trim.w);
+  const T = box.trim;
+  const s = styles(tok, format, T.w);
   const L = Math.max(1000, input.loopMs);
   const c: Clock = { t: input.reduced ? L * 0.6 : ((tMs % L) + L) % L, L, reduced: !!input.reduced };
   if (!input.reduced && tMs >= L) c.t = 0; // the exported last frame equals the first
   const paper = cubicBezier(tok.motion?.easing?.paper ?? 'cubic-bezier(0.22, 1, 0.36, 1)');
   const headText = text.title ?? text.format;
+  const ink = tok.color.ink, accent = tok.color.accent;
+  const tall = T.h / T.w > 1.5;
+  const infoH = infoHeight(s);
+  const fade = (start: number) => enter(c, start, 800, paper);
 
   ctx.save();
   ctx.fillStyle = tok.color.paper;
   ctx.fillRect(0, 0, frame.w, frame.h);
 
-  const mastH = masthead(ctx, input, s, box, c, paper);
-  let y = box.y + mastH + s.sp(7);
-  const footBox = { x: box.x, y: box.y, w: box.w, h: box.h };
-
   if (mode === 'intaglio') {
-    const head = sized(s.display, format === 'post' ? 0.95 : 1.12);
-    const headLines = lines(ctx, headText, head, box.w);
-    const headH = headLines.length * head.size * head.leading;
-    const detH = detailsHeight(s, input);
-    const sumH = summaryHeight(ctx, input, s, box.w * 0.86);
-    const textH = headH + s.sp(5) + sumH + s.sp(7) + detH;
-    const textTop = footTop(ctx, input, s, box) - s.sp(8) - textH;
-    const imgH = Math.max(box.h * 0.12, textTop - s.sp(6) - y);
-    // Intaglio ink-bite: 18 steps at 12 fps, then it lifts in reverse steps during the exit.
+    // The engraved bird fills the upper sheet and runs off the right edge; the title carries the foot.
+    const { st, ls } = fitHead(ctx, headText, s.display, s.display.size * (tall ? 2.1 : 1.7), box.w, 3);
+    const headH = ls.length * st.size * st.leading;
+    const infoTop = box.y + box.h - infoH;
+    const headTop = infoTop - s.sp(7) - headH;
+    const birdTop = T.y + (tall ? box.y - T.y : 0) + s.sp(9);
+    const birdH = headTop - birdTop + st.size * 0.35;
+    const birdW = T.w * 0.95;
     const pr = presetOf(tok, 'intaglio-ink-bite');
     const steps = Number(tok.motion?.presets?.['intaglio-ink-bite']?.steps ?? 18);
-    const start = L * 0.06;
     const stepMs = 1000 / (pr.fps || 12);
-    let step = c.reduced ? steps : Math.min(steps, Math.max(0, Math.floor((c.t - start) / stepMs) + 1));
+    let step = c.reduced ? steps : Math.min(steps, Math.max(0, Math.floor((c.t - L * 0.06) / stepMs) + 1));
     const ex = exitP(c);
     if (ex > 0) step = Math.min(step, Math.max(0, Math.round(steps * (1 - ex))));
     const printing = !c.reduced && step > 0 && step < steps;
-    // 8 fps registration micro-shift while printing.
     const f8 = Math.floor(c.t / 125);
     const shift: [number, number] = printing ? [((f8 * 37) % 5 - 2) * 0.6 * s.u, ((f8 * 53) % 5 - 2) * 0.6 * s.u] : [0, 0];
-    const capH = input.bird?.credit ? s.label.size * 2.4 : 0;
-    engraving(ctx, input, s, box.x, y, box.w, imgH - capH, step, steps, shift);
-    credit(ctx, input, s, box.x, y + imgH - capH + s.sp(2), box.w, step / steps);
-    y = textTop;
-    y += risingLines(ctx, headLines, head, box.x, y, tok.color.ink, c, L * 0.16, 110, 950, paper) + s.sp(5);
-    y += summary(ctx, input, s, box.x, y, box.w * 0.86, c, L * 0.24, paper) + s.sp(7);
-    details(ctx, input, s, box.x, y, box.w, c, L * 0.3, paper);
-    foot(ctx, input, s, footBox, c, paper);
-    // Soft angled daylight resting on the sheet.
-    windowLight(ctx, tok, 0, 0, frame.w, frame.h, 0.42 + 0.08 * Math.sin((c.t / L) * Math.PI * 2), { strength: 0.55 });
+    engraving(ctx, input, s, T.x + T.w - birdW + T.w * 0.12, birdTop, birdW, birdH, step, steps, shift);
+    wordmark(ctx, input, s, box.x, box.y, ink, fade(L * 0.02));
+    risingLines(ctx, ls, st, box.x, headTop, ink, c, L * 0.16, 110, 950, paper);
+    info(ctx, input, s, box.x, box.y + box.h, ink, accent, fade(L * 0.3));
+    windowLight(ctx, tok, 0, 0, frame.w, frame.h, 0.42 + 0.08 * Math.sin((c.t / L) * Math.PI * 2), { strength: 0.5 });
   } else if (mode === 'folio') {
-    const head = sized(s.display, format === 'post' ? 0.9 : 1.02);
-    const headLines = lines(ctx, headText, head, box.w);
-    const headH = headLines.length * head.size * head.leading;
-    const sumH = summaryHeight(ctx, input, s, box.w * 0.86);
-    const detH = detailsHeight(s, input);
-    const textTop = footTop(ctx, input, s, box) - s.sp(8) - (headH + s.sp(5) + sumH + s.sp(7) + detH);
-    y = box.y + mastH + s.sp(4);
-    const imgH = Math.max(box.h * 0.14, textTop - s.sp(7) - y);
-    // Curtain reveal left to right (architectural, paper easing).
+    // One big photograph, edge to edge, then the title and two lines.
+    const imgH = T.h * (tall ? 0.6 : 0.56);
     const cur = enter(c, L * 0.04, 1100, paper);
     ctx.save();
-    ctx.beginPath(); ctx.rect(box.trim.x, y, box.trim.w * cur, imgH); ctx.clip();
-    if (input.photo) photo(ctx, input, s, box.trim.x, y, box.trim.w, imgH);
+    ctx.beginPath(); ctx.rect(T.x - frame.bleed, T.y - frame.bleed, (T.w + 2 * frame.bleed) * cur, imgH + frame.bleed); ctx.clip();
+    if (input.photo) photo(ctx, input, s, T.x - frame.bleed, T.y - frame.bleed, T.w + 2 * frame.bleed, imgH + frame.bleed);
     else {
       ctx.fillStyle = tok.color['paper-alt'];
-      ctx.fillRect(box.trim.x, y, box.trim.w, imgH);
-      engraving(ctx, input, s, box.x + box.w * 0.1, y + imgH * 0.08, box.w * 0.8, imgH * 0.84, 1, 1, [0, 0]);
+      ctx.fillRect(0, 0, frame.w, T.y + imgH);
+      engraving(ctx, input, s, box.x, T.y + imgH * 0.12, box.w, imgH * 0.8, 1, 1, [0, 0]);
     }
     ctx.restore();
-    y = textTop;
-    y += risingLines(ctx, headLines, head, box.x, y, tok.color.ink, c, L * 0.14, 110, 950, paper) + s.sp(5);
-    y += summary(ctx, input, s, box.x, y, box.w * 0.86, c, L * 0.22, paper) + s.sp(7);
-    details(ctx, input, s, box.x, y, box.w, c, L * 0.28, paper);
-    foot(ctx, input, s, footBox, c, paper);
-    // Exit: a vertical book-page wipe in paper colour, top to bottom.
-    const ex = exitP(c);
-    if (ex > 0) {
-      const e = cubicBezier('cubic-bezier(0.65, 0, 0.35, 1)')(ex);
+    if (input.photo?.el) { // a soft top shade keeps the wordmark legible on any photo
+      const g = ctx.createLinearGradient(0, T.y, 0, box.y + s.title.size * 2);
+      g.addColorStop(0, 'rgba(0,0,0,0.28)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.save(); ctx.globalAlpha = cur; ctx.fillStyle = g; ctx.fillRect(0, 0, frame.w, box.y + s.title.size * 2); ctx.restore();
+    }
+    wordmark(ctx, input, s, box.x, box.y, input.photo?.el ? tok.color['accent-ink'] : ink, fade(L * 0.1));
+    const infoTop = box.y + box.h - infoH;
+    const room = infoTop - (T.y + imgH);
+    let { st, ls } = fitHead(ctx, headText, s.display, s.display.size * (tall ? 2.1 : 1.6), box.w, 3);
+    while (ls.length * st.size * st.leading > room - s.sp(9) && st.size > s.display.size * 0.5) ({ st, ls } = fitHead(ctx, headText, s.display, st.size * 0.94, box.w, 3));
+    const headH = ls.length * st.size * st.leading;
+    const headTop = T.y + imgH + Math.max(s.sp(6), (room - headH) * 0.38);
+    risingLines(ctx, ls, st, box.x, headTop, ink, c, L * 0.14, 110, 950, paper);
+    info(ctx, input, s, box.x, box.y + box.h, ink, accent, fade(L * 0.28));
+    const exw = exitP(c);
+    if (exw > 0) {
+      const e = cubicBezier('cubic-bezier(0.65, 0, 0.35, 1)')(exw);
       ctx.fillStyle = tok.color.paper;
       ctx.fillRect(0, 0, frame.w, frame.h * e);
-      hline(ctx, 0, frame.h * e, frame.w, s.rule, tok.color.ink, e < 1 ? 1 : 0);
     }
   } else {
-    // Lamp: type-led. A huge headline, the bird perched small, window-mullion light drifting across.
-    const head = sized(s.display, format === 'post' ? 1.25 : 1.6);
-    const headLines = lines(ctx, headText, head, box.w);
-    const headH = headLines.length * head.size * head.leading;
-    const sumH = summaryHeight(ctx, input, s, box.w * 0.8);
-    const detH = detailsHeight(s, input);
-    const blockH = headH + s.sp(6) + sumH + s.sp(7) + detH;
-    const bottom = footTop(ctx, input, s, box) - s.sp(8);
-    let ty = Math.max(y + box.h * 0.12, bottom - blockH);
-    // 2.5D parallax: the bird drifts a little faster than the type.
+    // Lamp: the title fills the sheet; the bird perches on its first line; daylight drifts across.
+    const { st, ls } = fitHead(ctx, headText, s.display, s.display.size * (tall ? 3.2 : 2.6), box.w, 4);
+    const headH = ls.length * st.size * st.leading;
+    const infoTop = box.y + box.h - infoH;
+    const headTop = infoTop - s.sp(8) - headH;
     const drift = (c.t / L) * 2 - 1;
-    const birdW = box.w * 0.5, birdH = Math.min(box.h * 0.3, ty - y - s.sp(6));
+    const ar = input.bird?.el ? natural(input.bird.el).h / natural(input.bird.el).w : 0.96;
+    const birdW = Math.min(box.w * 0.55, (headTop - box.y - s.sp(8)) / ar), birdH = birdW * ar;
     if (birdH > s.sp(8)) {
-      ctx.save();
       const a = enter(c, L * 0.08, 900, paper);
+      ctx.save();
       ctx.globalAlpha = a;
-      engraving(ctx, input, s, box.x + box.w - birdW + drift * 14 * s.u, y + drift * -8 * s.u, birdW, birdH, a > 0 ? 1 : 0, 1, [0, 0]);
+      // Feet land on the cap height of the first line.
+      engraving(ctx, input, s, box.x + box.w - birdW + drift * 14 * s.u, headTop + st.size * 0.12 - birdH + drift * -6 * s.u, birdW, birdH, a > 0 ? 1 : 0, 1, [0, 0]);
       ctx.restore();
     }
+    wordmark(ctx, input, s, box.x, box.y, ink, fade(L * 0.02));
     ctx.save();
     ctx.translate(drift * 5 * s.u, 0);
-    ty += risingLines(ctx, headLines, head, box.x, ty, tok.color.ink, c, L * 0.1, 120, 1000, paper) + s.sp(6);
+    risingLines(ctx, ls, st, box.x, headTop, ink, c, L * 0.1, 120, 1000, paper);
     ctx.restore();
-    ty += summary(ctx, input, s, box.x, ty, box.w * 0.8, c, L * 0.2, paper) + s.sp(7);
-    details(ctx, input, s, box.x, ty, box.w, c, L * 0.26, paper);
-    foot(ctx, input, s, footBox, c, paper);
-    const p = c.reduced ? 0.45 : c.t / L;
-    windowLight(ctx, tok, 0, 0, frame.w, frame.h, p, { strength: 1 });
+    info(ctx, input, s, box.x, box.y + box.h, ink, accent, fade(L * 0.26));
+    windowLight(ctx, tok, 0, 0, frame.w, frame.h, c.reduced ? 0.45 : c.t / L, { strength: 0.6 });
   }
   ctx.restore();
 }

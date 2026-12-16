@@ -1,0 +1,9 @@
+---
+/** Brand-asset tool: Print (dev only). Templates in src/studio/lib/tpl/print.ts. */
+if (!import.meta.env.DEV) return new Response(null, { status: 404 });
+import StudioLayout from '../layouts/StudioLayout.astro';
+import TemplateTool from './_TemplateTool.astro';
+---
+<StudioLayout title="Print" wide>
+  <TemplateTool tool="print" />
+</StudioLayout>

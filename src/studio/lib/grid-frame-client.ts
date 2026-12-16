@@ -42,7 +42,7 @@ function addChip() {
   // Copy the scoped-style attribute of an existing chip so the new one gets the same styling.
   const ref = list.querySelector('li');
   if (ref) for (const a of Array.from(ref.attributes)) if (a.name.startsWith('data-astro-cid')) li.setAttribute(a.name, a.value);
-  li.textContent = `[placeholder] New skill${chipCount++ ? ` ${chipCount}` : ''}`;
+  li.textContent = ['Newsletters', 'Video editing', 'Notion', 'Public speaking'][chipCount++ % 4];
   makeRoom(list, () => list.insertBefore(li, list.firstChild));
 }
 

@@ -1,5 +1,5 @@
 ---
-/** One programme session (any format). Placeholder fields are shown as [placeholder]. */
+/** One programme session (any format). Missing fields are left out. */
 interface Props {
   entry: { id: string; data: { format: string; kind: string; title: string; summary: string; date?: string; time?: string; host?: string; openToExternals?: boolean; status: string } };
   hostName?: string;
@@ -11,11 +11,13 @@ const H = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 const d = entry.data;
 const sameAsFormat = d.title === d.format;
 const fmtDate = (s?: string) => {
-  if (!s || s.includes('[placeholder]')) return '[placeholder] date';
+  if (!s || s.includes('[placeholder]')) return '';
   const dt = new Date(s);
   return isNaN(+dt) ? s : dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 };
-const time = !d.time || d.time.includes('[placeholder]') ? '[placeholder] time' : d.time;
+const time = !d.time || d.time.includes('[placeholder]') ? '' : d.time;
+const when = [fmtDate(d.date), time].filter(Boolean).join(', ');
+const host = hostName ?? (d.host && !d.host.includes('[placeholder]') ? d.host : '');
 ---
 <article class:list={['lb-prog', { 'lb-prog--compact': compact }]} data-kind={d.kind}>
   {sameAsFormat ? (
@@ -28,9 +30,9 @@ const time = !d.time || d.time.includes('[placeholder]') ? '[placeholder] time' 
   )}
   <p class="lb-prog__summary">{d.summary}</p>
   <dl class="lb-small lb-prog__meta">
-    <div><dt class="visually-hidden">When</dt><dd>{fmtDate(d.date)}, {time}</dd></div>
-    <div><dt class="visually-hidden">Host</dt><dd>{hostName ?? (d.host && !d.host.includes('[placeholder]') ? d.host : '[placeholder] host')}</dd></div>
-    {d.openToExternals && <div><dt class="visually-hidden">Guests</dt><dd>{d.status === 'placeholder' && '[placeholder] '}Guests welcome</dd></div>}
+    {when && <div><dt class="visually-hidden">When</dt><dd>{when}</dd></div>}
+    {host && <div><dt class="visually-hidden">Host</dt><dd>{host}</dd></div>}
+    {d.openToExternals && <div><dt class="visually-hidden">Guests</dt><dd>Guests welcome</dd></div>}
   </dl>
 </article>
 <style>

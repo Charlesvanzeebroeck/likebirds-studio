@@ -137,7 +137,7 @@ const data = { lines: lines.length ? lines : ['[placeholder] baseline'] };
     let vector: Floorplan['vector'] = null;
     if (img.url && img.isSvg) { try { vector = await parseFloorplanSvg(img.url); } catch (e) { console.warn('floorplan parse', e); } }
     floorplan = { img, vector };
-    el.floorNote.textContent = !img.url ? 'floorplan-ground is not in the library: a labelled frame stands in.'
+    el.floorNote.textContent = !img.url ? 'floorplan-ground is not in the library: the draft plan from the Floorplan tool is drawn in.'
       : vector ? `floorplan-ground: ${vector.paths.length} SVG strokes drawn in.` : 'floorplan-ground is a raster image: it is wiped in (send an SVG with strokes for the draw-in).';
   }
   async function refreshManifest(m?: Manifest) {

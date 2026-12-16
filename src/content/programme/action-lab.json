@@ -3,12 +3,11 @@
   "kind": "learning",
   "title": "Action lab",
   "summary": "Hands-on session, such as AI for lean entrepreneurs or productivity.",
-  "date": "[placeholder]",
-  "time": "[placeholder]",
-  "host": "[placeholder]",
+  "date": "2027-03-04",
+  "time": "16:00",
   "location": "Eskimofabriek, Ghent",
   "openToExternals": true,
   "order": 2,
-  "status": "placeholder",
-  "source": "LikeBirds community programme 2026 (lb-community-program-2026.my.canva.site). Format and summary are real; date, time, host and whether externals are welcome are [placeholder] until Vicky confirms."
+  "status": "draft",
+  "source": "LikeBirds community programme 2026 (lb-community-program-2026.my.canva.site). Format and summary are real; date and time are plausible drafts for the pitch, to confirm with Vicky. Host left open."
 }

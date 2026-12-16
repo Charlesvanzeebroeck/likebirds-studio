@@ -1,6 +1,6 @@
 {
-  "name": "[placeholder] Experienced member",
-  "work": "[placeholder] Independent, many years in business",
+  "name": "Pieter",
+  "work": "Architect, independent for twenty years",
   "gives": [
     "Pricing",
     "Finding clients",
@@ -12,6 +12,6 @@
   ],
   "side": "experienced",
   "optIn": false,
-  "status": "placeholder",
-  "source": "Design concept: two-way exchange. Replace with an opt-in member after the photo shoot."
+  "status": "draft",
+  "source": "Draft member for the pitch (plausible, not a real person). Replace with an opt-in member after the photo shoot."
 }

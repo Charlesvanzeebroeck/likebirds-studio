@@ -1,15 +1,17 @@
 /**
  * Tool 2 Pitch Teaser: canvas renderer (1920 x 1080, 5 s), choreography from the motion spec:
  *   0.0–1.8 s  floorplan strokes draw in (60 fps, paper friction). No floorplan yet: a clean architectural
- *              structural grid (bays, column marks) stands in, labelled [placeholder].
+ *              structural grid (bays, column marks) stands in, unlabelled.
  *   0.8–4.5 s  warm angled afternoon window light drifts across the plan (window mullions)
  *   1.6–2.6 s  hairline rule draws in; the welcome line masks up in the display face
  *   2.2–3.4 s  Perch & Snap: the engraved bird hops onto the hairline in 3 discrete 8 fps frames,
  *              pauses, then one crisp head tilt. No bounce, no flying.
  *   4.3–5.0 s  clean settle to paper so the deck loop is seamless
  */
+import { type Env } from './tpl/kit';
+import { drawPlanLinework, sharedPlan } from './tpl/floorplan';
 import {
-  type Tok, type Img, typeStyle, setType, wrap, placeholderBox, natural, fitRect, beat, ease, len, windowLight, inkBite,
+  type Tok, type Img, typeStyle, setType, wrap, placeholderBox, natural, fitRect, beat, ease, len, windowLight,
 } from './render-kit';
 
 export const TEASER_MS = 5000;
@@ -114,49 +116,6 @@ function layout(tok: Tok) {
   return { W, H, live, plan, col, gap };
 }
 
-/** Clean architectural stand-in: a structural grid of bays with column marks and axis labels. */
-function structuralGrid(ctx: CanvasRenderingContext2D, tok: Tok, box: { x: number; y: number; w: number; h: number }, p: number, e: (x: number) => number) {
-  const cols = 6, rows = 4;
-  const bw = box.w / cols, bh = box.h / rows;
-  const wall = len(tok.lines?.floorplan?.wall) || 2;
-  const part = len(tok.lines?.floorplan?.partition) || 1;
-  const segs: { x1: number; y1: number; x2: number; y2: number; w: number; c: string }[] = [];
-  // outer wall first, then grid axes
-  segs.push({ x1: box.x, y1: box.y, x2: box.x + box.w, y2: box.y, w: wall, c: tok.color.ink });
-  segs.push({ x1: box.x + box.w, y1: box.y, x2: box.x + box.w, y2: box.y + box.h, w: wall, c: tok.color.ink });
-  segs.push({ x1: box.x + box.w, y1: box.y + box.h, x2: box.x, y2: box.y + box.h, w: wall, c: tok.color.ink });
-  segs.push({ x1: box.x, y1: box.y + box.h, x2: box.x, y2: box.y, w: wall, c: tok.color.ink });
-  for (let i = 1; i < cols; i++) segs.push({ x1: box.x + i * bw, y1: box.y, x2: box.x + i * bw, y2: box.y + box.h, w: part, c: tok.color.rule });
-  for (let j = 1; j < rows; j++) segs.push({ x1: box.x, y1: box.y + j * bh, x2: box.x + box.w, y2: box.y + j * bh, w: part, c: tok.color.rule });
-  const n = segs.length;
-  ctx.save();
-  ctx.lineCap = 'square';
-  segs.forEach((sg, i) => {
-    const lp = e(Math.min(1, Math.max(0, (p - (i / n) * 0.45) / 0.55)));
-    if (lp <= 0) return;
-    ctx.strokeStyle = sg.c; ctx.lineWidth = sg.w;
-    ctx.beginPath(); ctx.moveTo(sg.x1, sg.y1); ctx.lineTo(sg.x1 + (sg.x2 - sg.x1) * lp, sg.y1 + (sg.y2 - sg.y1) * lp); ctx.stroke();
-  });
-  // column marks + axis labels appear once the grid is mostly drawn
-  const cp = e(Math.min(1, Math.max(0, (p - 0.6) / 0.4)));
-  if (cp > 0) {
-    ctx.globalAlpha = cp;
-    ctx.fillStyle = tok.color.ink;
-    const sz = 10;
-    for (let i = 0; i <= cols; i++) for (let j = 0; j <= rows; j++) ctx.fillRect(box.x + i * bw - sz / 2, box.y + j * bh - sz / 2, sz, sz);
-    ctx.font = `500 18px ${tok.type?.family?.mono || 'monospace'}`;
-    (ctx as any).letterSpacing = '0px';
-    ctx.fillStyle = tok.color['ink-muted'];
-    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    for (let i = 0; i < cols; i++) ctx.fillText(String.fromCharCode(65 + i), box.x + (i + 0.5) * bw, box.y - 12);
-    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-    for (let j = 0; j < rows; j++) ctx.fillText(String(j + 1), box.x - 14, box.y + (j + 0.5) * bh);
-    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText('[placeholder] floorplan-ground', box.x, box.y + box.h + 14);
-  }
-  ctx.restore();
-}
-
 function drawFloorplan(ctx: CanvasRenderingContext2D, tok: Tok, fp: Floorplan, box: { x: number; y: number; w: number; h: number }, p: number) {
   const ink = tok.color.ink;
   const wall = len(tok.lines?.floorplan?.wall) || 2;
@@ -195,8 +154,12 @@ function drawFloorplan(ctx: CanvasRenderingContext2D, tok: Tok, fp: Floorplan, b
     ctx.restore();
     return;
   }
-  const inset = 40;
-  structuralGrid(ctx, tok, { x: box.x + inset, y: box.y + inset, w: box.w - inset * 2, h: box.h - inset * 2 }, p, e);
+  // No floorplan asset yet: the draft Eskimofabriek linework from the Floorplan tool, wiped in.
+  const env: Env = { ctx, tok, W: ctx.canvas.width, H: ctx.canvas.height, u: 1, t: 0, trim: { x: 0, y: 0, w: ctx.canvas.width, h: ctx.canvas.height }, imgs: {} };
+  ctx.save();
+  ctx.beginPath(); ctx.rect(box.x, box.y, box.w * e(p), box.h); ctx.clip();
+  drawPlanLinework(env, sharedPlan(), 'ground', box);
+  ctx.restore();
 }
 
 const EXIT_START = 4300, EXIT_END = 5000;
@@ -285,10 +248,8 @@ export function renderTeaser(ctx: CanvasRenderingContext2D, input: TeaserInput, 
     if (input.bird.el) {
       const { w, h } = natural(input.bird.el);
       const r = fitRect(w, h, x, y, birdW, birdH, 'contain');
-      const sc = Math.hypot(ctx.getTransform().a, ctx.getTransform().b) || 1;
-      const pw = Math.min(r.w * sc, 1600);
-      const ink = inkBite(input.bird.el, pw, pw * (r.h / r.w), tok.imageTreatment?.inkThreshold ?? 0.55, tok.imageTreatment?.inkColor ?? tok.color.ink, 1, 1);
-      ctx.drawImage(ink, r.x, y + birdH - r.h, r.w, r.h);
+      // Cut-out engravings keep their full tone; the ink-bite stays a poster (Intaglio) effect.
+      ctx.drawImage(input.bird.el, r.x, y + birdH - r.h, r.w, r.h);
     } else {
       placeholderBox(ctx, tok, x, y, birdW, birdH, input.bird.name || 'bird-…');
     }
@@ -315,7 +276,8 @@ export function renderTeaser(ctx: CanvasRenderingContext2D, input: TeaserInput, 
     }
     setType(ctx, { ...label, weight: '500' });
     ctx.fillStyle = tok.color['ink-muted']; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
-    ctx.fillText('ESKIMOFABRIEK, GHENT', L.col.x + L.col.w, ly + logoH * 0.8);
+    setType(ctx, { ...typeStyle(tok, 'social', 'body'), size: logoH * 0.42 });
+    ctx.fillText('Eskimofabriek, Ghent', L.col.x + L.col.w, ly + logoH * 0.8);
     ctx.restore();
   }
 

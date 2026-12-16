@@ -23,7 +23,7 @@ const data = { programme, members, trial: trial?.data.text ?? '[placeholder] tri
       <div class="field">
         <label for="p-session">Programme session</label>
         <select id="p-session">
-          {programme.map((p) => <option value={p.id}>{p.format}{p.title !== p.format ? ` · ${p.title}` : ''}{p.status === 'placeholder' ? ' ([placeholder] details)' : ''}</option>)}
+          {programme.map((p) => <option value={p.id}>{p.format}{p.title !== p.format ? ` · ${p.title}` : ''}</option>)}
         </select>
       </div>
       <div class="field">
@@ -136,13 +136,13 @@ const data = { programme, members, trial: trial?.data.text ?? '[placeholder] tri
   const PH = '[placeholder]';
   const isPh = (v?: string) => !v || v.trim().startsWith(PH);
   function fmtDate(d?: string) {
-    if (isPh(d)) return `${PH} date`;
+    if (isPh(d)) return '';
     const dt = new Date(`${d}T12:00:00`);
-    return Number.isNaN(+dt) ? d! : dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    return Number.isNaN(+dt) ? d! : dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   }
-  const fmtTime = (t?: string) => (isPh(t) ? `${PH} time` : t!);
+  const fmtTime = (t?: string) => (isPh(t) ? '' : t!);
   function fmtHost(h?: string) {
-    if (isPh(h)) return `${PH} host`;
+    if (isPh(h)) return '';
     return data.members.find((m) => m.id === h)?.name ?? h!;
   }
   function text(): PosterText {
@@ -151,20 +151,22 @@ const data = { programme, members, trial: trial?.data.text ?? '[placeholder] tri
       format: s.format,
       title: s.title && s.title.trim() !== s.format.trim() ? s.title : null,
       summary: s.summary,
-      when: `${fmtDate(s.date)} · ${fmtTime(s.time)}`,
+      when: [fmtDate(s.date), fmtTime(s.time)].filter(Boolean).join(', '),
       host: fmtHost(s.host),
-      location: s.location ?? `${PH} location`,
-      guests: s.openToExternals ? '[placeholder] Guests welcome' : null,
+      location: s.location ?? 'Eskimofabriek, Ghent',
+      guests: s.openToExternals ? 'Guests welcome' : null,
       trial: data.trial,
     };
   }
 
   // ---------- assets ----------
   function fillSelect(sel: HTMLSelectElement, names: string[], none: string, missing: string) {
-    const cur = sel.value;
+    const cur = sel.dataset.filled ? sel.value : '__first';
+    sel.dataset.filled = '1';
     sel.innerHTML = '';
     sel.add(new Option(none, ''));
     if (!names.length) sel.add(new Option(missing, '__ph'));
+    // First fill: default to the first library asset.
     for (const n of names) sel.add(new Option(n, n));
     if ([...sel.options].some((o) => o.value === cur)) sel.value = cur;
     else if (names.length) sel.value = names[0];

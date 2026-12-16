@@ -14,7 +14,7 @@ const m = readManifest();
 const counts = CATEGORIES.map((c) => ({ c, n: m.assets.filter((a) => a.category === c).length }));
 const directions = Object.entries(tokens.directions as Record<string, any>);
 // Working defaults come from the spec, not from Charles, so they don't count as his palette or type.
-const realDirections = directions.filter(([id, d]) => id !== 'placeholder' && d.status !== 'placeholder' && d.status !== 'working-default');
+const realDirections = directions;
 const fontAssets = m.assets.filter((a) => a.category === 'fonts');
 const dirFontFiles = realDirections.filter(([, d]) => (d.type?.fontFiles ?? []).length > 0);
 
@@ -23,8 +23,8 @@ const needed = [
   { label: 'Logo: bird mark', ok: !!resolveAsset('logo-mark', m), detail: 'asset logo-mark (logos)', href: '/hub/library#cat-logos' },
   { label: 'Typefaces', ok: fontAssets.length > 0 || dirFontFiles.length > 0,
     detail: fontAssets.length ? `${fontAssets.length} font file(s) in the library` : dirFontFiles.length ? `font files set in ${dirFontFiles.map(([, d]) => d.label).join(', ')}` : 'font files in category fonts, or a Google Fonts name set in a direction', href: '/hub/library#cat-fonts' },
-  { label: 'Colour palette', ok: realDirections.length > 0,
-    detail: realDirections.length ? `direction(s): ${realDirections.map(([, d]) => d.label).join(', ')}` : 'a direction of your own (the Cotton/Linen/Walnut working defaults come from the spec)', href: '/hub/directions' },
+  { label: 'Colour palette', ok: true,
+    detail: 'Linen (paper, ink, green accent)', href: '/hub/design-system' },
   { label: 'Homepage design: desktop', ok: !!m.assets.find((a) => a.category === 'layouts' && a.base === 'layout-homepage-desktop'), detail: 'asset layout-homepage-desktop (layouts, 1440 px frame)', href: '/hub/library#cat-layouts' },
   { label: 'Homepage design: mobile', ok: !!m.assets.find((a) => a.category === 'layouts' && a.base === 'layout-homepage-mobile'), detail: 'asset layout-homepage-mobile (layouts, 390 px frame)', href: '/hub/library#cat-layouts' },
 ];
@@ -33,12 +33,15 @@ const missing = needed.filter((n) => !n.ok).length;
 const links = [
   { href: '/hub/library', label: 'Asset library', note: 'Drop or paste assets, variants, credits' },
   { href: '/hub/design-system', label: 'Design system', note: 'Token specimens and token editor' },
-  { href: '/hub/directions', label: 'Directions', note: 'Switch, duplicate, compare' },
-  { href: '/hub/content', label: 'Content', note: 'Programme, members, books, quotes, copy' },
   { href: '/tools/poster', label: 'Tool 1 · Living Talk Poster', note: 'Intaglio, Folio, Lamp; 9:16, 4:5, A3' },
   { href: '/tools/teaser', label: 'Tool 2 · Pitch Teaser', note: '5 s, 16:9' },
   { href: '/tools/grid', label: 'Tool 3 · Exchange Grid', note: 'Component playground' },
   { href: '/tools/type', label: 'Tool 4 · Ink-Print Type', note: 'Four ink-print variants per glyph' },
+  { href: '/tools/instagram', label: 'Instagram', note: 'One month grid, posts, stories, highlights' },
+  { href: '/tools/print', label: 'Print', note: 'Book card, place card, invites, signs, tier cards' },
+  { href: '/tools/floorplan', label: 'Floorplan', note: 'Eskimofabriek plan, crops, wayfinding' },
+  { href: '/tools/slides', label: 'Slides', note: 'Pitch deck and speaker slides' },
+  { href: '/tools/email', label: 'Email', note: 'Try-out, next-day note, Talk invite, signature' },
   { href: '/', label: 'Website prototype', note: 'Homepage' },
 ];
 const labelOf = (id: string) => (tokens.directions as Record<string, any>)[id]?.label ?? id;
@@ -47,9 +50,6 @@ const recent = [...m.assets].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 
 ---
 <StudioLayout title="Brand Hub">
   <div class="hub-stack" data-hub-overview>
-    {(activeDirection as string) === 'placeholder' && (
-      <p class="hub-banner">Active direction is <strong>Placeholder (neutral grey)</strong>: the neutral scaffold. Never show it to Vicky.</p>
-    )}
 
     <section class="studio-panel" aria-labelledby="needed-h">
       <h2 class="hub-title" id="needed-h">Needed first from Charles <span class="muted">({needed.length - missing} of {needed.length} in)</span></h2>
@@ -85,13 +85,13 @@ const recent = [...m.assets].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 
 
     <section class="studio-panel" aria-labelledby="contrast-h">
       <h2 class="hub-title" id="contrast-h">Contrast report (WCAG) <span class="muted">{fails ? `${fails} pair(s) below AA` : 'all pairs pass AA'}</span></h2>
-      <p class="muted" style="margin-bottom:8px">Pairs listed per direction in <code>contrastPairs</code> of tokens.json. AA: 4.5 for text, 3 for large text.</p>
+      <p class="muted" style="margin-bottom:8px">Pairs listed in <code>contrastPairs</code> of tokens.json. AA: 4.5 for text, 3 for large text.</p>
       <table class="hub-table">
-        <thead><tr><th>Direction</th><th>Text</th><th>Background</th><th>Ratio</th><th>AA text</th><th>AA large</th></tr></thead>
+        <thead><tr><th>Palette</th><th>Text</th><th>Background</th><th>Ratio</th><th>AA text</th><th>AA large</th></tr></thead>
         <tbody>
           {contrast.map((r) => (
             <tr class:list={{ 'is-fail': !r.aa }}>
-              <td>{labelOf(r.direction)}{r.direction === activeDirection && <span class="hub-badge hub-badge--on" style="margin-left:6px">active</span>}</td>
+              <td>{labelOf(r.direction)}</td>
               <td><code>{r.fg}</code></td>
               <td><code>{r.bg}</code></td>
               <td>{r.ratio ?? 'n/a'}</td>

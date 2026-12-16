@@ -1,0 +1,9 @@
+---
+/** Brand-asset tool: Instagram (dev only). Templates in src/studio/lib/tpl/instagram.ts. */
+if (!import.meta.env.DEV) return new Response(null, { status: 404 });
+import StudioLayout from '../layouts/StudioLayout.astro';
+import TemplateTool from './_TemplateTool.astro';
+---
+<StudioLayout title="Instagram" wide>
+  <TemplateTool tool="instagram" />
+</StudioLayout>

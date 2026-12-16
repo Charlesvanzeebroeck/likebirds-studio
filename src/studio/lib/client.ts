@@ -9,11 +9,6 @@ export async function api<T = any>(path: string, init?: RequestInit): Promise<T>
 export const getTokens = () => api('/api/tokens');
 export const putTokens = (t: unknown) => api('/api/tokens', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(t) });
 
-export async function setActiveDirection(id: string) {
-  const t = await getTokens();
-  t.meta.activeDirection = id;
-  await putTokens(t);
-}
 
 export const listContent = (c: string) => api<{ id: string; data: any }[]>(`/api/content/${c}`);
 export const putContent = (c: string, id: string, data: unknown) =>

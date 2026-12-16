@@ -151,8 +151,8 @@ export function fitRect(iw: number, ih: number, x: number, y: number, w: number,
 
 /**
  * Missing asset, drawn as an engraving plate: paper-alt ground, fine ink hatching, a plate mark,
- * crop marks, and a small "[placeholder] <name>" caption. Composed enough to judge a layout, and
- * still plainly a placeholder.
+ * crop marks. Quiet and unlabelled (Charles: no bracketed placeholders in designs); the tools'
+ * panels say which asset is missing.
  */
 export function placeholderBox(ctx: CanvasRenderingContext2D, tok: Tok, x: number, y: number, w: number, h: number, name: string, unit = 1) {
   const ink = tok.color?.ink ?? '#1a1a1a';
@@ -193,21 +193,6 @@ export function placeholderBox(ctx: CanvasRenderingContext2D, tok: Tok, x: numbe
     ctx.moveTo(cx, cy + sy * cm); ctx.lineTo(cx, cy); ctx.lineTo(cx + sx * cm, cy);
     ctx.stroke();
   }
-  // Caption on a paper slip at the plate's foot.
-  const size = Math.max(9, Math.min(20 * u, w / 26));
-  ctx.font = `500 ${size}px ${tok.type?.family?.mono || 'monospace'}`;
-  (ctx as any).letterSpacing = '0px';
-  const lines = wrap(ctx, `[placeholder] ${name}`, w - 2 * inset - 4 * size);
-  const lh = size * 1.35;
-  const boxW = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 1.6 * size;
-  const boxH = lines.length * lh + 0.9 * size;
-  const bx = x + inset + size * 0.8, by = y + h - inset - boxH - size * 0.8;
-  ctx.fillStyle = tok.color?.paper ?? '#f4f4f4';
-  ctx.fillRect(bx, by, boxW, boxH);
-  ctx.fillStyle = muted;
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'top';
-  lines.forEach((l, i) => ctx.fillText(l, bx + 0.8 * size, by + 0.5 * size + i * lh));
   ctx.restore();
 }
 
