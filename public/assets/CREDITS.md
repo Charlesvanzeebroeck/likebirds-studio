@@ -98,3 +98,15 @@ Fonts: SIL Open Font License 1.1, via Fontsource.
 - **photo-insp-camera**: from Charles's inspiration folder (~/Documents/LikeBirds/Inspiration/photo/image 5.png), photographer unknown. Pitch placeholder only, replace before publishing.
 - **photo-insp-reading-floor**: from Charles's inspiration folder (~/Documents/LikeBirds/Inspiration/photo/image 8.png), photographer unknown. Pitch placeholder only, replace before publishing.
 - **photo-insp-library-play**: from Charles's inspiration folder (~/Documents/LikeBirds/Inspiration/photo/image 9.png), photographer unknown. Pitch placeholder only, replace before publishing.
+
+## Floorplan options and portraits (added by Charles, 17 Dec)
+
+- **plan-iso-colour**: Isometric floorplan, soft colour wash. Charles's design option, from ~/Documents/LikeBirds/floorplan.tiff.
+- **plan-iso-line**: Isometric floorplan, clean linework. Charles's design option, from ~/Documents/LikeBirds/floorplan1.tiff.
+- **plan-iso-pencil**: Isometric floorplan, pencil hatching. Charles's design option, from ~/Documents/LikeBirds/floorplan2.tiff.
+- **plan-iso-ink**: Isometric floorplan, bold ink. Charles's design option, from ~/Documents/LikeBirds/floorplan3.tiff.
+- **plan-iso-warm**: Isometric floorplan, warm wood floors. Charles's design option, from ~/Documents/LikeBirds/floorplan4.tiff.
+- **portrait-glasses**: Portrait, glasses, flash. Charles's pick (portrait reference), photographer unknown, from ~/Documents/LikeBirds/portrait.png.
+- **portrait-close**: Portrait, close and quiet. Charles's pick (portrait reference), photographer unknown, from ~/Documents/LikeBirds/portrait2.png.
+- **portrait-chair**: Portrait on a chair, window light. Charles's pick (portrait reference), photographer unknown, from ~/Documents/LikeBirds/portrait3.png.
+- **portrait-side**: Side portrait in front of drawings. Charles's pick (portrait reference), photographer unknown, from ~/Documents/LikeBirds/sideportrait.png.

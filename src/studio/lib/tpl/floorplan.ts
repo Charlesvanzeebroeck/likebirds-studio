@@ -3,7 +3,8 @@
  * The room layout is a draft until Vicky's real floorplan arrives: drag rooms on the canvas to
  * match it (0.5 m snap); the layout is shared by every template in this tool.
  */
-import { inked, type Template, type Env, type Data, col, text, fit, paper, fill, measure, trim } from './kit';
+import { inked, type Template, type Env, type Data, col, text, fit, paper, fill, measure, trim, stock } from './kit';
+import { natural } from '../render-kit';
 
 type Room = { id: string; name: string; x: number; y: number; w: number; h: number; kind?: 'table' | 'shelf' | 'talk' | 'booths' | 'stairs' | 'desks' };
 type Plan = { w: number; h: number; ground: Room[]; upstairs: Room[] };
@@ -195,4 +196,80 @@ export const sign: Template = {
   },
 };
 
-export const FLOORPLAN: Template[] = [ground, upstairs, crop, sign];
+
+// ---------------------------------------------------------------------------------------------
+// Illustrated plans: Charles's isometric drawings of the space (five styles in the library,
+// category floorplans). The drawing is the image; one colour sheet and one title around it.
+
+const isoField = { key: 'iso', label: 'Plan drawing', kind: 'image' as const, value: 'plan-iso-ink', category: 'floorplans' as any };
+const sheetField = { key: 'sheet', label: 'Sheet', kind: 'choice' as const, value: 'Paper', options: ['Paper', 'Pink', 'Green'] };
+const sheetRole = (v: string) => (v === 'Pink' ? 'pop' : v === 'Green' ? 'green' : 'paper');
+
+/** Zones of the drawing, as a source rectangle in fractions of the image (labels as drawn on the plan). */
+const ZONES: Record<string, [number, number, number, number]> = {
+  'Whole floor': [0, 0, 1, 1],
+  'Kitchen & lounge': [0.12, 0.22, 0.42, 0.62],
+  'Creative lab': [0.42, 0.42, 0.42, 0.56],
+  Coworking: [0.5, 0.02, 0.5, 0.62],
+  'Reading corner': [0, 0.3, 0.32, 0.7],
+};
+
+/** Draw a zone of the image to cover r (multiply, so white paper in the drawing takes the sheet colour). */
+function drawZone(e: Env, img: any, zone: [number, number, number, number], r: { x: number; y: number; w: number; h: number }, contain = false) {
+  if (!img?.el) return;
+  const { w: iw, h: ih } = natural(img.el);
+  let [zx, zy, zw, zh] = zone.map((v, i) => v * (i % 2 ? ih : iw)) as [number, number, number, number];
+  const ra = r.w / r.h, za = zw / zh;
+  if (!contain) {
+    // grow the zone to the target aspect, centred, kept inside the image
+    if (za > ra) { const nh = zw / ra; zy -= (nh - zh) / 2; zh = nh; } else { const nw = zh * ra; zx -= (nw - zw) / 2; zw = nw; }
+    zw = Math.min(zw, iw); zh = Math.min(zh, ih);
+    zx = Math.max(0, Math.min(iw - zw, zx)); zy = Math.max(0, Math.min(ih - zh, zy));
+  }
+  let dx = r.x, dy = r.y, dw = r.w, dh = r.h;
+  if (contain) { const k = Math.min(r.w / zw, r.h / zh); dw = zw * k; dh = zh * k; dx = r.x + (r.w - dw) / 2; dy = r.y + (r.h - dh) / 2; }
+  inked(e, (q) => {
+    q.ctx.save();
+    q.ctx.globalCompositeOperation = 'multiply';
+    q.ctx.filter = 'brightness(1.1) contrast(1.15)'; // lift the drawing's own paper to white so the sheet shows through
+    q.ctx.drawImage(img.el, zx, zy, zw, zh, dx * q.u, dy * q.u, dw * q.u, dh * q.u);
+    q.ctx.restore();
+  });
+}
+
+export const isoSheet: Template = {
+  id: 'plan-iso', label: 'Illustrated plan', use: 'C3: the drawn plan of the space, A3 landscape',
+  size: { mm: [420, 297] },
+  fields: [isoField, sheetField, { key: 'title', label: 'Title', kind: 'text', value: 'Eskimofabriek, ground floor' }],
+  draw(e, d) {
+    const role = sheetRole(d.sheet);
+    if (role === 'paper') paper(e, 'paper', 0); else stock(e, role);
+    const t = trim(e);
+    text(e, d.title, t.x + 18, t.y + 14, 300, { face: 'display', size: 16 });
+    drawZone(e, e.imgs.iso, ZONES['Whole floor'], { x: t.x + 10, y: t.y + 40, w: t.w - 20, h: t.h - 50 }, true);
+  },
+};
+
+export const isoPost: Template = {
+  id: 'plan-iso-post', label: 'Plan detail post', use: 'C4 · G1: one zone of the drawn plan, for a post',
+  size: { px: [1080, 1350] },
+  fields: [
+    isoField,
+    { key: 'zone', label: 'Zone', kind: 'choice', value: 'Kitchen & lounge', options: Object.keys(ZONES) },
+    sheetField,
+    { key: 'line', label: 'Title', kind: 'text', value: 'Where lunch happens.' },
+    { key: 'sub', label: 'Second line', kind: 'text', value: 'Every day at 12:30. Not a must, but we encourage it.' },
+  ],
+  draw(e, d) {
+    const role = sheetRole(d.sheet === 'Paper' ? 'Pink' : d.sheet);
+    stock(e, role);
+    // the drawing on paper in the top, the colour sheet carries the words
+    fill(e, col(e, 'paper'), { x: 0, y: 0, w: 1080, h: 880 });
+    drawZone(e, e.imgs.iso, ZONES[d.zone] ?? ZONES['Whole floor'], { x: 0, y: 0, w: 1080, h: 880 });
+    const t = fit(e, d.line, 912, 120, { maxLines: 2, maxH: 300 });
+    text(e, d.line, 84, 920, 912, t);
+    text(e, d.sub, 84, 1350 - 84 - 36, 912, { size: 30 });
+  },
+};
+
+export const FLOORPLAN: Template[] = [isoSheet, isoPost, ground, upstairs, crop, sign];

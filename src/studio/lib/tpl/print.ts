@@ -172,7 +172,7 @@ export const yearbook: Template = {
     { key: 'brought', label: 'What they brought', kind: 'area', value: 'A drawing hour on Friday mornings, open to anyone who wants to sketch their ideas before pitching them.' },
     { key: 'learned', label: 'What they learned', kind: 'area', value: 'How to price a project instead of an hour. Pieter took her through his quotes over three lunches.' },
     { key: 'win', label: 'A win', kind: 'text', value: 'Her first book cover, for a Ghent publisher.' },
-    pic('photo-book-swap'),
+    { ...pic('portrait-chair'), label: 'Portrait', category: ['portraits', 'space'] as any },
   ],
   draw(e, d) {
     const t = trim(e);

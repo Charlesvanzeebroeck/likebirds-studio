@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1797503733417,
+  "updatedAt": 1797505870321,
   "assets": [
     {
       "name": "bird-barn-owl",
@@ -2012,6 +2012,219 @@
       ],
       "createdAt": 1797503733417,
       "updatedAt": 1797503733417
+    },
+    {
+      "name": "plan-iso-colour",
+      "base": "plan-iso-colour",
+      "category": "floorplans",
+      "file": "floorplans/plan-iso-colour.jpg",
+      "mime": "image/jpeg",
+      "width": 1376,
+      "height": 768,
+      "credit": "Charles's design option",
+      "source": "~/Documents/LikeBirds/floorplan.tiff",
+      "license": "Charles's own work",
+      "tags": [
+        "isometric",
+        "colour",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797505870321,
+      "updatedAt": 1797505870321,
+      "description": "Isometric floorplan, soft colour wash"
+    },
+    {
+      "name": "plan-iso-line",
+      "base": "plan-iso-line",
+      "category": "floorplans",
+      "file": "floorplans/plan-iso-line.jpg",
+      "mime": "image/jpeg",
+      "width": 1376,
+      "height": 768,
+      "credit": "Charles's design option",
+      "source": "~/Documents/LikeBirds/floorplan1.tiff",
+      "license": "Charles's own work",
+      "tags": [
+        "isometric",
+        "line",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797505870321,
+      "updatedAt": 1797505870321,
+      "description": "Isometric floorplan, clean linework"
+    },
+    {
+      "name": "plan-iso-pencil",
+      "base": "plan-iso-pencil",
+      "category": "floorplans",
+      "file": "floorplans/plan-iso-pencil.jpg",
+      "mime": "image/jpeg",
+      "width": 1376,
+      "height": 768,
+      "credit": "Charles's design option",
+      "source": "~/Documents/LikeBirds/floorplan2.tiff",
+      "license": "Charles's own work",
+      "tags": [
+        "isometric",
+        "pencil",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797505870321,
+      "updatedAt": 1797505870321,
+      "description": "Isometric floorplan, pencil hatching"
+    },
+    {
+      "name": "plan-iso-ink",
+      "base": "plan-iso-ink",
+      "category": "floorplans",
+      "file": "floorplans/plan-iso-ink.jpg",
+      "mime": "image/jpeg",
+      "width": 1376,
+      "height": 768,
+      "credit": "Charles's design option",
+      "source": "~/Documents/LikeBirds/floorplan3.tiff",
+      "license": "Charles's own work",
+      "tags": [
+        "isometric",
+        "ink",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797505870321,
+      "updatedAt": 1797505870321,
+      "description": "Isometric floorplan, bold ink"
+    },
+    {
+      "name": "plan-iso-warm",
+      "base": "plan-iso-warm",
+      "category": "floorplans",
+      "file": "floorplans/plan-iso-warm.jpg",
+      "mime": "image/jpeg",
+      "width": 1376,
+      "height": 768,
+      "credit": "Charles's design option",
+      "source": "~/Documents/LikeBirds/floorplan4.tiff",
+      "license": "Charles's own work",
+      "tags": [
+        "isometric",
+        "colour",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797505870321,
+      "updatedAt": 1797505870321,
+      "description": "Isometric floorplan, warm wood floors"
+    },
+    {
+      "name": "portrait-glasses",
+      "base": "portrait-glasses",
+      "category": "portraits",
+      "file": "portraits/portrait-glasses.jpg",
+      "mime": "image/jpeg",
+      "width": 400,
+      "height": 530,
+      "credit": "Charles's pick (portrait reference), photographer unknown",
+      "source": "~/Documents/LikeBirds/portrait.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "portrait",
+        "flash",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder portrait: replace with a real member before publishing."
+      ],
+      "createdAt": 1797505870321,
+      "updatedAt": 1797505870321,
+      "description": "Portrait, glasses, flash"
+    },
+    {
+      "name": "portrait-close",
+      "base": "portrait-close",
+      "category": "portraits",
+      "file": "portraits/portrait-close.jpg",
+      "mime": "image/jpeg",
+      "width": 480,
+      "height": 600,
+      "credit": "Charles's pick (portrait reference), photographer unknown",
+      "source": "~/Documents/LikeBirds/portrait2.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "portrait",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder portrait: replace with a real member before publishing."
+      ],
+      "createdAt": 1797505870321,
+      "updatedAt": 1797505870321,
+      "description": "Portrait, close and quiet"
+    },
+    {
+      "name": "portrait-chair",
+      "base": "portrait-chair",
+      "category": "portraits",
+      "file": "portraits/portrait-chair.jpg",
+      "mime": "image/jpeg",
+      "width": 1200,
+      "height": 1499,
+      "credit": "Charles's pick (portrait reference), photographer unknown",
+      "source": "~/Documents/LikeBirds/portrait3.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "portrait",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder portrait: replace with a real member before publishing."
+      ],
+      "createdAt": 1797505870321,
+      "updatedAt": 1797505870321,
+      "description": "Portrait on a chair, window light"
+    },
+    {
+      "name": "portrait-side",
+      "base": "portrait-side",
+      "category": "portraits",
+      "file": "portraits/portrait-side.jpg",
+      "mime": "image/jpeg",
+      "width": 736,
+      "height": 827,
+      "credit": "Charles's pick (portrait reference), photographer unknown",
+      "source": "~/Documents/LikeBirds/sideportrait.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "portrait",
+        "studio",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder portrait: replace with a real member before publishing."
+      ],
+      "createdAt": 1797505870321,
+      "updatedAt": 1797505870321,
+      "description": "Side portrait in front of drawings"
     }
   ]
 }

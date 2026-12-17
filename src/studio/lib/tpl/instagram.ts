@@ -140,22 +140,27 @@ export const exchange: Template = {
     { key: 'aGives', label: 'Brings', kind: 'text', value: DRAFT.exchange.aGives },
     { key: 'b', label: 'Second member', kind: 'text', value: DRAFT.exchange.b },
     { key: 'bGives', label: 'Brings', kind: 'text', value: DRAFT.exchange.bGives },
+    { ...pic('portrait-side', 'pa', 'First portrait'), category: ['portraits', 'space'] as any },
+    { ...pic('portrait-close', 'pb', 'Second portrait'), category: ['portraits', 'space'] as any },
   ],
   draw(e, d) {
-    // Two sheets, two members: black for the one who has done it for years, green for the newcomer.
+    // Two sheets, two members, each with their portrait: black for the one who has done it for years, green for the newcomer.
     paper(e, 'paper', 0);
     stock(e, 'accent', { x: 0, y: 0, w: 1080, h: 690 }, 0);
     stock(e, 'green', { x: 0, y: 660, w: 1080, h: 690 }, 1);
-    const w = 1080 - 2 * M;
+    const PW = 380;
+    photo(e, e.imgs.pa, { x: 1080 - PW, y: 0, w: PW, h: 675 }, [0.5, 0.35]);
+    photo(e, e.imgs.pb, { x: 1080 - PW, y: 675, w: PW, h: 675 }, [0.5, 0.35]);
+    const w = 1080 - 2 * M - PW + 20;
     const light = col(e, 'accent-ink');
     const a = `${d.a} brings ${d.aGives}.`, b = `${d.b} brings ${d.bGives}.`;
-    const ta = fit(e, a, w, 120, { maxLines: 4, maxH: 470, leading: 0.98, color: light });
-    const tb = fit(e, b, w, 120, { maxLines: 4, maxH: 470, leading: 0.98 });
+    const ta = fit(e, a, w, 110, { maxLines: 6, maxH: 500, leading: 0.98, color: light });
+    const tb = fit(e, b, w, 110, { maxLines: 6, maxH: 420, leading: 0.98 });
     const sz = Math.min(ta.size, tb.size);
     const ha = measure(e, a, w, { ...ta, size: sz });
     text(e, a, M, 640 - M * 0.4 - ha, w, { ...ta, size: sz });
     text(e, b, M, 720, w, { ...tb, size: sz });
-    text(e, 'The exchange, at the noon table.', M, 1350 - M - 40, w, { size: 30 });
+    text(e, 'The exchange, at the noon table.', M, 1350 - M - 40, w, { size: 26 });
   },
 };
 

@@ -154,17 +154,20 @@ export const speaker: Template = {
   fields: [
     { key: 'format', label: 'Format', kind: 'text', value: 'Show & tell' },
     { key: 'title', label: 'Title', kind: 'text', value: 'How I priced my first big project' },
-    { key: 'host', label: 'Host', kind: 'text', value: 'Pieter, architect' },
+    { key: 'host', label: 'Host', kind: 'text', value: 'Lotte, illustrator' },
+    { key: 'photo', label: 'Host portrait', kind: 'image', value: 'portrait-chair', category: ['portraits', 'space'] as any },
   ],
   draw(e, d) {
     stock(e, 'accent');
     const light = col(e, 'accent-ink');
     text(e, d.format, M, M, 1000, { size: 34, color: col(e, 'pop') });
-    const t = fit(e, d.title, 1680, 240, { maxLines: 3, maxH: 700, color: light });
-    const h = measure(e, d.title, 1300, t);
-    text(e, d.title, M, 1080 - M - 80 - h, 1680, t);
+    // The host's portrait takes the right third; the title runs beside it.
+    photo(e, e.imgs.photo, { x: 1300, y: 0, w: 620, h: 1080 }, [0.5, 0.4]);
+    const t = fit(e, d.title, 1080, 200, { maxLines: 4, maxH: 700, color: light });
+    const h = measure(e, d.title, 1080, t);
+    text(e, d.title, M, 1080 - M - 80 - h, 1080, t);
     text(e, d.host, M, 1080 - M - 40, 1000, { size: 34, color: light });
-    wordmark(e, 1920 - M, 1080 - M - 40, 40, light, 'right');
+    wordmark(e, 1300 - 60, 1080 - M - 40, 40, light, 'right');
   },
 };
 
