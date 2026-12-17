@@ -124,19 +124,19 @@ const url = (a: { file: string; updatedAt: number }) => `/assets/${a.file}?v=${a
   import { getTokens, putTokens, toast } from '../lib/client';
   document.querySelectorAll<HTMLInputElement>('.hub-swatch__pick').forEach((inp) => {
     inp.addEventListener('input', () => {
-      const chip = inp.parentElement?.querySelector<HTMLElement>('.hub-swatch__chip');
+      const chip = inp.parentElement?.querySelector<HTMLElement>('.hub-pswatch__chip');
       if (chip) chip.style.background = inp.value;
     });
     inp.addEventListener('change', async () => {
       const dir = inp.dataset.dir!;
-      const role = inp.dataset.role!;
+      const roles = (inp.dataset.roles ?? '').split(',').filter(Boolean);
       try {
         const t = await getTokens();
-        t.directions[dir].color[role] = inp.value.toUpperCase();
+        for (const role of roles) t.directions[dir].color[role] = inp.value.toUpperCase();
         await putTokens(t);
         const val = inp.parentElement?.querySelector<HTMLElement>('[data-val]');
         if (val) val.textContent = inp.value.toUpperCase();
-        toast(`Saved ${role}`);
+        toast(`Saved ${roles.length} roles`);
       } catch (e) { toast((e as Error).message, 'error'); }
     });
   });

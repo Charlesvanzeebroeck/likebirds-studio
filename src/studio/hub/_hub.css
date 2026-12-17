@@ -207,3 +207,15 @@ body.hub-modal-open { overflow: hidden; }
   .hub-content { grid-template-columns: 1fr; }
   .hub-itemrow { grid-template-columns: 1fr 1fr; }
 }
+
+/* Palette: one swatch per colour in use, with the roles that reuse it */
+.hub-palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+.hub-pswatch { display: grid; gap: 4px; position: relative; align-content: start; }
+.hub-pswatch__chip { display: block; height: 110px; border-radius: 10px; border: 1px solid rgba(0, 0, 0, 0.12); }
+.hub-pswatch__name { font-size: 13px; font-weight: 600; color: var(--hub-ink); }
+.hub-pswatch__val { font-size: 12px; color: var(--hub-muted); }
+.hub-pswatch__roles { font-size: 11px; line-height: 1.35; color: var(--hub-muted); }
+.hub-pswatch .hub-swatch__pick { width: 100% !important; height: 110px !important; }
+.hub-palette.is-compact { grid-template-columns: repeat(4, 42px); gap: 8px; }
+.hub-palette.is-compact .hub-pswatch__chip { height: 42px; border-radius: 8px; }
+.hub-palette.is-compact .hub-pswatch__name { display: none; }

@@ -1,5 +1,8 @@
 ---
-/** Grouped colour swatches: paper, ink, accent, blocks. Reads CSS vars inside [data-direction]. */
+/**
+ * The palette as Charles reads it: one swatch per colour actually used (four), each listing the
+ * token roles that reuse it. Editing a swatch rewrites every role that shares that colour.
+ */
 interface Props {
   directionId: string;
   color: Record<string, string>;
@@ -7,42 +10,33 @@ interface Props {
   editable?: boolean;
 }
 const { directionId, color, compact = false, editable = false } = Astro.props;
-const GROUPS = [
-  { id: 'paper', label: 'Paper', roles: ['paper', 'paper-alt'] },
-  { id: 'ink', label: 'Ink', roles: ['ink', 'ink-muted', 'rule'] },
-  { id: 'accent', label: 'Accent', roles: ['accent', 'accent-ink', 'hover'] },
-  { id: 'blocks', label: 'Blocks', roles: ['block-1', 'block-2'] },
-];
-const NAMES: Record<string, string> = {
-  paper: 'Paper', 'paper-alt': 'Alt paper', ink: 'Ink', 'ink-muted': 'Muted', rule: 'Rule',
-  accent: 'Accent', 'accent-ink': 'On accent', hover: 'Hover', 'block-1': 'Block 1', 'block-2': 'Block 2',
+const ORDER = ['paper', 'paper-alt', 'ink', 'ink-muted', 'rule', 'accent', 'accent-ink', 'hover', 'focus', 'disabled', 'block-1', 'block-2', 'block-3', 'pop', 'green'];
+const ROLE_NAMES: Record<string, string> = {
+  paper: 'Paper', 'paper-alt': 'Alt paper', ink: 'Ink', 'ink-muted': 'Muted text', rule: 'Rules', accent: 'Accent',
+  'accent-ink': 'Text on accent', hover: 'Hover', focus: 'Focus', disabled: 'Disabled', 'block-1': 'Block 1', 'block-2': 'Block 2',
+  'block-3': 'Block 3', pop: 'Second colour', green: 'Third colour',
 };
+const hex = (v: string) => (/^#[0-9a-f]{6}$/i.test(v ?? '') ? v.toUpperCase() : null);
+const groups: { value: string; roles: string[] }[] = [];
+for (const r of [...ORDER, ...Object.keys(color).filter((k) => !ORDER.includes(k))]) {
+  const v = hex(color[r]);
+  if (!v) continue;
+  const g = groups.find((x) => x.value === v);
+  if (g) g.roles.push(r); else groups.push({ value: v, roles: [r] });
+}
+const nameOf = (roles: string[]) =>
+  roles.includes('paper') ? 'Paper' : roles.includes('ink') ? 'Black' : roles.includes('pop') ? 'Blue' : roles.includes('green') ? 'Grey-green' : ROLE_NAMES[roles[0]] ?? roles[0];
 ---
-<div class:list={['hub-swatches', { 'is-compact': compact }]} data-direction={directionId} data-swatches>
-  {GROUPS.map((g) => (
-    <div class="hub-sgroup" data-group={g.id}>
-      <span class="hub-sgroup__label">{g.label}</span>
-      <div class="hub-srow">
-        {g.roles.filter((r) => color[r]).map((r) => (
-          <div class="hub-swatch" data-role={r}>
-            <span class="hub-swatch__chip" style={`background: var(--lb-color-${r})`}></span>
-            <span class="hub-swatch__name">{NAMES[r] ?? r}</span>
-            {!compact && <code class="hub-swatch__val" data-val>{color[r]}</code>}
-            {editable && (
-              <input
-                type="color"
-                class="hub-swatch__pick"
-                value={/^#[0-9a-f]{6}$/i.test(color[r]) ? color[r] : '#000000'}
-                disabled={!/^#[0-9a-f]{6}$/i.test(color[r])}
-                data-dir={directionId}
-                data-role={r}
-                aria-label={`Edit ${r} colour`}
-                title={/^#[0-9a-f]{6}$/i.test(color[r]) ? `Edit ${r}` : 'Not a hex colour: edit tokens.json'}
-              />
-            )}
-          </div>
-        ))}
-      </div>
+<div class:list={['hub-palette', { 'is-compact': compact }]} data-direction={directionId} data-swatches>
+  {groups.map((g) => (
+    <div class="hub-pswatch">
+      <span class="hub-pswatch__chip" style={`background: ${g.value}`}></span>
+      <span class="hub-pswatch__name">{nameOf(g.roles)}</span>
+      {!compact && <code class="hub-pswatch__val" data-val>{g.value}</code>}
+      {!compact && <span class="hub-pswatch__roles">{g.roles.map((r) => ROLE_NAMES[r] ?? r).join(', ')}</span>}
+      {editable && (
+        <input type="color" class="hub-swatch__pick" value={g.value} data-dir={directionId} data-roles={g.roles.join(',')} aria-label={`Edit ${nameOf(g.roles)}`} title={`Edit ${nameOf(g.roles)}`} />
+      )}
     </div>
   ))}
 </div>
