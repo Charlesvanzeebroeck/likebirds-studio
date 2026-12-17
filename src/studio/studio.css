@@ -1,6 +1,6 @@
 /* Studio chrome on Charles's studio design system (ui/studio-tokens.css + ui/studio-ui.css).
    Same look as his other tools: quiet monochrome UI, dark stage on the left, controls panel on the right. */
-.studio { min-height: 100vh; background: var(--s-canvas); }
+.studio { min-height: 100vh; background: var(--s-canvas); font-feature-settings: "calt" 1; } /* keep Ink alternates on under letter-spacing */
 .studio *, .studio *::before, .studio *::after { box-sizing: border-box; }
 
 /* Top bar */

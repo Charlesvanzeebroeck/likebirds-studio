@@ -236,9 +236,11 @@ export function inkGlyph(cmds: readonly Cmd[], params: InkParams, seed: number, 
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
     const dy = (jr() * 2 - 1) * jit;
     const dx = (jr() * 2 - 1) * jit * 0.35;
-    const a = ((jr() * 2 - 1) * (params.jitter ?? 0) * 0.1 * Math.PI) / 180;
+    const a = ((jr() * 2 - 1) * (params.jitter ?? 0) * 0.16 * Math.PI) / 180;
     const ca = Math.cos(a), sa = Math.sin(a);
-    src = src.map((c) => c.map(([x, y]): Pt => [cx + (x - cx) * ca - (y - cy) * sa + dx, cy + (x - cx) * sa + (y - cy) * ca + dy]));
+    // a slightly different squeeze per impression: wider or narrower by up to ~3 %
+    const sx = 1 + (jr() * 2 - 1) * (params.jitter ?? 0) * 0.0022;
+    src = src.map((c) => c.map(([x, y]): Pt => [cx + ((x - cx) * ca - (y - cy) * sa) * sx + dx, cy + (x - cx) * sa + (y - cy) * ca + dy]));
   }
   const areas = src.map(signedArea);
   let outerIdx = 0;
@@ -248,7 +250,10 @@ export function inkGlyph(cmds: readonly Cmd[], params: InkParams, seed: number, 
   const outwardSign = areas[outerIdx] > 0 ? -1 : 1;
   const rand = mulberry32(seed);
 
-  const spread = params.spread * scale;
+  // Ink load: each impression takes a different amount of ink, so the variants differ in weight
+  // as well as in their edges (otherwise the four cuts of a letter read as the same glyph).
+  const load = 0.62 + 0.76 * jr();
+  const spread = params.spread * scale * load;
   const rough = params.roughness * scale;
   const wavelength = (1000 / Math.max(0.5, params.wobble)) * scale;
   const step = Math.max(5 * scale, Math.min(28 * scale, wavelength / 7));

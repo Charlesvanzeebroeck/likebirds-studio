@@ -73,7 +73,9 @@ export function typeStyle(tok: Tok, scale: 'social' | 'print', role: string, opt
 
 export function setType(ctx: CanvasRenderingContext2D, s: TypeStyle) {
   ctx.font = `${s.weight} ${s.size}px ${s.family}`;
-  (ctx as any).letterSpacing = `${s.tracking}px`;
+  // Canvas letter-spacing switches off contextual alternates, and LikeBirds Ink needs calt to rotate
+  // its four cuts of each letter. So the ink face is set with no tracking; other faces keep theirs.
+  (ctx as any).letterSpacing = /ink/i.test(s.family) ? '0px' : `${s.tracking}px`;
 }
 
 /** Wait until the token font families are usable on canvas. */

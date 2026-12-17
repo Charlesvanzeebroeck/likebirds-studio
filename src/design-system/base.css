@@ -1,6 +1,8 @@
 /* Base styles for the website. Uses only tokens (generated/tokens.css). */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+/* Keep contextual alternates on even where letter-spacing is set (browsers drop calt otherwise):
+   LikeBirds Ink rotates four cuts of every letter through calt. Inherited everywhere. */
+html { -webkit-text-size-adjust: 100%; font-feature-settings: "calt" 1; }
 body {
   margin: 0;
   background: var(--lb-color-paper);

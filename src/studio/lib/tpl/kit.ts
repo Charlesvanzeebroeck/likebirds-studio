@@ -94,7 +94,8 @@ export type TextOpts = {
 function font(e: Env, o: TextOpts) {
   const px = o.size * e.u;
   e.ctx.font = `${o.italic ? 'italic ' : ''}${o.weight ?? 400} ${px}px ${fam(e, o.face ?? 'text')}`;
-  (e.ctx as any).letterSpacing = `${(o.tracking ?? (o.face === 'display' ? -0.015 : 0)) * px}px`;
+  // No tracking on the display face: canvas letter-spacing switches off calt, which rotates the Ink cuts.
+  (e.ctx as any).letterSpacing = o.face === 'display' ? '0px' : `${(o.tracking ?? 0) * px}px`;
   return px;
 }
 
