@@ -158,7 +158,7 @@ export const businessCard: Template = {
     const b = box(e, 6);
     wordmark(e, b.x, b.y, 7, light);
     text(e, d.line, b.x, b.y + 9, b.w * 0.5, { size: 2.8, color: col(e, 'green') });
-    text(e, d.name, b.x, b.y + b.h - 15, b.w, { face: 'display', size: 8.5, color: light });
+    text(e, d.name, b.x, b.y + b.h - 15, b.w, { face: 'display', size: 8.5, color: light, plain: true });
     text(e, `${d.role} · ${REAL.place} · ${REAL.site}`, b.x, b.y + b.h - 4.5, b.w, { size: 2.6, color: light });
   },
 };

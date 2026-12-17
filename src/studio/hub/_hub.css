@@ -143,7 +143,7 @@ body.hub-modal-open { overflow: hidden; }
 .hub-ds-section { display: grid; gap: 14px; background: var(--hub-card); border: 1px solid var(--hub-line); border-radius: 12px; padding: 18px; }
 .hub-ds-section > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .hub-type-panel { background: var(--lb-color-paper); color: var(--lb-color-ink); border-radius: 12px; padding: 28px; display: grid; gap: 22px; font-family: var(--lb-font-text); }
-.hub-type-display { font-family: var(--lb-font-display); font-size: clamp(2.4rem, 5vw, 4.4rem); line-height: 0.98; letter-spacing: -0.02em; margin: 0; }
+.hub-type-display { font-family: var(--lb-font-hero, var(--lb-font-display)); font-size: clamp(2.4rem, 5vw, 4.4rem); line-height: 0.98; letter-spacing: -0.02em; margin: 0; }
 .hub-type-title { font-family: var(--lb-font-display); font-size: clamp(1.6rem, 3vw, 2.5rem); line-height: 1.05; margin: 0; }
 .hub-type-body { font-size: 1.15rem; line-height: 1.5; margin: 0; max-width: 46ch; }
 .hub-type-label { font-family: var(--lb-font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lb-color-ink-muted); margin: 0; }

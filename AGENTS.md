@@ -52,9 +52,12 @@ Plan: `/mnt/project-files/plans/likebirds-studio-build-plan.md` (read sections 1
   bracketed placeholders.
 - Editorial, not web cards: one big image and one big title carry each piece. No spec-sheet tables, no label/value rows,
   few rules and labels, generous space. Palette is Linen (paper, ink, one green accent).
-- Title face is the ink-print font "LikeBirds Ink" (public/assets/fonts/likebirds-ink-*.woff2, made in /tools/type
-  from Instrument Serif). When `type.family.ink` is set, the resolved tokens use it as `type.family.display`
-  everywhere (build-tokens `withInkDisplay`, mirrored in render-kit `fetchTokens`); the original stack is
+- Big-title face is the ink-print font "LikeBirds Ink" (public/assets/fonts/likebirds-ink-*.woff2, made in /tools/type
+  from Instrument Serif). Ink is decorative: only big titles use it. Resolved tokens keep `type.family.display` plain
+  and add `type.family.hero` = ink (build-tokens `withInkDisplay`, mirrored in render-kit `fetchTokens`). On canvas,
+  display text at or above `type.heroFrom` (share of sheet width, 0.09) switches to hero (kit `faceFor`, render-kit
+  `setType`); `plain: true` keeps quotes and names plain. On the site only `.lb-display-xl` uses `--lb-font-hero`.
+  Never hardcode a font family in a tool: read the tokens, so a Type tool change reaches every tool. The original stack is
   `display-base`. "Register in tokens" in the Type tool replaces it, so a new export updates every tool and the site.
   The Type tool saves its sliders, seeds, family name and base font to `src/design-system/ink-settings.json` on every
   change (and on "Save settings"); it reopens on them. Register also builds the italic (or regular) companion of the

@@ -57,7 +57,7 @@ export const quoteSlide: Template = {
     stock(e, 'green');
     photo(e, e.imgs.photo, { x: 0, y: 0, w: 760, h: 1080 }, [0.3, 0.5]);
     const q = `“${d.quote}”`;
-    const t = fit(e, q, 960, 96, { maxLines: 6, maxH: 640, leading: 1.04 });
+    const t = fit(e, q, 960, 96, { maxLines: 6, maxH: 640, leading: 1.04, plain: true });
     const h = measure(e, q, 960, t);
     const top = (1080 - h) / 2 - 30;
     text(e, q, 860, top, 960, t);
@@ -142,7 +142,7 @@ export const closing: Template = {
   draw(e, d) {
     stock(e, 'pop');
     const t = fit(e, d.line, 1920 - 2 * M, 360, { maxLines: 2 });
-    const h = measure(e, d.line, 900, t);
+    const h = measure(e, d.line, 1920 - 2 * M, t);
     text(e, d.line, M, 1080 - M - h, 1920 - 2 * M, t);
     wordmark(e, M, M - 20, 44);
   },

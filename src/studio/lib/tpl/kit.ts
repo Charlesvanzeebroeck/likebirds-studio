@@ -76,7 +76,10 @@ export function canvasSize(t: Template) {
 // ------------------------------------------------------------------ colour + type
 
 export const col = (e: Env, role: string) => e.tok.color?.[role] ?? '#000';
-export const fam = (e: Env, face: 'display' | 'text' | 'mono') => e.tok.type?.family?.[face] || 'serif';
+export const fam = (e: Env, face: 'display' | 'text' | 'mono' | 'hero') => e.tok.type?.family?.[face] || e.tok.type?.family?.display || 'serif';
+/** Display text at or above type.heroFrom (share of sheet width) is a big title: hero face (LikeBirds Ink). */
+const faceFor = (e: Env, face: TextOpts['face'], px: number, plain?: boolean) =>
+  face === 'display' && !plain && px >= (Number(e.tok.type?.heroFrom ?? 0.09) || 0.09) * e.W ? 'hero' : face ?? 'text';
 
 export type TextOpts = {
   face?: 'display' | 'text' | 'mono';
@@ -89,13 +92,15 @@ export type TextOpts = {
   italic?: boolean;
   caps?: boolean;
   maxLines?: number;
+  plain?: boolean;         // display face, never the hero (Ink) face: quotes, names
 };
 
 function font(e: Env, o: TextOpts) {
   const px = o.size * e.u;
-  e.ctx.font = `${o.italic ? 'italic ' : ''}${o.weight ?? 400} ${px}px ${fam(e, o.face ?? 'text')}`;
-  // No tracking on the display face: canvas letter-spacing switches off calt, which rotates the Ink cuts.
-  (e.ctx as any).letterSpacing = o.face === 'display' ? '0px' : `${(o.tracking ?? 0) * px}px`;
+  const face = faceFor(e, o.face, px, o.plain);
+  e.ctx.font = `${o.italic ? 'italic ' : ''}${o.weight ?? 400} ${px}px ${fam(e, face)}`;
+  // No tracking on the hero face: canvas letter-spacing switches off calt, which rotates the Ink cuts.
+  (e.ctx as any).letterSpacing = face === 'hero' ? '0px' : `${(o.tracking ?? (face === 'display' ? -0.01 : 0)) * px}px`;
   return px;
 }
 

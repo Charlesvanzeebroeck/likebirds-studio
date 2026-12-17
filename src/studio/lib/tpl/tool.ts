@@ -689,7 +689,7 @@ async function boot() {
   await renderStrip();
   (window as any).__tpl = { ready: true, list, data, render, select, drawAt, imagesFor, frame, runPress, exportRun, setView: (v: 'single' | 'month') => { view = v; syncPanel(); renderMain(); renderStrip(); } };
 }
-window.addEventListener('lb:tokens-updated', async () => { tok = await fetchTokens(); renderMain(); renderStrip(); });
+window.addEventListener('lb:tokens-updated', async () => { tok = await fetchTokens(); await fontsReady(tok); renderMain(); renderStrip(); });
 window.addEventListener('lb:assets-updated', async () => { manifest = await fetchManifest(); syncPanel(); renderMain(); renderStrip(); });
 boot();
 

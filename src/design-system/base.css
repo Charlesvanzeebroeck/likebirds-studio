@@ -18,7 +18,7 @@ a:hover { color: var(--lb-color-hover); }
 :focus-visible { outline: var(--lb-focus-width) var(--lb-focus-style) var(--lb-color-focus); outline-offset: var(--lb-focus-offset); }
 h1, h2, h3 { font-family: var(--lb-font-display); font-weight: 400; margin: 0; }
 p { margin: 0 0 1em; }
-.lb-display-xl { font-family: var(--lb-font-display); font-size: var(--lb-type-display-xl-size); line-height: var(--lb-type-display-xl-leading); letter-spacing: var(--lb-type-display-xl-tracking); font-weight: var(--lb-type-display-xl-weight); }
+.lb-display-xl { font-family: var(--lb-font-hero, var(--lb-font-display)); font-size: var(--lb-type-display-xl-size); line-height: var(--lb-type-display-xl-leading); letter-spacing: var(--lb-type-display-xl-tracking); font-weight: var(--lb-type-display-xl-weight); }
 .lb-display-l { font-family: var(--lb-font-display); font-size: var(--lb-type-display-l-size); line-height: var(--lb-type-display-l-leading); letter-spacing: var(--lb-type-display-l-tracking); font-weight: var(--lb-type-display-l-weight); }
 .lb-display-m { font-family: var(--lb-font-display); font-size: var(--lb-type-display-m-size); line-height: var(--lb-type-display-m-leading); letter-spacing: var(--lb-type-display-m-tracking); font-weight: var(--lb-type-display-m-weight); }
 .lb-body-l { font-size: var(--lb-type-body-l-size); line-height: var(--lb-type-body-l-leading); }

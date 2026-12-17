@@ -146,14 +146,16 @@ export function resolveDirection(tokens: Json, id: string): Json {
 }
 
 /**
- * The ink-print font (type.family.ink, written by the Type tool's "Register") is the title face
- * everywhere: when it is set, it replaces type.family.display in the resolved tokens, and the
- * original stack stays reachable as type.family['display-base'].
+ * The ink-print font (type.family.ink, written by the Type tool's "Register") becomes
+ * type.family.hero (big titles only); type.family.display stays the plain serif.
  */
 export function withInkDisplay(t: Json): Json {
+  // LikeBirds Ink is decorative: it is the hero face (big titles only). display stays the plain
+  // serif for secondary titles. Tools pick hero automatically from type.heroFrom (see kit/render-kit).
   const fam = t?.type?.family;
-  if (!fam?.ink) return t;
-  return { ...t, type: { ...t.type, family: { ...fam, 'display-base': fam['display-base'] ?? fam.display, display: fam.ink } } };
+  if (!fam) return t;
+  const display = fam['display-base'] ?? fam.display;
+  return { ...t, type: { ...t.type, family: { ...fam, display, hero: fam.ink ?? display } } };
 }
 
 export function buildTokens(root = join(here)): { css: string; contrast: ContrastRow[] } {

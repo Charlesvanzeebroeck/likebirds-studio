@@ -18,9 +18,12 @@ function merge(a: Record<string, any>, b: Record<string, any>): Record<string, a
 
 /** Same rule as build-tokens: a registered ink font (family.ink) becomes the display face. */
 function withInkDisplay(t: Tok): Tok {
+  // LikeBirds Ink is decorative: it is the hero face (big titles only). display stays the plain
+  // serif for secondary titles. Tools pick hero automatically from type.heroFrom (see kit/render-kit).
   const fam = t?.type?.family;
-  if (!fam?.ink) return t;
-  return { ...t, type: { ...t.type, family: { ...fam, 'display-base': fam['display-base'] ?? fam.display, display: fam.ink } } };
+  if (!fam) return t;
+  const display = fam['display-base'] ?? fam.display;
+  return { ...t, type: { ...t.type, family: { ...fam, display, hero: fam.ink ?? display } } };
 }
 
 /** Tokens resolved for the active direction, as generated at build time. */
@@ -52,7 +55,10 @@ export function len(v: string | number | undefined, opts: { em?: number; dpi?: n
 
 export const ms = (v: string | number | undefined) => (typeof v === 'number' ? v : parseFloat(v ?? '0') || 0);
 
-export type TypeStyle = { family: string; size: number; leading: number; tracking: number; weight: string };
+export type TypeStyle = { family: string; size: number; leading: number; tracking: number; weight: string; hero?: string; heroFrom?: number };
+
+/** Sizes at or above this share of the sheet width are big titles and set in the hero face (LikeBirds Ink). */
+export const heroFrom = (tok: Tok) => Number(tok.type?.heroFrom ?? 0.09) || 0.09;
 
 /**
  * A type role from a token scale (`social` in px, `print` in pt at `dpi`).
@@ -64,6 +70,8 @@ export function typeStyle(tok: Tok, scale: 'social' | 'print', role: string, opt
   const face = opts.face ?? (role === 'display' || role === 'title' ? 'display' : 'text');
   return {
     family: tok.type?.family?.[face] || tok.type?.family?.text || 'serif',
+    hero: face === 'display' ? tok.type?.family?.hero : undefined,
+    heroFrom: heroFrom(tok),
     size,
     leading: parseFloat(r.leading ?? '1.2') || 1.2,
     tracking: len(r.tracking ?? '0', { em: size }),
@@ -72,10 +80,11 @@ export function typeStyle(tok: Tok, scale: 'social' | 'print', role: string, opt
 }
 
 export function setType(ctx: CanvasRenderingContext2D, s: TypeStyle) {
-  ctx.font = `${s.weight} ${s.size}px ${s.family}`;
+  const family = s.hero && s.size >= (s.heroFrom ?? 0.09) * ctx.canvas.width ? s.hero : s.family;
+  ctx.font = `${s.weight} ${s.size}px ${family}`;
   // Canvas letter-spacing switches off contextual alternates, and LikeBirds Ink needs calt to rotate
   // its four cuts of each letter. So the ink face is set with no tracking; other faces keep theirs.
-  (ctx as any).letterSpacing = /ink/i.test(s.family) ? '0px' : `${s.tracking}px`;
+  (ctx as any).letterSpacing = /ink/i.test(family) ? '0px' : `${s.tracking}px`;
 }
 
 /** Wait until the token font families are usable on canvas. */

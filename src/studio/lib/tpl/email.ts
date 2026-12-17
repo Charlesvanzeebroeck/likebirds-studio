@@ -34,7 +34,7 @@ ${img}
 </table></td></tr></table></body></html>`;
 }
 
-const h1 = (tok: Tok, s: string) => `<h1 style="margin:0 0 20px;font-family:${q(tok.type.family).display};font-weight:400;font-size:44px;line-height:1.02;color:${tok.color.ink}">${esc(s)}</h1>`;
+const h1 = (tok: Tok, s: string) => `<h1 style="margin:0 0 20px;font-family:${q(tok.type.family).hero ?? q(tok.type.family).display};font-weight:400;font-size:44px;line-height:1.02;color:${tok.color.ink}">${esc(s)}</h1>`;
 const body = (tok: Tok, s: string) => paras(s, `margin:0 0 16px`);
 const line = (tok: Tok, s: string) => `<p style="margin:24px 0 0;color:${tok.color.accent}">${esc(s)}</p>`;
 

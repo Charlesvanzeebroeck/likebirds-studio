@@ -91,11 +91,11 @@ export const quote: Template = {
     { key: 'name', label: 'Name', kind: 'text', value: `${REAL.quotes[0].name}, ${REAL.quotes[0].role.toLowerCase()}` },
   ],
   draw(e, d) {
-    // Pink stock, the quote huge in ink.
+    // Colour stock, the quote large in the plain serif (Ink is for titles only).
     stock(e, 'pop');
     const w = 1080 - 2 * M;
     const q = `“${d.quote}”`;
-    const t = fit(e, q, w, 130, { maxLines: 7, maxH: 860, leading: 0.98 });
+    const t = fit(e, q, w, 130, { maxLines: 7, maxH: 860, leading: 0.98, plain: true });
     const h = measure(e, q, w, t);
     const top = 150 + (880 - h) / 2;
     text(e, q, M, top, w, t);
