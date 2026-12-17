@@ -7,6 +7,8 @@
  *   pass 1, the key plate: all type, engravings and a monotone ink version of each photograph;
  *   pass 2, the colour plate: the photographs in colour, landing slightly off register and
  *   settling into place.
+ * Before the ink, pass 0 lays the stock: coloured sheets slide onto the bed and settle, like
+ * cards dealt onto the press.
  * There is one sweep per pass for the whole sheet (not one fade per element), so the sheet
  * reads as printed in a single run.
  *
@@ -17,9 +19,9 @@ import type { Tok } from './render-kit';
 // ------------------------------------------------------------------ timing
 
 /** Default run, in ms. Pass 2 starts before pass 1 ends, like a second unit on the same press. */
-export const RUN = { pass1: [0, 2000], pass2: [1600, 1500], rest: 3150, video: 4500 } as const;
+export const RUN = { pass0: [0, 700], pass1: [380, 1900], pass2: [1750, 1400], rest: 3200, video: 4600 } as const;
 
-export type Press = { p1: number; p2: number; /** element counter, varies the ink noise */ n: number };
+export type Press = { /** stock: coloured sheets land */ p0: number; p1: number; p2: number; /** element counter, varies the ink noise */ n: number };
 
 const smooth = (x: number) => x * x * (3 - 2 * x);
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
@@ -28,9 +30,10 @@ const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 export function pressAt(t: number, speed = 1): Press | null {
   const s = t * speed;
   if (s >= RUN.rest) return null;
+  const p0 = clamp01((s - RUN.pass0[0]) / RUN.pass0[1]);
   const p1 = smooth(clamp01((s - RUN.pass1[0]) / RUN.pass1[1]));
   const p2 = smooth(clamp01((s - RUN.pass2[0]) / RUN.pass2[1]));
-  return { p1, p2, n: 0 };
+  return { p0, p1, p2, n: 0 };
 }
 
 // ------------------------------------------------------------------ noise
@@ -233,4 +236,38 @@ export function paperGrain(ctx: CanvasRenderingContext2D, tok: Tok, W: number, H
   ctx.fillStyle = pat;
   ctx.fillRect(0, 0, W, H);
   ctx.restore();
+}
+
+// ------------------------------------------------------------------ ink-only plates
+
+const inks = new Map<string, HTMLCanvasElement>();
+let inkIds = new WeakMap<CanvasImageSource, number>(), inkN = 0;
+
+/**
+ * An engraving (or any image) as ink of one colour: dark lines become `color`, paper becomes
+ * transparent. Works for cut-outs and for scans on paper alike, so a Bewick plate can sit on a
+ * cobalt field in paper-white, or print in cobalt on cream. Cached per image, size and colour.
+ */
+export function inkOnly(img: HTMLImageElement | HTMLCanvasElement, w: number, h: number, color: string, gain = 1.25): HTMLCanvasElement {
+  w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h));
+  if (!inkIds.has(img)) inkIds.set(img, ++inkN);
+  const k = `${inkIds.get(img)}|${w}x${h}|${color}|${gain}`;
+  const hit = inks.get(k);
+  if (hit) return hit;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const cx = c.getContext('2d', { willReadFrequently: true })!;
+  cx.drawImage(img, 0, 0, w, h);
+  const id = cx.getImageData(0, 0, w, h);
+  const [r, g, b] = rgb(color);
+  const d = id.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const l = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+    const a = Math.min(1, Math.max(0, (0.92 - l) * gain / 0.8)) * (d[i + 3] / 255);
+    d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = a * 255;
+  }
+  cx.putImageData(id, 0, 0);
+  if (inks.size > 24) inks.delete(inks.keys().next().value!);
+  inks.set(k, c);
+  return c;
 }

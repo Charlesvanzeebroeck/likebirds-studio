@@ -47,6 +47,8 @@ const boot = { lines, defaultBase };
         <div class="field"><label for="p-wobble">Wobble frequency <output for="p-wobble"></output></label><input type="range" id="p-wobble" min="1" max="30" step="0.5" /></div>
         <div class="field"><label for="p-gaps">Pressure gaps <output for="p-gaps"></output></label><input type="range" id="p-gaps" min="0" max="3" step="0.05" /></div>
         <div class="field"><label for="p-gapDepth">Gap depth <output for="p-gapDepth"></output></label><input type="range" id="p-gapDepth" min="0" max="60" step="1" /></div>
+        <div class="field"><label for="p-pool">Ink pooling <output for="p-pool"></output></label><input type="range" id="p-pool" min="0" max="1" step="0.05" /></div>
+        <div class="field"><label for="p-jitter">Uneven impression <output for="p-jitter"></output></label><input type="range" id="p-jitter" min="0" max="40" step="1" /></div>
         <p class="muted type-hint">Spread, roughness and depth in units per 1000 em. Wobble and gaps per 1000 units of outline.</p>
         <div class="field">
           <label>Variant seeds (default, .2, .3, .4)</label>
@@ -155,7 +157,7 @@ const boot = { lines, defaultBase };
     previewFace: null as FontFace | null,
     previewSerial: 0,
   };
-  const keys: (keyof InkParams)[] = ['spread', 'roughness', 'wobble', 'gaps', 'gapDepth'];
+  const keys: (keyof InkParams)[] = ['spread', 'roughness', 'wobble', 'gaps', 'gapDepth', 'pool', 'jitter'];
 
   // ---------------------------------------------------------------- controls
   function syncControls() {

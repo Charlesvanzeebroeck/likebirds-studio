@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1797468899358,
+  "updatedAt": 1797503733417,
   "assets": [
     {
       "name": "bird-barn-owl",
@@ -511,7 +511,7 @@
       "category": "fonts",
       "file": "fonts/ibm-plex-mono-latin-400-normal.woff2",
       "mime": "font/woff2",
-      "credit": "IBM Plex Mono (IBM) · Fontsource",
+      "credit": "IBM Plex Mono (IBM) \u00b7 Fontsource",
       "source": "https://fontsource.org/fonts/ibm-plex-mono",
       "license": "SIL Open Font License 1.1",
       "tags": [
@@ -530,7 +530,7 @@
       "category": "fonts",
       "file": "fonts/ibm-plex-mono-latin-500-normal.woff2",
       "mime": "font/woff2",
-      "credit": "IBM Plex Mono Medium (IBM) · Fontsource",
+      "credit": "IBM Plex Mono Medium (IBM) \u00b7 Fontsource",
       "source": "https://fontsource.org/fonts/ibm-plex-mono",
       "license": "SIL Open Font License 1.1",
       "tags": [
@@ -549,7 +549,7 @@
       "category": "fonts",
       "file": "fonts/instrument-serif-latin-400-normal.woff2",
       "mime": "font/woff2",
-      "credit": "Instrument Serif (Instrument) · Fontsource",
+      "credit": "Instrument Serif (Instrument) \u00b7 Fontsource",
       "source": "https://fontsource.org/fonts/instrument-serif",
       "license": "SIL Open Font License 1.1",
       "tags": [
@@ -568,7 +568,7 @@
       "category": "fonts",
       "file": "fonts/instrument-serif-latin-400-italic.woff2",
       "mime": "font/woff2",
-      "credit": "Instrument Serif Italic (Instrument) · Fontsource",
+      "credit": "Instrument Serif Italic (Instrument) \u00b7 Fontsource",
       "source": "https://fontsource.org/fonts/instrument-serif",
       "license": "SIL Open Font License 1.1",
       "tags": [
@@ -587,7 +587,7 @@
       "category": "fonts",
       "file": "fonts/inter-latin-400-normal.woff2",
       "mime": "font/woff2",
-      "credit": "Inter (Rasmus Andersson) · Fontsource",
+      "credit": "Inter (Rasmus Andersson) \u00b7 Fontsource",
       "source": "https://fontsource.org/fonts/inter",
       "license": "SIL Open Font License 1.1",
       "tags": [
@@ -606,7 +606,7 @@
       "category": "fonts",
       "file": "fonts/inter-latin-500-normal.woff2",
       "mime": "font/woff2",
-      "credit": "Inter Medium (Rasmus Andersson) · Fontsource",
+      "credit": "Inter Medium (Rasmus Andersson) \u00b7 Fontsource",
       "source": "https://fontsource.org/fonts/inter",
       "license": "SIL Open Font License 1.1",
       "tags": [
@@ -625,7 +625,7 @@
       "category": "fonts",
       "file": "fonts/inter-latin-600-normal.woff2",
       "mime": "font/woff2",
-      "credit": "Inter SemiBold (Rasmus Andersson) · Fontsource",
+      "credit": "Inter SemiBold (Rasmus Andersson) \u00b7 Fontsource",
       "source": "https://fontsource.org/fonts/inter",
       "license": "SIL Open Font License 1.1",
       "tags": [
@@ -732,7 +732,7 @@
       "mime": "image/jpeg",
       "width": 1200,
       "height": 1800,
-      "credit": "Photo by Tomáš Hustoles on Burst",
+      "credit": "Photo by Tom\u00e1\u0161 Hustoles on Burst",
       "source": "https://burst.shopify.com/photos/person-sits-in-corner-of-cafe-by-a-bright-window",
       "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
       "tags": [
@@ -754,7 +754,7 @@
       "mime": "image/jpeg",
       "width": 1800,
       "height": 1200,
-      "credit": "Photo by Tomáš Hustoles on Burst",
+      "credit": "Photo by Tom\u00e1\u0161 Hustoles on Burst",
       "source": "https://burst.shopify.com/photos/person-sits-alone-by-the-window-of-a-quiet-restaurant",
       "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
       "tags": [
@@ -819,7 +819,7 @@
       "mime": "image/jpeg",
       "width": 1350,
       "height": 1800,
-      "credit": "Photo by Tomáš Hustoles on Burst",
+      "credit": "Photo by Tom\u00e1\u0161 Hustoles on Burst",
       "source": "https://burst.shopify.com/photos/self-serve-coffee-shop",
       "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
       "tags": [
@@ -861,7 +861,7 @@
       "mime": "image/jpeg",
       "width": 1200,
       "height": 1800,
-      "credit": "Photo by Giuseppe Mondì on Burst",
+      "credit": "Photo by Giuseppe Mond\u00ec on Burst",
       "source": "https://burst.shopify.com/photos/courtyard-in-the-summer-sun",
       "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
       "tags": [
@@ -905,7 +905,7 @@
       "mime": "image/jpeg",
       "width": 1800,
       "height": 1200,
-      "credit": "Photo by Tomáš Hustoles on Burst",
+      "credit": "Photo by Tom\u00e1\u0161 Hustoles on Burst",
       "source": "https://burst.shopify.com/photos/large-concrete-building-with-people-working-at-desks-inside",
       "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
       "tags": [
@@ -1013,7 +1013,7 @@
       "mime": "image/jpeg",
       "width": 1800,
       "height": 1200,
-      "credit": "Photo by Tomáš Hustoles on Burst",
+      "credit": "Photo by Tom\u00e1\u0161 Hustoles on Burst",
       "source": "https://burst.shopify.com/photos/kitchen-living",
       "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
       "tags": [
@@ -1316,7 +1316,7 @@
       "mime": "image/jpeg",
       "width": 1200,
       "height": 1800,
-      "credit": "Photo by Giuseppe Mondì on Burst",
+      "credit": "Photo by Giuseppe Mond\u00ec on Burst",
       "source": "https://burst.shopify.com/photos/silver-staircase-at-the-museum",
       "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
       "tags": [
@@ -1805,6 +1805,213 @@
       "standIn": false,
       "createdAt": 1797468899358,
       "updatedAt": 1797468899358
+    },
+    {
+      "name": "photo-insp-books-gaze",
+      "base": "photo-insp-books-gaze",
+      "category": "space",
+      "file": "space/photo-insp-books-gaze.jpg",
+      "mime": "image/jpeg",
+      "width": 555,
+      "height": 768,
+      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
+      "source": "~/Documents/LikeBirds/Inspiration/photo/Pasted 2026-12-17 at 11.23.35 AM.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "books",
+        "people",
+        "flash",
+        "inspiration",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder from the inspiration folder: replace before publishing."
+      ],
+      "createdAt": 1797503733417,
+      "updatedAt": 1797503733417
+    },
+    {
+      "name": "photo-insp-shelf-reach",
+      "base": "photo-insp-shelf-reach",
+      "category": "space",
+      "file": "space/photo-insp-shelf-reach.jpg",
+      "mime": "image/jpeg",
+      "width": 736,
+      "height": 1110,
+      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
+      "source": "~/Documents/LikeBirds/Inspiration/photo/image 10.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "books",
+        "shelf",
+        "people",
+        "inspiration",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder from the inspiration folder: replace before publishing."
+      ],
+      "createdAt": 1797503733417,
+      "updatedAt": 1797503733417
+    },
+    {
+      "name": "photo-insp-library-tree",
+      "base": "photo-insp-library-tree",
+      "category": "space",
+      "file": "space/photo-insp-library-tree.jpg",
+      "mime": "image/jpeg",
+      "width": 1746,
+      "height": 1130,
+      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
+      "source": "~/Documents/LikeBirds/Inspiration/photo/image 11.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "library",
+        "interior",
+        "inspiration",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder from the inspiration folder: replace before publishing."
+      ],
+      "createdAt": 1797503733417,
+      "updatedAt": 1797503733417
+    },
+    {
+      "name": "photo-insp-portrait-glasses",
+      "base": "photo-insp-portrait-glasses",
+      "category": "space",
+      "file": "space/photo-insp-portrait-glasses.jpg",
+      "mime": "image/jpeg",
+      "width": 609,
+      "height": 806,
+      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
+      "source": "~/Documents/LikeBirds/Inspiration/photo/image 2.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "portrait",
+        "people",
+        "flash",
+        "inspiration",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder from the inspiration folder: replace before publishing."
+      ],
+      "createdAt": 1797503733417,
+      "updatedAt": 1797503733417
+    },
+    {
+      "name": "photo-insp-faces-behind-books",
+      "base": "photo-insp-faces-behind-books",
+      "category": "space",
+      "file": "space/photo-insp-faces-behind-books.jpg",
+      "mime": "image/jpeg",
+      "width": 735,
+      "height": 910,
+      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
+      "source": "~/Documents/LikeBirds/Inspiration/photo/image 3.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "books",
+        "people",
+        "flash",
+        "staged",
+        "inspiration",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder from the inspiration folder: replace before publishing."
+      ],
+      "createdAt": 1797503733417,
+      "updatedAt": 1797503733417
+    },
+    {
+      "name": "photo-insp-camera",
+      "base": "photo-insp-camera",
+      "category": "space",
+      "file": "space/photo-insp-camera.jpg",
+      "mime": "image/jpeg",
+      "width": 736,
+      "height": 920,
+      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
+      "source": "~/Documents/LikeBirds/Inspiration/photo/image 5.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "people",
+        "staged",
+        "inspiration",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder from the inspiration folder: replace before publishing."
+      ],
+      "createdAt": 1797503733417,
+      "updatedAt": 1797503733417
+    },
+    {
+      "name": "photo-insp-reading-floor",
+      "base": "photo-insp-reading-floor",
+      "category": "space",
+      "file": "space/photo-insp-reading-floor.jpg",
+      "mime": "image/jpeg",
+      "width": 970,
+      "height": 1455,
+      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
+      "source": "~/Documents/LikeBirds/Inspiration/photo/image 8.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "books",
+        "people",
+        "staged",
+        "inspiration",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder from the inspiration folder: replace before publishing."
+      ],
+      "createdAt": 1797503733417,
+      "updatedAt": 1797503733417
+    },
+    {
+      "name": "photo-insp-library-play",
+      "base": "photo-insp-library-play",
+      "category": "space",
+      "file": "space/photo-insp-library-play.jpg",
+      "mime": "image/jpeg",
+      "width": 893,
+      "height": 1129,
+      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
+      "source": "~/Documents/LikeBirds/Inspiration/photo/image 9.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "library",
+        "people",
+        "staged",
+        "inspiration",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder from the inspiration folder: replace before publishing."
+      ],
+      "createdAt": 1797503733417,
+      "updatedAt": 1797503733417
     }
   ]
 }

@@ -80,11 +80,17 @@ const day = [
 </SiteLayout>
 
 <style>
-  .hero { padding-block: var(--lb-space-7) var(--lb-section-web-sm); }
+  /* Bold pass (Charles, 17 Dec: black, pink, green): the hero is a black sheet, the line in pink. */
+  .hero { padding-block: var(--lb-space-7) var(--lb-section-web-sm); background: var(--lb-color-accent); color: var(--lb-color-accent-ink); }
+  .hero h1 { color: var(--lb-color-pop); font-size: clamp(56px, 9vw, 160px); line-height: 0.9; }
+  .hero :global(.lb-button--primary) { background: var(--lb-color-pop); color: var(--lb-color-ink); }
+  .hero :global(.lb-button--primary:hover) { background: var(--lb-color-green); }
+  .hero :global(.lb-button--secondary) { border-color: var(--lb-color-accent-ink); color: var(--lb-color-accent-ink); }
+  .hero :global(.lb-button--secondary:hover) { background: var(--lb-color-accent-ink); color: var(--lb-color-ink); }
   .hero__inner { display: grid; gap: var(--lb-space-7); align-items: end; }
   .hero__text { display: grid; gap: var(--lb-space-5); justify-items: start; }
   .hero__text > * { margin: 0; }
-  .hero__baseline { color: var(--lb-color-ink-muted); }
+  .hero__baseline { color: var(--lb-color-green); }
   .hero__actions { display: flex; flex-wrap: wrap; gap: var(--lb-space-3); margin-top: var(--lb-space-3); }
   @media (min-width: 1080px) {
     .hero { padding-block: var(--lb-space-8) var(--lb-section-web-md); }

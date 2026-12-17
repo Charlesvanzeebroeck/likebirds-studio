@@ -57,7 +57,7 @@ export function styleOf(font: any): string {
 }
 
 const cache = new Map<string, Cmd[]>();
-const cacheKey = (gi: number, v: number, seed: number, p: InkParams) => `${gi}|${v}|${seed}|${p.spread}|${p.roughness}|${p.wobble}|${p.gaps}|${p.gapDepth}`;
+const cacheKey = (gi: number, v: number, seed: number, p: InkParams) => `${gi}|${v}|${seed}|${p.spread}|${p.roughness}|${p.wobble}|${p.gaps}|${p.gapDepth}|${p.pool ?? 0}|${p.jitter ?? 0}`;
 export function clearInkCache() { cache.clear(); }
 
 /** Roughened commands for base glyph index `gi`, variant v (0..3). Memoised per parameter set. */

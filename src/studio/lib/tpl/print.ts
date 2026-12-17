@@ -3,7 +3,7 @@
  * book card (I2), place card (K1), trial-day invite (H8), shelf sign (I3), lunch question card (I5),
  * tier card (M1), business card (M3), yearbook spread (J1).
  */
-import { type Template, type Env, col, text, fit, paper, fill, photo, cutout, wordmark, measure, trim, hair } from './kit';
+import { type Template, type Env, col, text, fit, photo, wordmark, measure, trim, hair, stock, grid, engraved } from './kit';
 import { REAL, DRAFT } from './content';
 
 const bird = { key: 'bird', label: 'Bird', kind: 'image' as const, value: 'bird-swallow', category: 'engravings' as const };
@@ -26,27 +26,27 @@ export const bookCard: Template = {
     bird,
   ],
   draw(e, d) {
-    paper(e, 'paper', 0.2);
+    stock(e, 'pop');
     const b = box(e, 7);
-    cutout(e, e.imgs.bird, { x: b.x - 2, y: b.y, w: b.w + 8, h: 44 }, [0.2, 0]);
+    engraved(e, e.imgs.bird, { x: b.x - 2, y: b.y, w: b.w + 8, h: 44 }, col(e, 'ink'), [0.2, 0]);
     let y = b.y + 56;
     if (d.mode === 'Blank to write on') {
       text(e, 'Brought by', b.x, y, b.w, { face: 'display', size: 7, italic: true });
-      hair(e, b.x, y + 17, b.w, col(e, 'ink-muted'));
+      hair(e, b.x, y + 17, b.w, col(e, 'ink'));
       y += 30;
       text(e, 'Why read it', b.x, y, b.w, { face: 'display', size: 7, italic: true });
-      for (let i = 1; i <= 7; i++) hair(e, b.x, y + 6 + i * 9, b.w, col(e, 'rule'));
+      for (let i = 1; i <= 7; i++) hair(e, b.x, y + 6 + i * 9, b.w, col(e, 'ink'));
     } else {
       const t = fit(e, d.title, b.w, 13, { maxLines: 3 });
       text(e, d.title, b.x, y, b.w, t);
       const ws = { face: 'display' as const, italic: true, size: 6.2, leading: 1.2 };
       const wh = measure(e, d.why, b.w, ws);
       const wy = b.y + b.h - 16 - wh;
-      text(e, `Brought by ${d.by}, because`, b.x, wy - 7, b.w, { size: 3.2, color: col(e, 'accent') });
+      text(e, `Brought by ${d.by}, because`, b.x, wy - 7, b.w, { size: 3.2 });
       text(e, d.why, b.x, wy, b.w, ws);
     }
     wordmark(e, b.x, b.y + b.h - 5, 5);
-    text(e, 'Take one, leave one.', b.x, b.y + b.h - 4.4, b.w, { size: 2.6, align: 'right', color: col(e, 'ink-muted') });
+    text(e, 'Take one, leave one.', b.x, b.y + b.h - 4.4, b.w, { size: 2.6, align: 'right' });
   },
 };
 
@@ -59,11 +59,13 @@ export const placeCard: Template = {
     bird,
   ],
   draw(e, d) {
-    paper(e, 'paper', 0.2);
-    const b = box(e, 7);
-    text(e, d.line, b.x, b.y + 4, b.w * 0.75, { face: 'display', size: 11 });
-    text(e, d.name, b.x, b.y + b.h - 11, b.w * 0.7, { face: 'display', italic: true, size: 9, color: col(e, 'accent') });
-    cutout(e, e.imgs.bird, { x: b.x + b.w - 34, y: b.y - 2, w: 38, h: 38 }, [1, 0.5]);
+    // The newcomer's name is the card: set as big as it fits, on a green sheet, a pink bird beside it.
+    stock(e, 'green');
+    const b = box(e, 6);
+    engraved(e, e.imgs.bird, { x: b.x + b.w - 40, y: b.y - 4, w: 46, h: b.h + 6 }, col(e, 'pop'), [1, 0.5]);
+    text(e, d.line, b.x, b.y, b.w * 0.7, { size: 3.4 });
+    const ns = fit(e, d.name, b.w * 0.72, 30, { maxLines: 1 });
+    text(e, d.name, b.x, b.y + b.h - ns.size * 0.95, b.w * 0.72, ns);
   },
 };
 
@@ -76,17 +78,18 @@ export const trialInvite: Template = {
     pic('photo-table-noon'),
   ],
   draw(e, d) {
-    paper(e, 'paper', 0.2);
     const t = trim(e);
     const half = t.w * 0.48;
+    stock(e, 'accent');
+    const light = col(e, 'accent-ink');
     photo(e, e.imgs.photo, { x: 0, y: 0, w: t.x + half, h: t.y * 2 + t.h }, [0.4, 0.5]);
     const x = t.x + half + 9, w = t.w - half - 17;
-    const ts = fit(e, d.title, w, 16, { maxLines: 3 });
-    let y = t.y + 10;
+    const ts = fit(e, d.title, w, 22, { maxLines: 3, maxH: t.h - 62, color: col(e, 'pop') });
+    let y = t.y + 8;
     y += text(e, d.title, x, y, w, ts) + 5;
-    text(e, d.body, x, y, w, { size: 3.6, leading: 1.4 });
-    text(e, REAL.hours, x, t.y + t.h - 21, w, { size: 3.2, color: col(e, 'accent') });
-    text(e, `${REAL.place} · ${REAL.site}`, x, t.y + t.h - 16, w, { size: 3.2 });
+    text(e, d.body, x, y, w, { size: 3.6, leading: 1.4, color: light });
+    text(e, REAL.hours, x, t.y + t.h - 21, w, { size: 3.2, color: col(e, 'green') });
+    text(e, `${REAL.place} · ${REAL.site}`, x, t.y + t.h - 16, w, { size: 3.2, color: light });
   },
 };
 
@@ -99,13 +102,14 @@ export const shelfSign: Template = {
     bird,
   ],
   draw(e, d) {
-    paper(e);
+    stock(e, 'green');
+    grid(e, 8, col(e, 'ink'), 0.12);
     const b = box(e, 13);
     const ts = fit(e, d.title, b.w, 40, { maxLines: 3 });
     const th = measure(e, d.title, b.w, ts);
     const bodyTop = b.y + b.h - 26;
     const titleTop = bodyTop - 10 - th;
-    cutout(e, e.imgs.bird, { x: b.x + 10, y: b.y + 6, w: b.w + 20, h: titleTop - b.y - 4 }, [1, 1]);
+    engraved(e, e.imgs.bird, { x: b.x + 10, y: b.y + 6, w: b.w + 20, h: titleTop - b.y - 4 }, col(e, 'ink'), [1, 1]);
     text(e, d.title, b.x, titleTop, b.w, ts);
     text(e, d.body, b.x, bodyTop, b.w * 0.8, { size: 4.4, leading: 1.4 });
     wordmark(e, b.x, b.y - 4, 6);
@@ -117,13 +121,13 @@ export const questionCard: Template = {
   size: { mm: [100, 150] },
   fields: [{ key: 'q', label: 'Question', kind: 'area', value: DRAFT.questions[1] }, bird],
   draw(e, d) {
-    fill(e, col(e, 'accent'));
+    stock(e, 'accent');
     const b = box(e, 10);
     const ink = col(e, 'accent-ink');
     text(e, 'Question for the table', b.x, b.y, b.w, { size: 3.4, color: ink });
     const ts = fit(e, d.q, b.w, 20, { maxLines: 6, maxH: 82, color: ink, leading: 1.02 });
     text(e, d.q, b.x, b.y + 12, b.w, ts);
-    cutout(e, e.imgs.bird, { x: b.x + b.w * 0.45, y: b.y + b.h - 40, w: b.w * 0.55, h: 40 }, [1, 1], { alpha: 0.9 });
+    engraved(e, e.imgs.bird, { x: b.x + b.w * 0.4, y: b.y + b.h - 46, w: b.w * 0.6 + 10, h: 50 }, col(e, 'pop'), [1, 1]);
   },
 };
 
@@ -136,13 +140,17 @@ export const tierCard: Template = {
   ],
   draw(e, d) {
     const tier = DRAFT.tiers.find((t) => t.name === d.tier) ?? DRAFT.tiers[0];
-    paper(e, 'paper', 0.2);
+    // Each tier gets its own sheet colour, so the three cards read as a set.
+    const i = Math.max(0, DRAFT.tiers.indexOf(tier));
+    const [role, birdRole, inkRole] = ([['accent', 'pop', 'accent-ink'], ['pop', 'ink', 'ink'], ['green', 'ink', 'ink']] as const)[i % 3];
+    stock(e, role);
+    const ink = col(e, inkRole);
     const b = box(e, 6);
-    cutout(e, e.imgs.bird, { x: b.x + b.w * 0.5, y: b.y - 2, w: b.w * 0.56, h: b.h + 2 }, [1, 0.5]);
-    text(e, tier.name, b.x, b.y + 1, b.w * 0.55, fit(e, tier.name, b.w * 0.55, 11, { maxLines: 2 }));
-    text(e, `${tier.season} a month, per season`, b.x, b.y + b.h - 13.5, b.w * 0.5, { size: 2.6, color: col(e, 'accent') });
-    text(e, `${tier.monthly} month to month`, b.x, b.y + b.h - 9.4, b.w * 0.5, { size: 2.6 });
-    text(e, 'excl. VAT', b.x, b.y + b.h - 5.3, b.w * 0.5, { size: 2.6, color: col(e, 'ink-muted') });
+    engraved(e, e.imgs.bird, { x: b.x + b.w * 0.45, y: b.y - 4, w: b.w * 0.62, h: b.h + 8 }, col(e, birdRole), [1, 0.5]);
+    text(e, tier.name, b.x, b.y, b.w * 0.6, fit(e, tier.name, b.w * 0.6, 16, { maxLines: 2, color: ink }));
+    text(e, `${tier.season} a month, per season`, b.x, b.y + b.h - 13.5, b.w * 0.5, { size: 2.6, color: ink });
+    text(e, `${tier.monthly} month to month`, b.x, b.y + b.h - 9.4, b.w * 0.5, { size: 2.6, color: ink });
+    text(e, 'excl. VAT', b.x, b.y + b.h - 5.3, b.w * 0.5, { size: 2.6, color: ink });
   },
 };
 
@@ -156,13 +164,14 @@ export const businessCard: Template = {
     bird,
   ],
   draw(e, d) {
-    paper(e, 'paper', 0.2);
+    stock(e, 'accent');
+    const light = col(e, 'accent-ink');
     const b = box(e, 6);
-    wordmark(e, b.x, b.y, 7);
-    text(e, d.line, b.x, b.y + 9, b.w * 0.6, { size: 2.8, color: col(e, 'ink-muted') });
-    cutout(e, e.imgs.bird, { x: b.x + b.w * 0.55, y: b.y, w: b.w * 0.45, h: b.h * 0.62 }, [1, 0]);
-    text(e, d.name, b.x, b.y + b.h - 13, b.w, { face: 'display', size: 6.5 });
-    text(e, `${d.role} · ${REAL.place} · ${REAL.site}`, b.x, b.y + b.h - 4.5, b.w, { size: 2.6 });
+    engraved(e, e.imgs.bird, { x: b.x + b.w * 0.42, y: b.y - 4, w: b.w * 0.62, h: b.h * 0.8 }, col(e, 'pop'), [1, 0]);
+    wordmark(e, b.x, b.y, 7, light);
+    text(e, d.line, b.x, b.y + 9, b.w * 0.5, { size: 2.8, color: col(e, 'green') });
+    text(e, d.name, b.x, b.y + b.h - 15, b.w, { face: 'display', size: 8.5, color: light });
+    text(e, `${d.role} · ${REAL.place} · ${REAL.site}`, b.x, b.y + b.h - 4.5, b.w, { size: 2.6, color: light });
   },
 };
 
@@ -178,21 +187,21 @@ export const yearbook: Template = {
     pic('photo-book-swap'),
   ],
   draw(e, d) {
-    paper(e, 'paper', 0.25);
     const t = trim(e);
     const page = t.w / 2;
+    stock(e, 'pop');
     photo(e, e.imgs.photo, { x: 0, y: 0, w: t.x + page, h: t.h + 2 * t.y });
     const x = t.x + page + 26, w = page - 52;
     let y = t.y + 30;
-    const ns = fit(e, d.name, w, 70, { maxLines: 1 });
+    const ns = fit(e, d.name, w, 110, { maxLines: 1 });
     y += text(e, d.name, x, y, w, ns) + 4;
-    y += text(e, d.work, x, y, w, { size: 6, color: col(e, 'accent') }) + 22;
+    y += text(e, d.work, x, y, w, { size: 6 }) + 22;
     for (const [lead, body] of [['Brought', d.brought], ['Learned', d.learned], ['A win', d.win]] as const) {
-      text(e, lead, x, y, 40, { face: 'display', italic: true, size: 12, color: col(e, 'accent') });
+      text(e, lead, x, y, 40, { face: 'display', italic: true, size: 12 });
       y += text(e, body, x + 40, y + 1.2, w - 40, { size: 7, leading: 1.45 }) + 14;
     }
     wordmark(e, x, t.y + t.h - 18, 6);
-    text(e, 'Yearbook 2027', x, t.y + t.h - 17.5, w, { size: 4, align: 'right', color: col(e, 'ink-muted') });
+    text(e, 'Yearbook 2027', x, t.y + t.h - 17.5, w, { size: 4, align: 'right' });
   },
 };
 

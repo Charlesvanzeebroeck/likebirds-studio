@@ -10,7 +10,7 @@
  * includes the bleed on every side (`trim` is the cut size).
  */
 import type { Tok, Img } from '../render-kit';
-import { pressed, keyPlate, register, paperGrain, type Press } from '../press';
+import { pressed, keyPlate, register, paperGrain, inkOnly, type Press } from '../press';
 import { wrap, natural, fitRect, windowLight } from '../render-kit';
 import type { Category } from '../../../lib/assets-core';
 
@@ -152,6 +152,46 @@ export function fitTitle(e: Env, s: string, w: number, max: number, o: Partial<T
 
 // ------------------------------------------------------------------ surfaces
 
+/**
+ * A sheet of coloured stock: the whole page (no rect) or a block. In the press run it is dealt
+ * onto the bed first (pass 0): it slides in from below with a small turn and settles.
+ * `order` staggers several sheets on one page.
+ */
+export function stock(e: Env, role: string, r?: Rect, order = 0) {
+  const color = col(e, role);
+  if (!e.press || e.press.p0 >= 1) {
+    if (r) fill(e, color, r); else { fill(e, color); paperGrain(e.ctx, e.tok, e.W, e.H, 0.07); }
+    return;
+  }
+  const p = Math.min(1, Math.max(0, e.press.p0 * 1.35 - order * 0.18));
+  if (!r) fill(e, col(e, 'paper'));
+  if (p <= 0) return;
+  const q = 1 - Math.pow(1 - p, 3);
+  const box = r ? { x: r.x * e.u, y: r.y * e.u, w: r.w * e.u, h: r.h * e.u } : { x: 0, y: 0, w: e.W, h: e.H };
+  const { ctx } = e;
+  ctx.save();
+  const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+  ctx.translate(cx + (1 - q) * e.W * 0.08 * (order % 2 ? -1 : 1), cy + (1 - q) * e.H * 0.55);
+  ctx.rotate((1 - q) * (order % 2 ? 0.09 : -0.07));
+  ctx.shadowColor = 'rgba(0,0,0,0.18)'; ctx.shadowBlur = 40 * (1 - q) * (e.W / 1080); ctx.shadowOffsetY = 20 * (1 - q) * (e.W / 1080);
+  ctx.fillStyle = color;
+  ctx.fillRect(-box.w / 2, -box.h / 2, box.w, box.h);
+  ctx.restore();
+}
+
+/** Fine graph paper (specimen sheets): `step` in design units. */
+export function grid(e: Env, step: number, color = col(e, 'rule'), alpha = 0.55, r?: Rect) {
+  const { ctx } = e;
+  const b = r ?? { x: 0, y: 0, w: e.W / e.u, h: e.H / e.u };
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  const lw = Math.max(1, e.u * 1.2 * (e.W / 1080) / e.u);
+  for (let x = b.x; x <= b.x + b.w + 0.01; x += step) ctx.fillRect(x * e.u, b.y * e.u, lw, b.h * e.u);
+  for (let y = b.y; y <= b.y + b.h + 0.01; y += step) ctx.fillRect(b.x * e.u, y * e.u, b.w * e.u, lw);
+  ctx.restore();
+}
+
 export function fill(e: Env, color: string, r?: Rect) {
   e.ctx.fillStyle = color;
   if (r) e.ctx.fillRect(r.x * e.u, r.y * e.u, r.w * e.u, r.h * e.u);
@@ -234,6 +274,62 @@ export function cutout(e: Env, img: Img | null | undefined, r: Rect, anchor: [nu
     else ctx.drawImage(el, x * e.u, y * e.u, w * e.u, h * e.u);
     ctx.restore();
   });
+  return { x, y, w, h };
+}
+
+/**
+ * An engraving printed in one ink colour (see press.ts inkOnly): paper drops out, lines take `color`.
+ * Contained in `r`, placed by `anchor`. Returns the drawn rect.
+ */
+export function engraved(e: Env, img: Img | null | undefined, r: Rect, color: string, anchor: [number, number] = [0.5, 1], opts: { flip?: boolean } = {}): Rect | null {
+  if (!img?.el) return null;
+  const el = img.el;
+  const { w: iw, h: ih } = natural(el);
+  const s = Math.min(r.w / iw, r.h / ih);
+  const w = iw * s, h = ih * s;
+  const x = r.x + (r.w - w) * anchor[0], y = r.y + (r.h - h) * anchor[1];
+  const plate = inkOnly(el, Math.min(w * e.u, 2600), Math.min(w * e.u, 2600) * (h / w), color);
+  inked(e, ({ ctx }) => {
+    ctx.save();
+    if (opts.flip) { ctx.translate((x + w) * e.u, y * e.u); ctx.scale(-1, 1); ctx.drawImage(plate, 0, 0, w * e.u, h * e.u); }
+    else ctx.drawImage(plate, x * e.u, y * e.u, w * e.u, h * e.u);
+    ctx.restore();
+  });
+  return { x, y, w, h };
+}
+
+const masks = new Map<string, HTMLCanvasElement>();
+/**
+ * The bird window: a photograph seen through the silhouette of a cut-out bird (its alpha), like a
+ * dove cut out of a page. The bird is contained in `r`; returns the silhouette rect.
+ */
+export function birdWindow(e: Env, bird: Img | null | undefined, pic: Img | null | undefined, r: Rect, anchor: [number, number] = [0.5, 0.5], opts: { flip?: boolean; focus?: [number, number] } = {}): Rect | null {
+  if (!bird?.el) { photo(e, pic, r, opts.focus); return r; }
+  const el = bird.el;
+  const { w: iw, h: ih } = natural(el);
+  const s = Math.min(r.w / iw, r.h / ih);
+  const w = iw * s, h = ih * s;
+  const x = r.x + (r.w - w) * anchor[0], y = r.y + (r.h - h) * anchor[1];
+  const W = Math.round(w * e.u), H = Math.round(h * e.u);
+  const k = `${(bird.url ?? '') + bird.name}|${W}x${H}|${opts.flip ? 1 : 0}`;
+  let m = masks.get(k);
+  if (!m) {
+    m = document.createElement('canvas'); m.width = W; m.height = H;
+    const mc = m.getContext('2d')!;
+    if (opts.flip) { mc.translate(W, 0); mc.scale(-1, 1); }
+    mc.drawImage(el, 0, 0, W, H);
+    if (masks.size > 8) masks.delete(masks.keys().next().value!);
+    masks.set(k, m);
+  }
+  const L = document.createElement('canvas'); L.width = W; L.height = H;
+  const lc = L.getContext('2d')!;
+  const sub: Env = { ...e, ctx: lc, W, H, press: undefined };
+  lc.translate(-x * e.u, -y * e.u);
+  photo(sub, pic, { x: x - w * 0.05, y: y - h * 0.05, w: w * 1.1, h: h * 1.1 }, opts.focus);
+  lc.setTransform(1, 0, 0, 1, 0, 0);
+  lc.globalCompositeOperation = 'destination-in';
+  lc.drawImage(m, 0, 0);
+  inked(e, ({ ctx }) => ctx.drawImage(L, x * e.u, y * e.u), 2);
   return { x, y, w, h };
 }
 

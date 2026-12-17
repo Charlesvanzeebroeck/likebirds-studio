@@ -32,9 +32,16 @@ export type InkParams = {
   gaps: number;
   /** Maximum notch depth, units per 1000 em (also capped by local stroke thickness). */
   gapDepth: number;
+  /** Ink pooling: how much of each concave join (serif brackets, crotches, stems meeting bowls)
+   *  fills with ink, 0..1. Optional so older saved settings still load. */
+  pool?: number;
+  /** Uneven impression: each glyph variant sits up to this many units per 1000 em off the
+   *  baseline and turns up to a tenth of this many degrees. 0 = every glyph sits true. */
+  jitter?: number;
 };
 
-export const DEFAULT_PARAMS: InkParams = { spread: 6, roughness: 7, wobble: 9, gaps: 0.6, gapDepth: 22 };
+/** Heavier impression than the first cut (17 Dec): the hairlines thicken, joins fill, edges drift slowly like wood type, glyphs sit unevenly. */
+export const DEFAULT_PARAMS: InkParams = { spread: 15, roughness: 4, wobble: 4, gaps: 1.5, gapDepth: 40, pool: 0.7, jitter: 14 };
 
 type Pt = [number, number];
 
@@ -218,8 +225,21 @@ function periodicNoise(rand: () => number, L: number, wavesPer1000: number, scal
  */
 export function inkGlyph(cmds: readonly Cmd[], params: InkParams, seed: number, unitsPerEm: number): Cmd[] {
   const scale = unitsPerEm / 1000;
-  const src = splitContours(cmds);
+  let src = splitContours(cmds);
   if (!src.length) return [];
+  const jr = mulberry32(hashSeed(seed, 77));
+  const jit = (params.jitter ?? 0) * scale;
+  if (jit > 0) {
+    // Uneven impression: shift off the baseline and turn a little around the glyph's centre.
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const c of src) for (const [x, y] of c) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const dy = (jr() * 2 - 1) * jit;
+    const dx = (jr() * 2 - 1) * jit * 0.35;
+    const a = ((jr() * 2 - 1) * (params.jitter ?? 0) * 0.1 * Math.PI) / 180;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    src = src.map((c) => c.map(([x, y]): Pt => [cx + (x - cx) * ca - (y - cy) * sa + dx, cy + (x - cx) * sa + (y - cy) * ca + dy]));
+  }
   const areas = src.map(signedArea);
   let outerIdx = 0;
   areas.forEach((a, i) => { if (Math.abs(a) > Math.abs(areas[outerIdx])) outerIdx = i; });
@@ -259,6 +279,22 @@ export function inkGlyph(cmds: readonly Cmd[], params: InkParams, seed: number, 
     for (let i = 0; i < n; i++) {
       const s = i * ds;
       disp[i] = spread + rough * (0.8 * noise(s) + 0.3 * fine(s));
+    }
+
+    // ink pooling: concave joins fill toward their chord, like ink gathering where strokes meet
+    const pool = Math.max(0, Math.min(1, params.pool ?? 0));
+    if (pool > 0) {
+      const k = Math.max(2, Math.round((34 * scale) / ds));
+      const fill = new Float64Array(n);
+      for (let i = 0; i < n; i++) {
+        const a = p[(i - k + n) % n], b = p[(i + k) % n];
+        const c = ((a[0] + b[0]) / 2 - p[i][0]) * nx[i] + ((a[1] + b[1]) / 2 - p[i][1]) * ny[i];
+        if (c > 0) fill[i] = Math.min(c, 60 * scale) * pool;
+      }
+      for (let i = 0; i < n; i++) {
+        // soften so the pooled ink meets the outline without a kink
+        disp[i] += (fill[(i - 1 + n) % n] + 2 * fill[i] + fill[(i + 1) % n]) / 4;
+      }
     }
 
     // pressure gaps: ink-starved notches carved inward

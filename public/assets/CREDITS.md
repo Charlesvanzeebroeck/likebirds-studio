@@ -95,3 +95,15 @@ Fonts: SIL Open Font License 1.1, via Fontsource.
 - **robin-heavy** — Songbirds - European Robin by TheKingOfGeeks360 on Freesound. Licence: http://creativecommons.org/publicdomain/zero/1.0/. Source: https://freesound.org/people/TheKingOfGeeks360/sounds/855901/ (Freesound HQ preview mp3; placeholder until the final sound edit).
 
 Sound clips are one-shot punctuation, not ambience. The tools default to muted and export silent unless sound is switched on.
+
+
+## Inspiration-folder photos (placeholders)
+
+- **photo-insp-books-gaze**: from Charles's inspiration folder (~/Documents/LikeBirds/Inspiration/photo/Pasted 2026-12-17 at 11.23.35 AM.png), photographer unknown. Pitch placeholder only, replace before publishing.
+- **photo-insp-shelf-reach**: from Charles's inspiration folder (~/Documents/LikeBirds/Inspiration/photo/image 10.png), photographer unknown. Pitch placeholder only, replace before publishing.
+- **photo-insp-library-tree**: from Charles's inspiration folder (~/Documents/LikeBirds/Inspiration/photo/image 11.png), photographer unknown. Pitch placeholder only, replace before publishing.
+- **photo-insp-portrait-glasses**: from Charles's inspiration folder (~/Documents/LikeBirds/Inspiration/photo/image 2.png), photographer unknown. Pitch placeholder only, replace before publishing.
+- **photo-insp-faces-behind-books**: from Charles's inspiration folder (~/Documents/LikeBirds/Inspiration/photo/image 3.png), photographer unknown. Pitch placeholder only, replace before publishing.
+- **photo-insp-camera**: from Charles's inspiration folder (~/Documents/LikeBirds/Inspiration/photo/image 5.png), photographer unknown. Pitch placeholder only, replace before publishing.
+- **photo-insp-reading-floor**: from Charles's inspiration folder (~/Documents/LikeBirds/Inspiration/photo/image 8.png), photographer unknown. Pitch placeholder only, replace before publishing.
+- **photo-insp-library-play**: from Charles's inspiration folder (~/Documents/LikeBirds/Inspiration/photo/image 9.png), photographer unknown. Pitch placeholder only, replace before publishing.
