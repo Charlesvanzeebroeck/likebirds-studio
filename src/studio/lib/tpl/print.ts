@@ -56,16 +56,14 @@ export const placeCard: Template = {
   fields: [
     { key: 'line', label: 'Line', kind: 'text', value: 'You’re expected.' },
     { key: 'name', label: 'Name', kind: 'text', value: 'Nour' },
-    bird,
   ],
   draw(e, d) {
-    // The newcomer's name is the card: set as big as it fits, on a green sheet, a pink bird beside it.
+    // The newcomer's name is the card: set as big as it fits, on a green sheet.
     stock(e, 'green');
     const b = box(e, 6);
-    engraved(e, e.imgs.bird, { x: b.x + b.w - 40, y: b.y - 4, w: 46, h: b.h + 6 }, col(e, 'pop'), [1, 0.5]);
-    text(e, d.line, b.x, b.y, b.w * 0.7, { size: 3.4 });
-    const ns = fit(e, d.name, b.w * 0.72, 30, { maxLines: 1 });
-    text(e, d.name, b.x, b.y + b.h - ns.size * 0.95, b.w * 0.72, ns);
+    text(e, d.line, b.x, b.y, b.w, { size: 3.4 });
+    const ns = fit(e, d.name, b.w, 34, { maxLines: 1 });
+    text(e, d.name, b.x, b.y + b.h - ns.size * 0.95, b.w, ns);
   },
 };
 
@@ -99,17 +97,15 @@ export const shelfSign: Template = {
   fields: [
     { key: 'title', label: 'Title', kind: 'text', value: 'Take one, leave one.' },
     { key: 'body', label: 'Text', kind: 'area', value: 'Bring a book you learned something from. Write on its card who brought it and why.' },
-    bird,
   ],
   draw(e, d) {
     stock(e, 'green');
     grid(e, 8, col(e, 'ink'), 0.12);
     const b = box(e, 13);
-    const ts = fit(e, d.title, b.w, 40, { maxLines: 3 });
+    const ts = fit(e, d.title, b.w, 70, { maxLines: 4, maxH: b.h - 50 });
     const th = measure(e, d.title, b.w, ts);
     const bodyTop = b.y + b.h - 26;
     const titleTop = bodyTop - 10 - th;
-    engraved(e, e.imgs.bird, { x: b.x + 10, y: b.y + 6, w: b.w + 20, h: titleTop - b.y - 4 }, col(e, 'ink'), [1, 1]);
     text(e, d.title, b.x, titleTop, b.w, ts);
     text(e, d.body, b.x, bodyTop, b.w * 0.8, { size: 4.4, leading: 1.4 });
     wordmark(e, b.x, b.y - 4, 6);
@@ -119,15 +115,14 @@ export const shelfSign: Template = {
 export const questionCard: Template = {
   id: 'question-card', label: 'Lunch question card', use: 'I5: table card with the question of the week',
   size: { mm: [100, 150] },
-  fields: [{ key: 'q', label: 'Question', kind: 'area', value: DRAFT.questions[1] }, bird],
+  fields: [{ key: 'q', label: 'Question', kind: 'area', value: DRAFT.questions[1] }],
   draw(e, d) {
     stock(e, 'accent');
     const b = box(e, 10);
     const ink = col(e, 'accent-ink');
     text(e, 'Question for the table', b.x, b.y, b.w, { size: 3.4, color: ink });
-    const ts = fit(e, d.q, b.w, 20, { maxLines: 6, maxH: 82, color: ink, leading: 1.02 });
+    const ts = fit(e, d.q, b.w, 26, { maxLines: 7, maxH: b.h - 20, color: col(e, 'pop'), leading: 1.0 });
     text(e, d.q, b.x, b.y + 12, b.w, ts);
-    engraved(e, e.imgs.bird, { x: b.x + b.w * 0.4, y: b.y + b.h - 46, w: b.w * 0.6 + 10, h: 50 }, col(e, 'pop'), [1, 1]);
   },
 };
 

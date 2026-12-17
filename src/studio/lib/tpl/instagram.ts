@@ -27,21 +27,18 @@ export const talk: Template = {
     { key: 'title', label: 'Title', kind: 'text', value: 'Show & tell' },
     { key: 'when', label: 'When', kind: 'text', value: DRAFT.when },
     { key: 'where', label: 'Where', kind: 'text', value: `${REAL.place} · Guests welcome` },
-    bird(),
   ],
   draw(e, d) {
-    // Cobalt stock, the title in paper white at full width, a giant engraving in paper ink running off the sheet.
+    // Type-led: the format name is the image. Black sheet, the title in pink as big as the sheet allows.
     stock(e, 'accent');
-    const light = col(e, 'accent-ink');
-    const t = fitTitle(e, d.title, 1080 - 2 * M, 300, { maxLines: 2, color: light, leading: 0.9 });
-    const th = measure(e, d.title, 1080 - 2 * M, t);
+    const ink = col(e, 'accent-ink');
     const footTop = 1350 - M - 84;
-    const titleTop = footTop - 48 - th;
-    engraved(e, e.imgs.bird, { x: 140, y: 40, w: 1160, h: titleTop + t.size * 0.35 - 40 }, light, [1, 1]);
-    wordmark(e, M, M - 10, 40, light);
-    text(e, d.title, M, titleTop, 1080 - 2 * M, t);
-    text(e, d.where, M, 1350 - M - 42, 900, { size: 30, color: light });
-    text(e, d.when, M, 1350 - M - 84, 900, { size: 30, color: col(e, 'green') });
+    const t = fit(e, d.title, 1080 - 2 * M, 420, { maxLines: 3, maxH: footTop - 60 - (M + 60), color: col(e, 'pop'), leading: 0.86 });
+    const th = measure(e, d.title, 1080 - 2 * M, t);
+    wordmark(e, M, M - 10, 40, ink);
+    text(e, d.title, M, footTop - 48 - th, 1080 - 2 * M, t);
+    text(e, d.when, M, footTop, 900, { size: 30, color: col(e, 'green') });
+    text(e, d.where, M, 1350 - M - 42, 900, { size: 30, color: ink });
   },
 };
 
@@ -55,13 +52,12 @@ export const bookPick: Template = {
     { key: 'why', label: 'Why read it', kind: 'area', value: DRAFT.books[0].why },
     { key: 'layout', label: 'Layout', kind: 'choice', value: 'Photo', options: ['Photo', 'Type'] },
     pic('photo-insp-shelf-reach'),
-    bird(),
   ],
   draw(e, d) {
     const w = 1080 - 2 * M;
     const why = `“${d.why}”`;
     if (d.layout === 'Type') {
-      // Type-led: lime stock, the title as the cover, the bird printed in cobalt.
+      // Type-led: green stock, the title as the cover.
       stock(e, 'green');
       text(e, `Brought by ${d.by}`, M, M, w, { size: 28 });
       const t = fit(e, d.title, w, 230, { maxLines: 3, leading: 0.9 });
@@ -70,7 +66,6 @@ export const bookPick: Template = {
       const ws = { size: 36, face: 'display' as const, italic: true, leading: 1.25 };
       const wh = measure(e, why, w * 0.6, ws);
       text(e, why, M, 1350 - M - wh, w * 0.6, ws);
-      engraved(e, e.imgs.bird, { x: 1080 - M - 380, y: 1350 - M - 420, w: 380 + M, h: 420 }, col(e, 'accent'), [1, 1]);
       return;
     }
     // Photo-led: the photograph on top, a pink sheet dealt over its foot carrying the title.
@@ -94,10 +89,9 @@ export const quote: Template = {
   fields: [
     { key: 'quote', label: 'Quote', kind: 'area', value: REAL.quotes[0].text },
     { key: 'name', label: 'Name', kind: 'text', value: `${REAL.quotes[0].name}, ${REAL.quotes[0].role.toLowerCase()}` },
-    bird(),
   ],
   draw(e, d) {
-    // Pink stock, the quote huge in ink, the bird printed in cobalt.
+    // Pink stock, the quote huge in ink.
     stock(e, 'pop');
     const w = 1080 - 2 * M;
     const q = `“${d.quote}”`;
@@ -106,7 +100,6 @@ export const quote: Template = {
     const top = 150 + (880 - h) / 2;
     text(e, q, M, top, w, t);
     text(e, d.name, M, top + h + 36, w, { size: 30 });
-    engraved(e, e.imgs.bird, { x: 1080 - M - 300, y: 1350 - M - 250, w: 300 + M * 0.5, h: 250 }, col(e, 'accent'), [1, 1]);
     wordmark(e, M, 1350 - M - 42, 40);
   },
 };
@@ -129,7 +122,7 @@ export const moment: Template = {
       text(e, d.sub, M, 1218, 1080 - 2 * M, { size: 30, color: col(e, 'ink-muted') });
       return;
     }
-    // The bird window: the photograph seen through a giant swallow cut out of cobalt stock.
+    // The bird window: the photograph seen through a giant swallow cut out of black stock.
     stock(e, 'accent');
     const light = col(e, 'accent-ink');
     birdWindow(e, e.imgs.cut, e.imgs.photo, { x: -60, y: 40, w: 1260, h: 1040 }, [0.5, 0.5]);
@@ -147,7 +140,6 @@ export const exchange: Template = {
     { key: 'aGives', label: 'Brings', kind: 'text', value: DRAFT.exchange.aGives },
     { key: 'b', label: 'Second member', kind: 'text', value: DRAFT.exchange.b },
     { key: 'bGives', label: 'Brings', kind: 'text', value: DRAFT.exchange.bGives },
-    bird(),
   ],
   draw(e, d) {
     // Two sheets, two members: black for the one who has done it for years, green for the newcomer.
@@ -163,7 +155,6 @@ export const exchange: Template = {
     const ha = measure(e, a, w, { ...ta, size: sz });
     text(e, a, M, 640 - M * 0.4 - ha, w, { ...ta, size: sz });
     text(e, b, M, 720, w, { ...tb, size: sz });
-    engraved(e, e.imgs.bird, { x: 1080 - M - 220, y: M - 20, w: 220, h: 180 }, light, [1, 0]);
     text(e, 'The exchange, at the noon table.', M, 1350 - M - 40, w, { size: 30 });
   },
 };
@@ -197,10 +188,9 @@ export const storyQuestion: Template = {
   size: STORY,
   fields: [
     { key: 'q', label: 'Question', kind: 'area', value: DRAFT.questions[0] },
-    bird(),
   ],
   draw(e, d) {
-    // Lime stock on a grid, the question huge in ink, a pink bird to answer it.
+    // Green stock on a grid, the question huge in ink.
     stock(e, 'green');
     grid(e, 60, col(e, 'ink'), 0.08);
     const w = 1080 - 2 * M;
@@ -208,7 +198,6 @@ export const storyQuestion: Template = {
     const h = measure(e, d.q, w, t);
     text(e, 'Question for the table', M, 300, w, { size: 34 });
     text(e, d.q, M, 380, w, t);
-    engraved(e, e.imgs.bird, { x: 1080 - M - 520, y: 380 + h + 60, w: 520 + M, h: 1920 - 260 - (380 + h + 60) }, col(e, 'pop'), [1, 1]);
     text(e, 'Answer at lunch, 12:30.', M, 1920 - 260 - 48, w, { size: 34 });
   },
 };
@@ -219,9 +208,9 @@ export const highlight: Template = {
   fields: [{ key: 'word', label: 'Highlight', kind: 'choice', value: 'Talks', options: ['Talks', 'Books', 'Members', 'Try-out', 'Lunch'] }],
   draw(e, d) {
     // One colour per highlight, so the row reads as a set of stock samples.
-    const role = ({ Talks: 'accent', Books: 'pop', Members: 'green', 'Try-out': 'ink', Lunch: 'pop' } as Record<string, string>)[d.word] ?? 'accent';
+    const role = ({ Talks: 'accent', Books: 'pop', Members: 'green', 'Try-out': 'paper', Lunch: 'pop' } as Record<string, string>)[d.word] ?? 'accent';
     stock(e, role);
-    const ink = role === 'green' || role === 'pop' ? col(e, 'ink') : col(e, 'accent-ink');
+    const ink = role === 'accent' ? col(e, 'accent-ink') : col(e, 'ink');
     const t = fit(e, d.word, 720, 320, { maxLines: 1, italic: true, color: ink });
     text(e, d.word, 180, 540 - t.size * 0.55, 720, { ...t, align: 'center' });
   },

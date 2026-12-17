@@ -239,7 +239,8 @@ export function renderPoster(ctx: CanvasRenderingContext2D, input: PosterInput, 
   const press = (p: number, draw: (k: CanvasRenderingContext2D) => void, off?: [number, number]) => pressed(ctx, p, p === p2 ? 211 : 101, draw, off);
 
   ctx.save();
-  ctx.fillStyle = tok.color.paper;
+  // Folio sits on the pink sheet (four-colour palette, 17 Dec); the other modes stay on paper.
+  ctx.fillStyle = mode === 'folio' ? (tok.color.pop ?? tok.color.paper) : tok.color.paper;
   ctx.fillRect(0, 0, frame.w, frame.h);
 
   if (mode === 'intaglio') {

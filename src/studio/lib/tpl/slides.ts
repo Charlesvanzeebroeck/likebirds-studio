@@ -73,14 +73,12 @@ export const list: Template = {
   fields: [
     { key: 'title', label: 'Statement', kind: 'text', value: 'Learning already lives here.' },
     { key: 'items', label: 'Items (one per line)', kind: 'area', value: REAL.formats.map((f) => f.name).join('\n') },
-    bird,
   ],
   draw(e, d) {
     stock(e, 'accent');
     const light = col(e, 'accent-ink');
-    const t = fit(e, d.title, 720, 130, { maxLines: 4, color: col(e, 'pop') });
+    const t = fit(e, d.title, 720, 170, { maxLines: 4, maxH: 1080 - 2 * M, color: col(e, 'pop') });
     text(e, d.title, M, M, 720, t);
-    engraved(e, e.imgs.bird, { x: M - 40, y: 500, w: 700, h: 500 }, light, [0, 1]);
     const items = d.items.split('\n').map((s) => s.trim()).filter(Boolean);
     const lh = Math.min(150, (1080 - 2 * M) / Math.max(1, items.length));
     items.forEach((it, i) => {
@@ -101,7 +99,7 @@ export const three: Template = {
     { key: 'c', label: 'Third', kind: 'text', value: 'The Talk poster' },
     { key: 'p1', label: 'Image 1', kind: 'image', value: 'photo-table-noon', category: ['space', 'layouts'] as any },
     { key: 'p2', label: 'Image 2', kind: 'image', value: 'photo-book-swap', category: ['space', 'layouts'] as any },
-    { key: 'p3', label: 'Image 3', kind: 'image', value: 'bird-swallow', category: ['engravings', 'layouts'] as any },
+    { key: 'p3', label: 'Image 3', kind: 'image', value: 'photo-insp-faces-behind-books', category: ['space', 'engravings', 'layouts'] as any },
   ],
   draw(e, d) {
     stock(e, 'green');
@@ -160,16 +158,14 @@ export const speaker: Template = {
     { key: 'format', label: 'Format', kind: 'text', value: 'Show & tell' },
     { key: 'title', label: 'Title', kind: 'text', value: 'How I priced my first big project' },
     { key: 'host', label: 'Host', kind: 'text', value: 'Pieter, architect' },
-    bird,
   ],
   draw(e, d) {
     stock(e, 'accent');
     const light = col(e, 'accent-ink');
-    engraved(e, e.imgs.bird, { x: 1180, y: 40, w: 700, h: 640 }, col(e, 'green'), [1, 0]);
     text(e, d.format, M, M, 1000, { size: 34, color: col(e, 'pop') });
-    const t = fit(e, d.title, 1400, 180, { maxLines: 3, color: light });
+    const t = fit(e, d.title, 1680, 240, { maxLines: 3, maxH: 700, color: light });
     const h = measure(e, d.title, 1300, t);
-    text(e, d.title, M, 1080 - M - 80 - h, 1400, t);
+    text(e, d.title, M, 1080 - M - 80 - h, 1680, t);
     text(e, d.host, M, 1080 - M - 40, 1000, { size: 34, color: light });
     wordmark(e, 1920 - M, 1080 - M - 40, 40, light, 'right');
   },
