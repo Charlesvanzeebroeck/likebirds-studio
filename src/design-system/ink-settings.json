@@ -1,0 +1,20 @@
+{
+  "params": {
+    "spread": 15,
+    "roughness": 4,
+    "wobble": 4,
+    "gaps": 1.5,
+    "gapDepth": 40,
+    "pool": 0.7,
+    "jitter": 14
+  },
+  "seeds": [
+    11,
+    23,
+    37,
+    41
+  ],
+  "family": "LikeBirds Ink",
+  "base": "/assets/fonts/instrument-serif-latin-400-normal.woff2",
+  "savedAt": "2026-12-17T14:53:23.953Z"
+}

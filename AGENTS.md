@@ -56,6 +56,9 @@ Plan: `/mnt/project-files/plans/likebirds-studio-build-plan.md` (read sections 1
   from Instrument Serif). When `type.family.ink` is set, the resolved tokens use it as `type.family.display`
   everywhere (build-tokens `withInkDisplay`, mirrored in render-kit `fetchTokens`); the original stack is
   `display-base`. "Register in tokens" in the Type tool replaces it, so a new export updates every tool and the site.
+  The Type tool saves its sliders, seeds, family name and base font to `src/design-system/ink-settings.json` on every
+  change (and on "Save settings"); it reopens on them. Register also builds the italic (or regular) companion of the
+  base with the same settings. Never add canvas letter-spacing to the Ink face: it switches calt off.
 - Images: fill everything. Use the library (Charles's generated images: `bird-swallow` cut-out, `photo-table-noon`,
   `photo-book-swap`, all flagged `standIn` with their source). No old LikeBirds photos.
 - No-fluff rule: no decorative stamps, handwriting, decorative captions, mono kickers over every heading, emojis.
