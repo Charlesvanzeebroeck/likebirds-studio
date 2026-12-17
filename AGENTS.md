@@ -45,6 +45,10 @@ Plan: `/mnt/project-files/plans/likebirds-studio-build-plan.md` (read sections 1
   bracketed placeholders.
 - Editorial, not web cards: one big image and one big title carry each piece. No spec-sheet tables, no label/value rows,
   few rules and labels, generous space. Palette is Linen (paper, ink, one green accent).
+- Title face is the ink-print font "LikeBirds Ink" (public/assets/fonts/likebirds-ink-*.woff2, made in /tools/type
+  from Instrument Serif). When `type.family.ink` is set, the resolved tokens use it as `type.family.display`
+  everywhere (build-tokens `withInkDisplay`, mirrored in render-kit `fetchTokens`); the original stack is
+  `display-base`. "Register in tokens" in the Type tool replaces it, so a new export updates every tool and the site.
 - Images: fill everything. Use the library (Charles's generated images: `bird-swallow` cut-out, `photo-table-noon`,
   `photo-book-swap`, all flagged `standIn` with their source). No old LikeBirds photos.
 - No-fluff rule: no decorative stamps, handwriting, decorative captions, mono kickers over every heading, emojis.

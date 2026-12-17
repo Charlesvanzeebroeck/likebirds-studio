@@ -16,6 +16,13 @@ function merge(a: Record<string, any>, b: Record<string, any>): Record<string, a
   return out;
 }
 
+/** Same rule as build-tokens: a registered ink font (family.ink) becomes the display face. */
+function withInkDisplay(t: Tok): Tok {
+  const fam = t?.type?.family;
+  if (!fam?.ink) return t;
+  return { ...t, type: { ...t.type, family: { ...fam, 'display-base': fam['display-base'] ?? fam.display, display: fam.ink } } };
+}
+
 /** Tokens resolved for the active direction, as generated at build time. */
 export const initialTokens = (): Tok => active;
 
@@ -24,7 +31,7 @@ export async function fetchTokens(): Promise<Tok> {
   const t = await (await fetch('/api/tokens', { cache: 'no-store' })).json();
   const id = t.meta.activeDirection;
   const { label, status, note, contrastPairs, ...overrides } = t.directions[id] ?? {};
-  return merge(t.shared, overrides);
+  return withInkDisplay(merge(t.shared, overrides));
 }
 
 export async function fetchManifest(): Promise<Manifest> {

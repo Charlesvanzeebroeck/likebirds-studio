@@ -23,8 +23,7 @@ const url = a ? `/assets/${a.file}?v=${a.updatedAt}` : null;
     {a?.standIn && <span class="lb-asset__flag">Stand-in image</span>}
   </figure>
 ) : (
-  <figure class:list={['lb-asset', 'lb-asset--missing', cls]} style={`aspect-ratio:${ratio ?? '4/3'}`} data-asset={name} role="img" aria-label={`[placeholder] ${alt}`}>
-    <span class="lb-asset__missing">[placeholder] {name}</span>
+  <figure class:list={['lb-asset', 'lb-asset--missing', cls]} style={`aspect-ratio:${ratio ?? '4/3'}`} data-asset={name} role="img" aria-label={alt}>
   </figure>
 )}
 <style>

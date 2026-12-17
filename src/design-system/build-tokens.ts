@@ -142,7 +142,18 @@ export function resolveDirection(tokens: Json, id: string): Json {
   const dir = tokens.directions[id];
   if (!dir) throw new Error(`Unknown direction "${id}"`);
   const { label, status, note, contrastPairs, ...overrides } = dir;
-  return deepMerge(tokens.shared, overrides);
+  return withInkDisplay(deepMerge(tokens.shared, overrides));
+}
+
+/**
+ * The ink-print font (type.family.ink, written by the Type tool's "Register") is the title face
+ * everywhere: when it is set, it replaces type.family.display in the resolved tokens, and the
+ * original stack stays reachable as type.family['display-base'].
+ */
+export function withInkDisplay(t: Json): Json {
+  const fam = t?.type?.family;
+  if (!fam?.ink) return t;
+  return { ...t, type: { ...t.type, family: { ...fam, 'display-base': fam['display-base'] ?? fam.display, display: fam.ink } } };
 }
 
 export function buildTokens(root = join(here)): { css: string; contrast: ContrastRow[] } {
