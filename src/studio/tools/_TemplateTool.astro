@@ -11,6 +11,13 @@ const { tool } = Astro.props;
     </section>
     <section class="studio-panel tpl-fields" data-fields></section>
     <section class="studio-panel"><div class="row" data-exports></div></section>
+    <section class="studio-panel tpl-keys" aria-label="Keyboard shortcuts">
+      <p><kbd>←</kbd> <kbd>→</kbd> next template</p>
+      <p><kbd>Space</kbd> run the press</p>
+      <p><kbd>⌘Z</kbd> undo, <kbd>⇧⌘Z</kbd> redo</p>
+      <p><kbd>F</kbd> fit, <kbd>A</kbd> actual size, <kbd>D</kbd> detail</p>
+      <p><kbd>G</kbd> trim and bleed (print)</p>
+    </section>
   </aside>
   <div class="studio-stage tpl-stage">
     <div class="tpl-main-wrap" data-main></div>
@@ -21,9 +28,16 @@ const { tool } = Astro.props;
   import '../lib/tpl/tool';
 </script>
 <style is:global>
+  /* The tool fills the window: the nav already names the tool, so its page title is kept for screen readers only. */
+  .studio-main:has(.tpl) .studio-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+  .studio-main:has(.tpl) { padding-bottom: var(--s-4); }
   .tpl-stage { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; place-items: stretch; gap: 10px; padding: var(--s-5) var(--s-5) var(--s-3); overflow: hidden; }
-  .tpl-main-wrap { min-height: 0; display: grid; place-items: center; overflow: auto; }
-  .tpl-main { max-width: 100%; max-height: 100%; width: auto; height: auto; display: block; }
+  .tpl-main-wrap { min-height: 0; display: grid; place-items: center; overflow: hidden; }
+  .tpl-main-wrap.is-zoomed { display: block; overflow: auto; overscroll-behavior: contain; }
+  .tpl-main-wrap.is-zoomed .tpl-sheet { margin: 24px auto; }
+  .tpl-sheet { position: relative; flex: none; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3), 0 24px 60px -12px rgb(0 0 0 / 0.6); }
+  .tpl-main { display: block; width: 100%; height: 100%; box-shadow: none !important; }
+  .tpl-guides { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; box-shadow: none !important; }
   .tpl-main.is-draggable { cursor: grab; }
   .tpl-main.is-draggable:active { cursor: grabbing; }
   .tpl-mail { width: 680px; max-width: 100%; height: 100%; border: 0; background: transparent; border-radius: 6px; }
@@ -35,7 +49,18 @@ const { tool } = Astro.props;
   .tpl-thumb--text { height: 112px; min-width: 96px; align-content: center; font-size: 13px; }
   .tpl-thumb--text small { color: #8d8d88; }
   /* The press run: a roller travelling along a rule under the sheet. */
-  .tpl-press { --p: 1; display: grid; grid-template-columns: auto minmax(0, 520px); justify-content: center; align-items: center; gap: 16px; }
+  .tpl-press { --p: 1; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .tpl-press__run-group { display: grid; grid-template-columns: auto minmax(160px, 360px); align-items: center; gap: 16px; }
+  .tpl-view { display: flex; align-items: center; gap: 14px; font-size: 12px; color: #8d8d88; }
+  .tpl-view__size { font-variant-numeric: tabular-nums; }
+  .tpl-view__zoom { display: flex; gap: 2px; padding: 2px; background: #262624; border-radius: 7px; }
+  .tpl-view .tpl-view__btn { all: unset; cursor: pointer; padding: 5px 9px; border-radius: 5px; color: #a9a9a3; font-size: 12px; }
+  .tpl-view .tpl-view__btn:hover { color: #fff; }
+  .tpl-view .tpl-view__btn[aria-pressed='true'] { background: #3a3a37; color: #fff; }
+  .tpl-view .tpl-view__btn[data-guides] { padding: 5px 2px; border-radius: 0; border-bottom: 1px solid transparent; }
+  .tpl-view .tpl-view__btn[data-guides][aria-pressed='true'] { background: none; border-color: #dc2878; }
+  .tpl-view .tpl-view__btn[hidden] { display: none; }
+  .tpl-view .tpl-view__btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .tpl-press[hidden] { display: none; }
   .tpl-press__run { all: unset; cursor: pointer; color: #d8d6cf; font-size: 13px; padding: 6px 2px; border-bottom: 1px solid #5d5d58; }
   .tpl-press__run:hover { color: #fff; border-color: #fff; }
@@ -47,9 +72,9 @@ const { tool } = Astro.props;
   .tpl-press__scrub:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
   .tpl-use { font-size: 12px; margin: 4px 0 0; }
   .tpl-fields { display: grid; gap: var(--s-3); }
-  .tpl-images { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .tpl-img { aspect-ratio: 1; padding: 0 !important; min-height: 0 !important; border: 1px solid var(--s-line) !important; background-color: var(--s-paper-2) !important; background-position: center; background-size: cover; background-repeat: no-repeat; border-radius: 6px !important; color: var(--s-ink-2) !important; font-size: 11px !important; }
-  .tpl-img[aria-pressed='true'] { outline: 2px solid var(--s-accent); outline-offset: 1px; }
+  .tpl-keys { display: grid; gap: 4px; }
+  .tpl-keys p { margin: 0; font-size: 12px; color: var(--s-ink-2); }
+  .tpl-keys kbd { font: 500 11px/1 var(--s-sans); padding: 2px 5px; border: 1px solid var(--s-line); border-bottom-width: 2px; border-radius: 4px; background: var(--s-paper); color: var(--s-ink); }
   .tpl-hint { font-size: 12px; margin: 0; }
   .tpl.is-dropping .tpl-stage { outline: 2px dashed #9a9a94; outline-offset: -8px; }
   .tpl-phone { width: 400px; max-height: 100%; overflow: auto; background: #fff; border-radius: 28px; padding: 18px 0 0; box-shadow: 0 24px 60px -12px rgb(0 0 0 / 0.6); color: #111; font: 13px/1.35 -apple-system, system-ui, sans-serif; }

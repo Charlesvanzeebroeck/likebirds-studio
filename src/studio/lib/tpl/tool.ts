@@ -106,9 +106,18 @@ function drawAt(t: Template, d: Data, canvas: HTMLCanvasElement, maxPx: number, 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pressBar = document.createElement('div');
 pressBar.className = 'tpl-press';
-pressBar.innerHTML = `<button type="button" class="tpl-press__run">Run the press</button>
-<input type="range" class="tpl-press__scrub" min="0" max="${RUN.rest}" step="10" value="${RUN.rest}" aria-label="Press run position">`;
-const runBtn = pressBar.querySelector<HTMLButtonElement>('button')!;
+pressBar.innerHTML = `<div class="tpl-press__run-group"><button type="button" class="tpl-press__run" title="Space">Run the press</button>
+<input type="range" class="tpl-press__scrub" min="0" max="${RUN.rest}" step="10" value="${RUN.rest}" aria-label="Press run position"></div>
+<div class="tpl-view">
+  <span class="tpl-view__size" data-size></span>
+  <button type="button" class="tpl-view__btn" data-guides aria-pressed="true" title="G">Trim and bleed</button>
+  <span class="tpl-view__zoom" role="group" aria-label="Zoom">
+    <button type="button" class="tpl-view__btn" data-zoom="fit" aria-pressed="true" title="F">Fit</button>
+    <button type="button" class="tpl-view__btn" data-zoom="actual" aria-pressed="false" title="A">Actual size</button>
+    <button type="button" class="tpl-view__btn" data-zoom="detail" aria-pressed="false" title="D">Detail</button>
+  </span>
+</div>`;
+const runBtn = pressBar.querySelector<HTMLButtonElement>('.tpl-press__run')!;
 const scrub = pressBar.querySelector<HTMLInputElement>('input')!;
 let runId = 0;
 let runImgs: Record<string, Img | null> | null = null;
@@ -118,7 +127,7 @@ function frame(ms: number) {
   const t = list[current];
   if (!isCanvasTpl(t) || !runImgs) return;
   const at = ms >= RUN.rest ? -1 : ms;
-  drawAt(t, data.get(t.id)!, mainCanvas, at < 0 ? 1800 : PLAY_PX, runImgs, at);
+  drawAt(t, data.get(t.id)!, mainCanvas, at < 0 ? previewPx(t) : PLAY_PX, runImgs, at);
   scrub.value = String(Math.min(ms, RUN.rest));
   pressBar.style.setProperty('--p', String(Math.min(1, ms / RUN.rest)));
 }
@@ -153,6 +162,90 @@ let playNext = !reduced;
 const isCanvasTpl = (t: Template | EmailTemplate): t is Template => 'draw' in t;
 const mainCanvas = document.createElement('canvas');
 mainCanvas.className = 'tpl-main';
+const guides = document.createElement('canvas');
+guides.className = 'tpl-guides';
+guides.setAttribute('aria-hidden', 'true');
+const sheet = document.createElement('div');
+sheet.className = 'tpl-sheet';
+sheet.append(mainCanvas, guides);
+
+// ------------------------------------------------------------------ view: zoom, guides, size
+
+type Zoom = 'fit' | 'actual' | 'detail';
+let zoom: Zoom = 'fit';
+let showGuides = localStorage.getItem('lb-tpl:guides') !== 'off';
+const sizeEl = pressBar.querySelector<HTMLElement>('[data-size]')!;
+const guidesBtn = pressBar.querySelector<HTMLButtonElement>('[data-guides]')!;
+
+/** CSS px of the whole canvas (bleed included) at the current zoom. */
+function displaySize(t: Template): { w: number; h: number } {
+  const { W, H } = canvasSize(t);
+  const box = stageMain.getBoundingClientRect();
+  const fit = Math.min((box.width - 8) / W, (box.height - 8) / H);
+  // Actual size: social/slides at 1 css px per px is too big to judge, so use the size it is seen at
+  // on a phone (1080 px = 390 css px) or a projector (1920 = 1280); print at true mm on a 96 dpi screen.
+  const actual = 'mm' in t.size ? 96 / 300 : W >= 1920 ? 1280 / W : 390 / W;
+  const k = zoom === 'fit' ? fit : zoom === 'actual' ? actual : Math.max(fit * 2.5, actual * 2);
+  return { w: Math.max(40, W * k), h: Math.max(40, H * k) };
+}
+
+function layoutSheet() {
+  const t = list[current];
+  if (!isCanvasTpl(t) || view === 'month') return;
+  const d = displaySize(t);
+  sheet.style.width = `${d.w}px`; sheet.style.height = `${d.h}px`;
+  stageMain.classList.toggle('is-zoomed', zoom !== 'fit');
+  drawGuides(t, d);
+}
+
+/** Preview-only print guides: bleed tinted, trim line, 4 mm safe margin dashed. */
+function drawGuides(t: Template, d: { w: number; h: number }) {
+  const print = 'mm' in t.size;
+  guidesBtn.hidden = !print;
+  guides.hidden = !print || !showGuides;
+  if (guides.hidden) return;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  guides.width = Math.round(d.w * dpr); guides.height = Math.round(d.h * dpr);
+  const g = guides.getContext('2d')!;
+  const { W, H, bleed } = canvasSize(t);
+  const k = (d.w * dpr) / W;
+  const b = bleed * k, safe = 4 * pxPerMm * k;
+  g.clearRect(0, 0, guides.width, guides.height);
+  g.fillStyle = 'rgba(20, 20, 18, 0.32)';
+  g.fillRect(0, 0, guides.width, b); g.fillRect(0, guides.height - b, guides.width, b);
+  g.fillRect(0, b, b, guides.height - 2 * b); g.fillRect(guides.width - b, b, b, guides.height - 2 * b);
+  g.strokeStyle = 'rgba(220, 40, 120, 0.9)'; g.lineWidth = dpr;
+  g.strokeRect(b + 0.5, b + 0.5, guides.width - 2 * b - 1, guides.height - 2 * b - 1);
+  g.setLineDash([4 * dpr, 4 * dpr]); g.strokeStyle = 'rgba(40, 120, 220, 0.7)';
+  g.strokeRect(b + safe, b + safe, guides.width - 2 * (b + safe), guides.height - 2 * (b + safe));
+}
+
+function sizeLabel(t: Template) {
+  if ('mm' in t.size) return `${t.size.mm[0]} × ${t.size.mm[1]} mm, ${t.size.bleedMm ?? 3} mm bleed`;
+  return `${t.size.px[0]} × ${t.size.px[1]} px`;
+}
+
+function setZoom(z: Zoom) {
+  zoom = z;
+  for (const b of pressBar.querySelectorAll<HTMLButtonElement>('[data-zoom]')) b.setAttribute('aria-pressed', String(b.dataset.zoom === z));
+  layoutSheet();
+  renderMain();
+}
+for (const b of pressBar.querySelectorAll<HTMLButtonElement>('[data-zoom]')) b.addEventListener('click', () => setZoom(b.dataset.zoom as Zoom));
+guidesBtn.addEventListener('click', () => {
+  showGuides = !showGuides;
+  localStorage.setItem('lb-tpl:guides', showGuides ? 'on' : 'off');
+  guidesBtn.setAttribute('aria-pressed', String(showGuides));
+  layoutSheet();
+});
+guidesBtn.setAttribute('aria-pressed', String(showGuides));
+new ResizeObserver(() => { if (zoom === 'fit') layoutSheet(); }).observe(stageMain);
+
+/** Render resolution for the main preview: sharp at the displayed size, capped. */
+function previewPx(t: Template) {
+  const d = displaySize(t);
+  return Math.min(4200, Math.max(1200, Math.max(d.w, d.h) * Math.min(2, devicePixelRatio || 1)));
+}
 const mailFrame = document.createElement('iframe');
 mailFrame.className = 'tpl-mail';
 mailFrame.title = 'Email preview';
@@ -175,22 +268,24 @@ async function renderMain() {
   const d = data.get(t.id)!;
   if (view === 'month') { runId++; pressBar.hidden = true; return renderMonth(); }
   if (isCanvasTpl(t)) {
-    if (mainCanvas.parentElement !== stageMain) stageMain.replaceChildren(mainCanvas);
+    if (sheet.parentElement !== stageMain) stageMain.replaceChildren(sheet);
+    sizeEl.textContent = sizeLabel(t);
+    layoutSheet();
     if (pressBar.parentElement !== root.querySelector('.tpl-stage')) stageMain.after(pressBar);
     pressBar.hidden = false;
     runId++; pressBar.classList.remove('is-running'); scrub.value = String(RUN.rest); pressBar.style.setProperty('--p', '1');
     const off = document.createElement('canvas');
-    const e = await render(t, d, off, 1800);
+    const e = await render(t, d, off, previewPx(t));
     if (n !== pending) return;
     runImgs = e.imgs;
     mainCanvas.width = off.width; mainCanvas.height = off.height;
     mainCanvas.getContext('2d')!.drawImage(off, 0, 0);
     mainEnv = e;
-    mainCanvas.style.aspectRatio = `${off.width} / ${off.height}`;
     mainCanvas.classList.toggle('is-draggable', !!t.pick);
     if (playNext) { playNext = false; runPress(); }
   } else {
     pressBar.hidden = true;
+    stageMain.classList.remove('is-zoomed');
     if (mailFrame.parentElement !== stageMain) stageMain.replaceChildren(mailFrame);
     mailFrame.srcdoc = t.html(emailData(d, t), tok, location.origin);
   }
@@ -319,33 +414,39 @@ function syncPanel() {
       sel.addEventListener('change', () => update(f.key, sel.value));
       wrap.append(sel);
     } else {
-      const grid = document.createElement('div');
-      grid.className = 'tpl-images'; grid.id = id; grid.setAttribute('role', 'group');
-      const opts = imageOptions(f as Extract<Field, { kind: 'image' }>);
+      const fi = f as Extract<Field, { kind: 'image' }>;
+      const opts = imageOptions(fi);
+      const current = d[f.key] ?? '';
+      const nameOf = (v: string) => (!v ? 'None' : v.startsWith('drop:') ? dropped.get(v)?.name ?? 'Dropped image' : v.replace(/^(bird|photo|texture|portrait)-/, '').replace(/-/g, ' '));
+      label.innerHTML = '';
+      label.append(f.label, Object.assign(document.createElement('span'), { className: 'tpl-img-name', textContent: nameOf(current) }));
       const choose = (v: string) => { update(f.key, v); syncPanel(); };
-      const none = document.createElement('button');
-      none.type = 'button'; none.className = 'tpl-img tpl-img--none'; none.textContent = 'None';
-      none.setAttribute('aria-pressed', String(!d[f.key]));
-      none.addEventListener('click', () => choose(''));
-      grid.append(none);
-      for (const a of opts) {
+      const grid = document.createElement('div');
+      grid.className = 'tpl-images'; grid.id = id; grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', f.label);
+      const tile = (v: string, url: string | null, title: string) => {
         const b = document.createElement('button');
-        b.type = 'button'; b.className = 'tpl-img'; b.title = a.base;
-        b.style.backgroundImage = `url("/assets/${a.file}?v=${a.updatedAt}")`;
-        b.setAttribute('aria-pressed', String(d[f.key] === a.base));
-        b.setAttribute('aria-label', a.base);
-        b.addEventListener('click', () => choose(a.base));
-        grid.append(b);
-      }
-      for (const [k, im] of dropped) {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'tpl-img'; b.title = im.name;
-        b.style.backgroundImage = `url("${im.url}")`;
-        b.setAttribute('aria-pressed', String(d[f.key] === k));
-        b.addEventListener('click', () => choose(k));
-        grid.append(b);
+        b.type = 'button'; b.className = 'tpl-img'; b.title = title; b.dataset.search = title.toLowerCase();
+        if (url) b.style.backgroundImage = `url("${url}")`; else { b.classList.add('tpl-img--none'); b.textContent = 'None'; }
+        b.setAttribute('aria-pressed', String(current === v));
+        b.setAttribute('aria-label', title);
+        b.addEventListener('click', () => choose(v));
+        return b;
+      };
+      grid.append(tile('', null, 'None'));
+      for (const [k, im] of dropped) grid.append(tile(k, im.url, im.name));
+      for (const a of opts) grid.append(tile(a.base, `/assets/${a.file}?v=${a.updatedAt}`, nameOf(a.base)));
+      if (opts.length > 11) {
+        const q = document.createElement('input');
+        q.type = 'search'; q.placeholder = `Search ${opts.length} images`; q.className = 'tpl-img-search';
+        q.setAttribute('aria-label', `Search ${f.label.toLowerCase()} images`);
+        q.addEventListener('input', () => {
+          const v = q.value.trim().toLowerCase();
+          for (const b of grid.querySelectorAll<HTMLElement>('.tpl-img')) b.hidden = !!v && !(b.dataset.search ?? '').includes(v);
+        });
+        wrap.append(q);
       }
       wrap.append(grid);
+      queueMicrotask(() => grid.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' }));
     }
     fieldsEl.append(wrap);
   }
@@ -362,7 +463,7 @@ function syncPanel() {
   } else {
     exportsEl.append(btn('Copy HTML', () => copyHtml(t)), btn('Download .html', () => downloadHtml(t), true));
   }
-  exportsEl.append(btn('Reset this one', () => { data.set(t.id, defaults(t)); localStorage.removeItem(key(t.id)); syncPanel(); renderMain(); renderStrip(); }, true));
+  exportsEl.append(btn('Reset this one', () => { remember(t.id, '__reset'); data.set(t.id, defaults(t)); localStorage.removeItem(key(t.id)); syncPanel(); renderMain(); renderStrip(); }, true));
 }
 
 function btn(label: string, fn: () => void, secondary = false) {
@@ -372,9 +473,37 @@ function btn(label: string, fn: () => void, secondary = false) {
   return b;
 }
 
+// ------------------------------------------------------------------ undo / redo (per template, this session)
+
+type Hist = { past: Data[]; future: Data[]; at: number; key: string };
+const hist = new Map<string, Hist>();
+const histOf = (id: string) => { let h = hist.get(id); if (!h) { h = { past: [], future: [], at: 0, key: '' }; hist.set(id, h); } return h; };
+/** Remember the state before a change. Typing in one field within a moment counts as one step. */
+function remember(id: string, k: string) {
+  const h = histOf(id), now = performance.now();
+  if (k !== h.key || now - h.at > 900 || !h.past.length) { h.past.push({ ...data.get(id)! }); if (h.past.length > 200) h.past.shift(); }
+  h.at = now; h.key = k; h.future = [];
+}
+function step(dir: -1 | 1) {
+  const t = list[current];
+  const h = histOf(t.id);
+  const from = dir < 0 ? h.past : h.future, to = dir < 0 ? h.future : h.past;
+  const d = from.pop();
+  if (!d) { toast(dir < 0 ? 'Nothing to undo' : 'Nothing to redo'); return; }
+  to.push({ ...data.get(t.id)! });
+  h.key = '';
+  data.set(t.id, d);
+  for (const f of t.fields) if (f.shared) for (const o of list) if (o !== t && o.fields.some((x) => x.key === f.key && x.shared)) data.set(o.id, { ...data.get(o.id)!, [f.key]: d[f.key] });
+  saveData(t, d);
+  syncPanel(); renderMain();
+  clearTimeout(stripTimer);
+  stripTimer = window.setTimeout(renderStrip, 400);
+}
+
 let stripTimer = 0;
 function update(k: string, v: string) {
   const t = list[current];
+  remember(t.id, k);
   const d = { ...data.get(t.id)!, [k]: v };
   data.set(t.id, d);
   const f = t.fields.find((x) => x.key === k);
@@ -508,6 +637,8 @@ mainCanvas.addEventListener('pointerdown', (ev) => {
   const h = t.pick(mainEnv, data.get(t.id)!, p.x, p.y);
   if (!h) return;
   dragState = { handle: h, x: p.x, y: p.y, start: { ...data.get(t.id)! } };
+  remember(t.id, `__drag${performance.now()}`);
+  histOf(t.id).key = '__drag';
   mainCanvas.setPointerCapture(ev.pointerId);
 });
 mainCanvas.addEventListener('pointermove', (ev) => {
@@ -519,6 +650,31 @@ mainCanvas.addEventListener('pointermove', (ev) => {
   if (f) update(f.key, nd[f.key]);
 });
 mainCanvas.addEventListener('pointerup', () => { dragState = null; });
+
+// ------------------------------------------------------------------ keyboard
+
+const typing = (el: Element | null) => !!el && (el.matches('input:not([type=range]):not([type=checkbox]), textarea, select, [contenteditable]'));
+document.addEventListener('keydown', (ev) => {
+  const mod = ev.metaKey || ev.ctrlKey;
+  if (mod && ev.key.toLowerCase() === 'z' && !typing(document.activeElement)) { ev.preventDefault(); step(ev.shiftKey ? 1 : -1); return; }
+  if (mod && ev.key.toLowerCase() === 'y' && !typing(document.activeElement)) { ev.preventDefault(); step(1); return; }
+  if (mod || ev.altKey || typing(document.activeElement)) return;
+  const t = list[current];
+  switch (ev.key) {
+    case 'ArrowRight': case 'ArrowLeft': {
+      if (view === 'month') return;
+      ev.preventDefault();
+      select((current + (ev.key === 'ArrowRight' ? 1 : list.length - 1)) % list.length);
+      strip.querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+      return;
+    }
+    case ' ': if (isCanvasTpl(t) && view !== 'month' && !(document.activeElement instanceof HTMLButtonElement)) { ev.preventDefault(); runPress(); } return;
+    case 'f': case 'F': if (isCanvasTpl(t)) setZoom('fit'); return;
+    case 'a': case 'A': if (isCanvasTpl(t)) setZoom('actual'); return;
+    case 'd': case 'D': if (isCanvasTpl(t)) setZoom('detail'); return;
+    case 'g': case 'G': if (isCanvasTpl(t) && 'mm' in t.size) guidesBtn.click(); return;
+  }
+});
 
 // ------------------------------------------------------------------ boot
 

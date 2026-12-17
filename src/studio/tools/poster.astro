@@ -113,6 +113,7 @@ const data = { programme, members, trial: trial?.data.text ?? '[placeholder] tri
   import { exportVideo, videoSupport, type Container } from '../lib/export-video';
   import { renderPng, a3Geometry, a3Pdf } from '../lib/export-still';
   import { SoundPanel } from '../lib/sound';
+  import { tilePicker } from '../lib/tile-picker';
 
   type Session = { id: string; format: string; title: string; summary: string; date?: string; time?: string; host?: string; location?: string; openToExternals?: boolean; status: string };
   const data = JSON.parse(document.getElementById('poster-data')!.textContent!) as { programme: Session[]; members: { id: string; name: string }[]; trial: string };
@@ -204,6 +205,9 @@ const data = { programme, members, trial: trial?.data.text ?? '[placeholder] tri
     fillSelect(el.photo, prefer(assetsIn('space', manifest).map((a) => a.base), ['photo-reading-room-2', 'photo-reading-room', 'photo-coworking', 'photo-tables']), 'No photo', '[placeholder] photo-…');
     await loadImages();
   }
+  // Thumbnails instead of file names; the selects stay the state.
+  tilePicker(el.bird, () => manifest);
+  tilePicker(el.photo, () => manifest);
 
   // ---------- frame + render ----------
   const fmt = () => el.format.value as PosterFormat;
