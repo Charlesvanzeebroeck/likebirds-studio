@@ -2,12 +2,11 @@
  * Slides, 1920×1080: the pitch deck skeleton (A1) in the house layout, and the speaker slide
  * for Talks (H7). Exported one by one as PNG or all together as one PDF.
  */
-import { type Template, col, text, fit, fill, photo, wordmark, measure, hair, stock, grid, engraved, birdWindow } from './kit';
+import { type Template, col, text, fit, fill, photo, wordmark, measure, hair, stock, grid, engraved } from './kit';
 import { REAL } from './content';
 
 const S = { px: [1920, 1080] as [number, number] };
 const M = 120;
-const bird = { key: 'bird', label: 'Bird', kind: 'image' as const, value: 'bird-swallow', category: 'engravings' as const };
 const pic = (value: string) => ({ key: 'photo', label: 'Photo', kind: 'image' as const, value, category: ['space', 'portraits'] as any });
 
 export const cover: Template = {
@@ -17,13 +16,12 @@ export const cover: Template = {
     { key: 'title', label: 'Title', kind: 'text', value: 'A place to learn and grow.' },
     { key: 'sub', label: 'Subtitle', kind: 'text', value: 'A proposal for LikeBirds' },
     pic('photo-table-noon'),
-    { ...bird, label: 'Window shape' },
   ],
   draw(e, d) {
-    // Black sheet, the photo seen through a swallow the height of the slide.
+    // Black sheet, the photo full height on the right.
     stock(e, 'accent');
     const light = col(e, 'accent-ink');
-    birdWindow(e, e.imgs.bird, e.imgs.photo, { x: 640, y: -60, w: 1340, h: 1200 }, [1, 0.5]);
+    photo(e, e.imgs.photo, { x: 1000, y: 0, w: 920, h: 1080 });
     const t = fit(e, d.title, 760, 210, { maxLines: 4, color: light });
     const h = measure(e, d.title, 760, t);
     wordmark(e, M, M - 20, 44, light);
@@ -140,13 +138,12 @@ export const layers: Template = {
 export const closing: Template = {
   id: 'slide-close', label: 'Closing', use: 'A1: last slide',
   size: S,
-  fields: [{ key: 'line', label: 'Line', kind: 'text', value: 'In good company.' }, bird],
+  fields: [{ key: 'line', label: 'Line', kind: 'text', value: 'In good company.' }],
   draw(e, d) {
     stock(e, 'pop');
-    engraved(e, e.imgs.bird, { x: 700, y: -40, w: 1260, h: 1160 }, col(e, 'ink'), [1, 0.5]);
-    const t = fit(e, d.line, 1000, 230, { maxLines: 2 });
+    const t = fit(e, d.line, 1920 - 2 * M, 360, { maxLines: 2 });
     const h = measure(e, d.line, 900, t);
-    text(e, d.line, M, 1080 - M - h, 1000, t);
+    text(e, d.line, M, 1080 - M - h, 1920 - 2 * M, t);
     wordmark(e, M, M - 20, 44);
   },
 };

@@ -110,7 +110,7 @@ export const moment: Template = {
   fields: [
     { key: 'line', label: 'Line', kind: 'text', value: 'Community lunch.' },
     { key: 'sub', label: 'Second line', kind: 'text', value: REAL.lunch },
-    { key: 'frame', label: 'Frame', kind: 'choice', value: 'Bird window', options: ['Bird window', 'Full photo'] },
+    { key: 'frame', label: 'Frame', kind: 'choice', value: 'Full photo', options: ['Full photo', 'Bird window'] },
     pic('photo-table-noon'),
     { ...bird('cut', 'bird-swallow'), label: 'Window shape' },
   ],

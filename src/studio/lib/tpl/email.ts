@@ -71,7 +71,7 @@ export const talkInvite: EmailTemplate = {
     { key: 'title', label: 'Title', kind: 'text', value: 'Show & tell' },
     { key: 'body', label: 'Text', kind: 'area', value: `${REAL.formats[0].summary}\n\n${DRAFT.when}, at the Eskimofabriek. Guests welcome: every guest gets a free trial day.` },
     { key: 'sign', label: 'Reply line', kind: 'text', value: 'Reply to this email to save a seat.' },
-    photo('bird-swallow'),
+    photo('photo-insp-faces-behind-books'),
   ],
   html: (d, tok, o) => shell(tok, o, d, h1(tok, d.title) + body(tok, d.body) + line(tok, d.sign)),
 };

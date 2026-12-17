@@ -3,10 +3,9 @@
  * book card (I2), place card (K1), trial-day invite (H8), shelf sign (I3), lunch question card (I5),
  * tier card (M1), business card (M3), yearbook spread (J1).
  */
-import { type Template, type Env, col, text, fit, photo, wordmark, measure, trim, hair, stock, grid, engraved } from './kit';
+import { type Template, type Env, col, text, fit, photo, wordmark, measure, trim, hair, stock, grid } from './kit';
 import { REAL, DRAFT } from './content';
 
-const bird = { key: 'bird', label: 'Bird', kind: 'image' as const, value: 'bird-swallow', category: 'engravings' as const };
 const pic = (value: string) => ({ key: 'photo', label: 'Photo', kind: 'image' as const, value, category: ['space', 'portraits'] as any });
 
 /** Trim box in mm, with an inner margin. */
@@ -23,13 +22,11 @@ export const bookCard: Template = {
     { key: 'title', label: 'Book', kind: 'text', value: DRAFT.books[0].title },
     { key: 'by', label: 'Brought by', kind: 'text', value: DRAFT.books[0].by },
     { key: 'why', label: 'Why read it', kind: 'area', value: DRAFT.books[0].why },
-    bird,
   ],
   draw(e, d) {
     stock(e, 'pop');
     const b = box(e, 7);
-    engraved(e, e.imgs.bird, { x: b.x - 2, y: b.y, w: b.w + 8, h: 44 }, col(e, 'ink'), [0.2, 0]);
-    let y = b.y + 56;
+    let y = b.y + 4;
     if (d.mode === 'Blank to write on') {
       text(e, 'Brought by', b.x, y, b.w, { face: 'display', size: 7, italic: true });
       hair(e, b.x, y + 17, b.w, col(e, 'ink'));
@@ -127,22 +124,20 @@ export const questionCard: Template = {
 };
 
 export const tierCard: Template = {
-  id: 'tier-card', label: 'Membership card', use: 'M1: one card per tier, with its bird',
+  id: 'tier-card', label: 'Membership card', use: 'M1: one card per tier, one colour each',
   size: { mm: [85, 55] },
   fields: [
     { key: 'tier', label: 'Tier', kind: 'choice', value: 'Raven', options: DRAFT.tiers.map((t) => t.name) },
-    bird,
   ],
   draw(e, d) {
     const tier = DRAFT.tiers.find((t) => t.name === d.tier) ?? DRAFT.tiers[0];
     // Each tier gets its own sheet colour, so the three cards read as a set.
     const i = Math.max(0, DRAFT.tiers.indexOf(tier));
-    const [role, birdRole, inkRole] = ([['accent', 'pop', 'accent-ink'], ['pop', 'ink', 'ink'], ['green', 'ink', 'ink']] as const)[i % 3];
+    const [role, inkRole] = ([['accent', 'accent-ink'], ['pop', 'ink'], ['green', 'ink']] as const)[i % 3];
     stock(e, role);
     const ink = col(e, inkRole);
     const b = box(e, 6);
-    engraved(e, e.imgs.bird, { x: b.x + b.w * 0.45, y: b.y - 4, w: b.w * 0.62, h: b.h + 8 }, col(e, birdRole), [1, 0.5]);
-    text(e, tier.name, b.x, b.y, b.w * 0.6, fit(e, tier.name, b.w * 0.6, 16, { maxLines: 2, color: ink }));
+    text(e, tier.name, b.x, b.y, b.w, fit(e, tier.name, b.w, 24, { maxLines: 1, color: ink }));
     text(e, `${tier.season} a month, per season`, b.x, b.y + b.h - 13.5, b.w * 0.5, { size: 2.6, color: ink });
     text(e, `${tier.monthly} month to month`, b.x, b.y + b.h - 9.4, b.w * 0.5, { size: 2.6, color: ink });
     text(e, 'excl. VAT', b.x, b.y + b.h - 5.3, b.w * 0.5, { size: 2.6, color: ink });
@@ -156,13 +151,11 @@ export const businessCard: Template = {
     { key: 'name', label: 'Name', kind: 'text', value: 'Vicky Persyn' },
     { key: 'role', label: 'Role', kind: 'text', value: 'Founder' },
     { key: 'line', label: 'Descriptor', kind: 'text', value: 'Workspace for independents, Ghent' },
-    bird,
   ],
   draw(e, d) {
     stock(e, 'accent');
     const light = col(e, 'accent-ink');
     const b = box(e, 6);
-    engraved(e, e.imgs.bird, { x: b.x + b.w * 0.42, y: b.y - 4, w: b.w * 0.62, h: b.h * 0.8 }, col(e, 'pop'), [1, 0]);
     wordmark(e, b.x, b.y, 7, light);
     text(e, d.line, b.x, b.y + 9, b.w * 0.5, { size: 2.8, color: col(e, 'green') });
     text(e, d.name, b.x, b.y + b.h - 15, b.w, { face: 'display', size: 8.5, color: light });

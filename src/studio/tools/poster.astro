@@ -72,10 +72,6 @@ const data = { programme, members, trial: trial?.data.text ?? '[placeholder] tri
         <p class="muted" id="p-reduced" hidden>Reduced motion is on: the preview shows the end state.</p>
       </div>
 
-      <fieldset class="field" style="border:0;padding:0;margin:0">
-        <legend class="muted" style="font-size:12px">Sound · birdsong punctuation</legend>
-        <div data-sound-panel></div>
-      </fieldset>
 
       <div class="field">
         <p class="muted" style="margin:0;font-size:12px">Export</p>
@@ -112,7 +108,6 @@ const data = { programme, members, trial: trial?.data.text ?? '[placeholder] tri
   import { renderPoster, renderOverlays, type PosterFormat, type PosterMode, type PosterText, type PosterFrame } from '../lib/poster-render';
   import { exportVideo, videoSupport, type Container } from '../lib/export-video';
   import { renderPng, a3Geometry, a3Pdf } from '../lib/export-still';
-  import { SoundPanel } from '../lib/sound';
   import { tilePicker } from '../lib/tile-picker';
 
   type Session = { id: string; format: string; title: string; summary: string; date?: string; time?: string; host?: string; location?: string; openToExternals?: boolean; status: string };
@@ -138,7 +133,6 @@ const data = { programme, members, trial: trial?.data.text ?? '[placeholder] tri
   let t0 = performance.now();
   let tNow = 0;
   let busy = false;
-  let sound: SoundPanel | null = null;
 
   // ---------- content ----------
   const PH = '[placeholder]';
@@ -214,16 +208,6 @@ const data = { programme, members, trial: trial?.data.text ?? '[placeholder] tri
   const mode = () => el.mode.value as PosterMode;
   const loopMs = () => parseFloat(el.loop.value) * 1000;
   const a3 = () => a3Geometry(tok.formats.a3);
-  function snapPoster(ms: number) {
-    const L = loopMs();
-    if (mode() === 'intaglio') {
-      const step = 1000 / (Number(tok.motion?.presets?.['intaglio-ink-bite']?.fps ?? 12) || 12);
-      return Math.max(0, Math.min(L - 1, Math.round(ms / step) * step));
-    }
-    const keys = [0.02, 0.04, 0.14, 0.16, 0.22, 0.24, 0.28, 0.3].map((f) => f * L);
-    return keys.reduce((best, k) => (Math.abs(k - ms) < Math.abs(best - ms) ? k : best), keys[0]);
-  }
-
   function frameFor(f: PosterFormat, withBleed: boolean): PosterFrame {
     if (f === 'a3') {
       const g = a3();
@@ -270,7 +254,6 @@ const data = { programme, members, trial: trial?.data.text ?? '[placeholder] tri
     if (playing && !reducedMq.matches) {
       tNow = (now - t0) % loopMs();
       el.scrub.value = String(Math.round(tNow));
-      sound?.tick(tNow);
     }
     el.time.textContent = `${(tNow / 1000).toFixed(2)} s`;
     draw();
@@ -343,15 +326,13 @@ const data = { programme, members, trial: trial?.data.text ?? '[placeholder] tri
     const wasPlaying = playing; playing = false;
     try {
       const inp = input(f);
-      const audio = sound?.isEnabled ? await sound.renderMix(loopMs()).catch(() => null) : null;
       const { blob, codec, frames } = await exportVideo({
         width: frame.w, height: frame.h, durationMs: loopMs(), container,
-        audio,
         draw: (c, t) => renderPoster(c, inp, frame, t),
         onProgress: (d, n) => { el.progress.value = d / n; el.status.textContent = `Encoding frame ${d} / ${n}`; },
       });
       download(blob, `${slug()}-${f}.${container}`);
-      toast(`${container.toUpperCase()} (${codec}), ${frames} frames${audio ? ' · birdsong' : ' · muted'}`);
+      toast(`${container.toUpperCase()} (${codec}), ${frames} frames`);
     } catch (e) { toast((e as Error).message, 'error'); el.status.textContent = (e as Error).message; }
     playing = wasPlaying; t0 = performance.now() - tNow;
     setBusy(false, el.status.textContent ?? '');
@@ -362,20 +343,20 @@ const data = { programme, members, trial: trial?.data.text ?? '[placeholder] tri
     playing = !playing;
     el.play.textContent = playing ? 'Pause' : 'Play';
     t0 = performance.now() - tNow;
-    sound?.resetClock();
+   
   });
-  el.scrub.addEventListener('input', () => { playing = false; el.play.textContent = 'Play'; tNow = parseFloat(el.scrub.value); sound?.resetClock(); });
+  el.scrub.addEventListener('input', () => { playing = false; el.play.textContent = 'Play'; tNow = parseFloat(el.scrub.value); });
   el.loop.addEventListener('input', () => {
     el.loopOut.textContent = `${parseFloat(el.loop.value).toFixed(1)} s`;
     el.scrub.max = String(loopMs());
-    sound?.resetClock();
+   
     updateExportState();
   });
   el.format.addEventListener('change', async () => { await loadImages(); updateExportState(); });
   el.container.addEventListener('change', updateExportState);
   el.bird.addEventListener('change', loadImages);
   el.photo.addEventListener('change', loadImages);
-  el.mode.addEventListener('change', () => { tNow = 0; t0 = performance.now(); sound?.resetClock(); });
+  el.mode.addEventListener('change', () => { tNow = 0; t0 = performance.now(); });
   reducedMq.addEventListener('change', () => { el.reducedNote.hidden = !reducedMq.matches; });
 
   window.addEventListener('lb:tokens-updated', async () => { tok = await fetchTokens(); await fontsReady(tok); updateExportState(); });
@@ -387,19 +368,6 @@ const data = { programme, members, trial: trial?.data.text ?? '[placeholder] tri
     if (!playing) el.play.textContent = 'Play';
     const params = new URLSearchParams(location.search);
     for (const k of ['session', 'mode', 'format'] as const) { const v = params.get(k); if (v && [...el[k].options].some((o) => o.value === v)) el[k].value = v; }
-    sound = new SoundPanel({
-      host: document.querySelector<HTMLElement>('[data-sound-panel]')!,
-      storageKey: 'lb-poster-sound-v1',
-      getTime: () => tNow,
-      getDuration: () => loopMs(),
-      snap: snapPoster,
-      seek: (ms) => { tNow = Math.max(0, Math.min(loopMs() - 1, ms)); playing = false; el.play.textContent = 'Play'; el.scrub.value = String(Math.round(tNow)); },
-      defaults: () => [
-        { id: '', atMs: snapPoster(0.16 * loopMs()), clipId: 'chirp-soft', intensity: 'soft' },
-        { id: '', atMs: snapPoster(0.3 * loopMs()), clipId: 'nightingale-medium', intensity: 'medium' },
-      ],
-    });
-    await sound.init();
     await fontsReady(tok);
     await refreshManifest();
     for (const k of ['bird', 'photo'] as const) { const v = params.get(k); if (v) { if (![...el[k].options].some((o) => o.value === v)) el[k].add(new Option(v, v)); el[k].value = v; } }

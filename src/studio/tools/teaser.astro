@@ -44,10 +44,6 @@ const data = { lines: lines.length ? lines : ['[placeholder] baseline'] };
         <button type="button" id="t-reset" class="secondary" style="margin-top:8px">Reset to motion tokens</button>
       </details>
 
-      <fieldset class="field" style="border:0;padding:0;margin:0">
-        <legend class="muted" style="font-size:12px">Sound · birdsong punctuation</legend>
-        <div data-sound-panel></div>
-      </fieldset>
 
       <div class="field">
         <p class="muted" style="margin:0;font-size:12px">Export</p>
@@ -83,7 +79,6 @@ const data = { lines: lines.length ? lines : ['[placeholder] baseline'] };
   import { renderTeaser, defaultBeats, BEATS, BEAT_LABELS, TEASER_MS, type Beats, type TeaserInput } from '../lib/teaser-render';
   import { exportVideo, videoSupport, type Container } from '../lib/export-video';
   import { renderPng } from '../lib/export-still';
-  import { SoundPanel } from '../lib/sound';
 
   const data = JSON.parse(document.getElementById('teaser-data')!.textContent!) as { lines: string[] };
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -108,7 +103,6 @@ const data = { lines: lines.length ? lines : ['[placeholder] baseline'] };
   let t0 = 0;
   let tNow = 3600;
   let busy = false;
-  let sound: SoundPanel | null = null;
 
   // ---------- beat sliders ----------
   function buildBeats() {
@@ -135,7 +129,7 @@ const data = { lines: lines.length ? lines : ['[placeholder] baseline'] };
   // ---------- assets ----------
   async function loadImages() {
     const bn = el.bird.value;
-    bird = bn && bn !== '__ph' ? await loadAsset(bn, manifest) : none('bird-…');
+    bird = bn === '' ? none('') : bn !== '__ph' ? await loadAsset(bn, manifest) : none('bird-…');
   }
   async function refreshManifest(m?: Manifest) {
     manifest = m ?? (await fetchManifest());
@@ -144,9 +138,11 @@ const data = { lines: lines.length ? lines : ['[placeholder] baseline'] };
       .sort((a, b) => (pref.indexOf(a) < 0 ? 99 : pref.indexOf(a)) - (pref.indexOf(b) < 0 ? 99 : pref.indexOf(b)) || a.localeCompare(b));
     const cur = el.bird.value;
     el.bird.innerHTML = '';
+    // Birds are an option, not the default (Charles, 17 Dec: too many birds in the tools).
+    el.bird.add(new Option('No bird', ''));
     if (!birds.length) el.bird.add(new Option('[placeholder] bird-… (none in library)', '__ph'));
     for (const n of birds) el.bird.add(new Option(n, n));
-    if ([...el.bird.options].some((o) => o.value === cur)) el.bird.value = cur;
+    el.bird.value = [...el.bird.options].some((o) => o.value === cur) ? cur : '';
     await loadImages();
   }
 
@@ -170,7 +166,6 @@ const data = { lines: lines.length ? lines : ['[placeholder] baseline'] };
       tNow = now - t0;
       if (tNow >= TEASER_MS) { tNow = TEASER_MS; playing = false; el.play.textContent = 'Play'; }
       el.scrub.value = String(Math.round(tNow));
-      sound?.tick(tNow);
     }
     el.time.textContent = `${(tNow / 1000).toFixed(2)} s`;
     const s = sizeCanvas();
@@ -183,10 +178,10 @@ const data = { lines: lines.length ? lines : ['[placeholder] baseline'] };
     if (playing) { playing = false; el.play.textContent = 'Play'; return; }
     if (tNow >= TEASER_MS) tNow = 0;
     t0 = performance.now() - tNow; playing = true; el.play.textContent = 'Pause';
-    sound?.resetClock();
+   
   });
-  el.restart.addEventListener('click', () => { tNow = 0; t0 = performance.now(); playing = true; el.play.textContent = 'Pause'; sound?.resetClock(); });
-  el.scrub.addEventListener('input', () => { playing = false; el.play.textContent = 'Play'; tNow = Number(el.scrub.value); sound?.resetClock(); });
+  el.restart.addEventListener('click', () => { tNow = 0; t0 = performance.now(); playing = true; el.play.textContent = 'Pause'; });
+  el.scrub.addEventListener('input', () => { playing = false; el.play.textContent = 'Play'; tNow = Number(el.scrub.value); });
   el.bird.addEventListener('change', loadImages);
 
   // ---------- export ----------
@@ -226,15 +221,13 @@ const data = { lines: lines.length ? lines : ['[placeholder] baseline'] };
     setBusy(true, 'Encoding…');
     try {
       const inp = input();
-      const audio = sound?.isEnabled ? await sound.renderMix(TEASER_MS).catch(() => null) : null;
       const { blob, codec, frames } = await exportVideo({
         width, height, durationMs: TEASER_MS, container,
-        audio,
         draw: (c, t) => renderTeaser(c, inp, t),
         onProgress: (d, n) => { el.progress.value = d / n; el.status.textContent = `Encoding frame ${d} / ${n}`; },
       });
       download(blob, `likebirds-teaser.${container}`);
-      toast(`${container.toUpperCase()} (${codec}), ${frames} frames${audio ? ' · birdsong' : ' · muted'}`);
+      toast(`${container.toUpperCase()} (${codec}), ${frames} frames`);
     } catch (e) { toast((e as Error).message, 'error'); el.status.textContent = (e as Error).message; }
     setBusy(false, el.status.textContent ?? '');
   });
@@ -252,23 +245,6 @@ const data = { lines: lines.length ? lines : ['[placeholder] baseline'] };
   (async () => {
     el.reduced.hidden = !reducedMq.matches;
     buildBeats();
-    const snapTeaser = (ms: number) => {
-      const keys = [0, TEASER_MS, ...Object.values(beats).flatMap((b) => [b.start, b.start + b.dur])];
-      return Math.max(0, Math.min(TEASER_MS - 1, keys.reduce((best, k) => (Math.abs(k - ms) < Math.abs(best - ms) ? k : best), keys[0])));
-    };
-    sound = new SoundPanel({
-      host: document.querySelector<HTMLElement>('[data-sound-panel]')!,
-      storageKey: 'lb-teaser-sound-v1',
-      getTime: () => tNow,
-      getDuration: () => TEASER_MS,
-      snap: snapTeaser,
-      seek: (ms) => { tNow = Math.max(0, Math.min(TEASER_MS - 1, ms)); playing = false; el.play.textContent = 'Play'; el.scrub.value = String(Math.round(tNow)); },
-      defaults: () => [
-        { id: '', atMs: snapTeaser(beats.welcome.start), clipId: 'chirp-soft', intensity: 'soft' },
-        { id: '', atMs: snapTeaser(beats.bird.start), clipId: 'nightingale-medium', intensity: 'medium' },
-      ],
-    });
-    await sound.init();
     await fontsReady(tok);
     await refreshManifest();
     const params = new URLSearchParams(location.search);

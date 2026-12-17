@@ -125,8 +125,8 @@ export function renderTeaser(ctx: CanvasRenderingContext2D, input: TeaserInput, 
       const r = fitRect(w, h, x, y, birdW, birdH, 'contain');
       // Cut-out engravings keep their full tone; the ink-bite stays a poster (Intaglio) effect.
       ctx.drawImage(input.bird.el, r.x, y + birdH - r.h, r.w, r.h);
-    } else {
-      placeholderBox(ctx, tok, x, y, birdW, birdH, input.bird.name || 'bird-…');
+    } else if (input.bird.name) {
+      placeholderBox(ctx, tok, x, y, birdW, birdH, input.bird.name);
     }
     ctx.restore();
   }
