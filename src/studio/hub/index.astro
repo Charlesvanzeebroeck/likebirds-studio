@@ -33,6 +33,11 @@ const tools = [
   { href: '/tools/teaser', label: 'Pitch Teaser', note: 'One line + bird' },
   { href: '/tools/grid', label: 'Exchange Grid', note: 'Component playground' },
   { href: '/tools/type', label: 'Ink-Print Type', note: 'Four ink variants' },
+  { href: '/tools/instagram', label: 'Instagram', note: 'One month grid, posts, stories, highlights' },
+  { href: '/tools/print', label: 'Print', note: 'Book card, place card, invites, signs, tier cards' },
+  { href: '/tools/floorplan', label: 'Floorplan', note: 'Eskimofabriek plan, crops, wayfinding' },
+  { href: '/tools/slides', label: 'Slides', note: 'Pitch deck and speaker slides' },
+  { href: '/tools/email', label: 'Email', note: 'Try-out, next-day note, Talk invite, signature' },
   { href: '/', label: 'Website', note: 'Homepage' },
 ];
 
@@ -67,38 +72,18 @@ const needed = [
 
     <div class="hub-masonry" data-board><p class="muted">Loading the board…</p></div>
 
-    <section class="hub-row-2">
-      <div class="hub-block">
-        <header class="hub-block__head">
-          <h2 class="hub-title">Palette</h2>
-          <a href="/hub/design-system">Design system</a>
-        </header>
-        <p class="muted hub-block__sub">{dirLabel} · paper, ink, accent, blocks</p>
-        <SwatchGroups directionId={activeDirection} color={active.color} compact />
-      </div>
-      <div class="hub-block">
-        <header class="hub-block__head">
-          <h2 class="hub-title">Directions</h2>
-          <a href="/hub/directions">Compare side by side</a>
-        </header>
-        <div class="hub-dir-strip">
-          {dirs.map(([id, d]) => (
-            <a class="hub-dir-mini" href={`/hub/directions#dir-${id}`} data-direction={id}>
-              <span class="hub-dir-mini__chips" aria-hidden="true">
-                {['paper', 'ink', 'accent', 'block-1'].map((r) => <i style={`background: var(--lb-color-${r})`}></i>)}
-              </span>
-              <strong>{d.label ?? id}</strong>
-              {id === activeDirection && <span class="hub-badge hub-badge--on">active</span>}
-            </a>
-          ))}
-        </div>
-      </div>
+    <section class="hub-block">
+      <header class="hub-block__head">
+        <h2 class="hub-title">Palette</h2>
+        <a href="/hub/design-system">Design system</a>
+      </header>
+      <p class="muted hub-block__sub">{dirLabel} · paper, ink, accent, blocks</p>
+      <SwatchGroups directionId={activeDirection} color={active.color} compact />
     </section>
 
     <section class="hub-block">
       <header class="hub-block__head">
         <h2 class="hub-title">Content</h2>
-        <a href="/hub/content">Edit content</a>
       </header>
       <div class="hub-facts">
         {facts.map((f) => (

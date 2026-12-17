@@ -10,7 +10,7 @@ const nameOf = (id: string) => members.find((m) => m.id === id)?.data.name;
   <div class="lb-container">
     <div class="lb-section-head">
       <h2 id="books-h" class="lb-display-l">Book picks</h2>
-      <p class="lb-body-l">[placeholder] One line on the book swap shelf, in Vicky's words.</p>
+      <p class="lb-body-l">Take one, leave one. Members bring a book they learned from and write on its card why.</p>
     </div>
     <ul class="lb-list-plain home-books" data-making-room="books">
       {books.map((b) => <li><BookCard entry={b} pickerName={nameOf(b.data.pickedBy)} /></li>)}

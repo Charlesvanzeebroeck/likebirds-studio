@@ -3,11 +3,12 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 /**
- * Real-content rule: every entry is real LikeBirds content (with its source) or is
- * marked `status: "placeholder"` and has "[placeholder]" in the text that is not real.
+ * Content rule: every entry is real LikeBirds content (with its source), a plausible
+ * `draft` for the pitch (source says what to confirm), or a `placeholder`. Designs show
+ * drafts as finished copy: no bracketed placeholders in rendered output.
  * One JSON file per entry so the hub can add, edit and delete entries on disk.
  */
-const status = z.enum(['real', 'placeholder']);
+const status = z.enum(['real', 'draft', 'placeholder']); // draft = plausible pitch content, to confirm
 const json = (base: string) => glob({ pattern: '*.json', base: `./src/content/${base}`, generateId: ({ entry }) => entry.replace(/\.json$/, '') });
 
 export const FORMATS = [

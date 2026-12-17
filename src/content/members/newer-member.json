@@ -1,6 +1,6 @@
 {
-  "name": "[placeholder] Newer member",
-  "work": "[placeholder] Independent, second year",
+  "name": "Nour",
+  "work": "Copywriter, in her second year",
   "gives": [
     "AI tools",
     "Social media",
@@ -12,6 +12,6 @@
   ],
   "side": "newer",
   "optIn": false,
-  "status": "placeholder",
-  "source": "Design concept: two-way exchange. Replace with an opt-in member after the photo shoot."
+  "status": "draft",
+  "source": "Draft member for the pitch (plausible, not a real person). Replace with an opt-in member after the photo shoot."
 }

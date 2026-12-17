@@ -13,11 +13,11 @@ export type PreviewPosterText = {
 };
 
 function fmtDate(d?: string) {
-  if (isPh(d)) return `${PH} date`;
+  if (isPh(d)) return '';
   const dt = new Date(`${d}T12:00:00`);
-  return Number.isNaN(+dt) ? d! : dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  return Number.isNaN(+dt) ? d! : dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 }
-const fmtTime = (t?: string) => (isPh(t) ? `${PH} time` : t!);
+const fmtTime = (t?: string) => (isPh(t) ? '' : t!);
 
 export async function posterPreviewData(): Promise<{ text: PreviewPosterText }> {
   const programme = (await getCollection('programme')).sort((a, b) => a.data.order - b.data.order);
@@ -27,16 +27,16 @@ export async function posterPreviewData(): Promise<{ text: PreviewPosterText }> 
     format: 'Show & tell', title: 'Show & tell', summary: '[placeholder] summary', date: PH, time: PH, host: PH,
     location: 'Eskimofabriek, Ghent', openToExternals: true,
   };
-  const host = isPh(s.host) ? `${PH} host` : members.find((m) => m.id === s.host)?.data.name ?? s.host;
+  const host = isPh(s.host) ? '' : members.find((m) => m.id === s.host)?.data.name ?? s.host;
   return {
     text: {
       format: s.format,
       title: s.title && s.title.trim() !== s.format.trim() ? s.title : null,
       summary: s.summary,
-      when: `${fmtDate(s.date)} · ${fmtTime(s.time)}`,
+      when: [fmtDate(s.date), fmtTime(s.time)].filter(Boolean).join(', '),
       host: host!,
-      location: s.location ?? `${PH} location`,
-      guests: s.openToExternals ? '[placeholder] Guests welcome' : null,
+      location: s.location ?? 'Eskimofabriek, Ghent',
+      guests: s.openToExternals ? 'Guests welcome' : null,
       trial,
     },
   };

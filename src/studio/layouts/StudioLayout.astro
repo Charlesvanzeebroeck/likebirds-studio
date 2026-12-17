@@ -1,14 +1,12 @@
 ---
 /**
  * Layout for the dev-only Brand Hub and tools. The studio chrome has its own neutral
- * UI styles (studio.css) so it stays usable whatever direction is active; the
- * brand tokens are loaded too so previews inside the studio use them.
+ * UI styles (studio.css); the brand tokens (Linen) are loaded too so previews use them.
  */
 import '../../design-system/generated/tokens.css';
 import '../ui/studio-tokens.css';
 import '../ui/studio-ui.css';
 import '../studio.css';
-import { activeDirection, tokens } from '../../design-system/generated/tokens';
 interface Props { title: string; wide?: boolean; }
 const { title, wide = false } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -17,18 +15,22 @@ const nav = [
     { href: '/hub', label: 'Hub' },
     { href: '/hub/library', label: 'Library' },
     { href: '/hub/design-system', label: 'Design system' },
-    { href: '/hub/directions', label: 'Directions' },
-    { href: '/hub/content', label: 'Content' },
   ]},
   { group: 'Tools', items: [
     { href: '/tools/poster', label: 'Poster' },
     { href: '/tools/teaser', label: 'Teaser' },
     { href: '/tools/grid', label: 'Exchange Grid' },
-    { href: '/tools/type', label: 'Ink-Print Type' },
+    { href: '/tools/type', label: 'Type' },
+  ]},
+  { group: 'Brand assets', items: [
+    { href: '/tools/instagram', label: 'Instagram' },
+    { href: '/tools/print', label: 'Print' },
+    { href: '/tools/floorplan', label: 'Floorplan' },
+    { href: '/tools/slides', label: 'Slides' },
+    { href: '/tools/email', label: 'Email' },
   ]},
   { group: 'Website', items: [ { href: '/', label: 'Website ↗' } ] },
 ];
-const dirs = Object.entries(tokens.directions as Record<string, any>);
 ---
 <!doctype html>
 <html lang="en">
@@ -46,12 +48,6 @@ const dirs = Object.entries(tokens.directions as Record<string, any>);
           <ul>{g.items.map((i) => <li><a href={i.href} aria-current={(i.href === path || (i.href !== '/' && i.href !== '/hub' && path.startsWith(i.href))) ? 'page' : undefined}>{i.label}</a></li>)}</ul>
         </nav>
       ))}
-      <div class="studio-bar__dir">
-        <label for="studio-direction">Direction</label>
-        <select id="studio-direction" class="s-select" data-current={activeDirection}>
-          {dirs.map(([id, d]) => <option value={id} selected={id === activeDirection}>{d.label}</option>)}
-        </select>
-      </div>
     </header>
     <main class:list={['studio-main', { 'studio-main--wide': wide }]}>
       <header class="studio-head"><h1 class="s-title">{title}</h1><slot name="actions" /></header>
@@ -60,13 +56,7 @@ const dirs = Object.entries(tokens.directions as Record<string, any>);
     <div class="studio-toast" role="status" aria-live="polite"></div>
     <script>
       import '../../lib/assets-client';
-      import { setActiveDirection, toast } from '../lib/client';
       import '../lib/seg';
-      const sel = document.getElementById('studio-direction') as HTMLSelectElement;
-      sel.addEventListener('change', async () => {
-        await setActiveDirection(sel.value);
-        toast(`Active direction: ${sel.selectedOptions[0].text}`);
-      });
     </script>
   </body>
 </html>

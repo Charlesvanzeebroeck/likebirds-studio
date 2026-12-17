@@ -10,14 +10,17 @@ Plan: `/mnt/project-files/plans/likebirds-studio-build-plan.md` (read sections 1
   `if (!import.meta.env.DEV) return new Response(null, { status: 404 });` in its frontmatter.
   Files starting with `_` in `src/studio/**` are not routed (use them for partials).
 - Studio pages use `src/studio/layouts/StudioLayout.astro` (props `title`, `wide`; named slot `actions`).
-  Browser helpers: `src/studio/lib/client.ts` (`api`, `getTokens`, `putTokens`, `setActiveDirection`, `listContent`,
+  Brand-asset tools (`/tools/instagram`, `print`, `floorplan`, `slides`, `email`) share `src/studio/tools/_TemplateTool.astro`
+  and the client `src/studio/lib/tpl/tool.ts`; templates live in `src/studio/lib/tpl/<tool>.ts`, drawn with `tpl/kit.ts`,
+  default copy in `tpl/content.ts`. Add a template = add an object to that tool's list.
+  Browser helpers: `src/studio/lib/client.ts` (`api`, `getTokens`, `putTokens`, `listContent`,
   `putContent`, `deleteContent`, `getManifest`, `toast`, `cssVar`, `download`). Studio chrome CSS: `src/studio/studio.css`
   (`.studio-panel`, `.studio-tool`, `.studio-tool__controls`, `.studio-stage`, `.field`, `.row`, `button.secondary`, `.warn`).
 - Disk is the source of truth. API (dev only):
   - `GET/POST/PATCH/DELETE /api/assets` (see `src/studio/api/assets.ts`), store logic in `src/studio/lib/store.ts`.
   - `GET/PUT /api/tokens` (whole tokens.json).
   - `GET /api/content/<collection>`, `GET/PUT/DELETE /api/content/<collection>/<id>`.
-- Tokens: `src/design-system/tokens.json` is master. `build-tokens.ts` generates `generated/tokens.css` (CSS vars, `--lb-*`;
+- Tokens: `src/design-system/tokens.json` is master. **Linen is the only palette** (Charles, 16 Dec): no direction switching in the UI. `build-tokens.ts` generates `generated/tokens.css` (CSS vars, `--lb-*`;
   `:root` = active direction, `[data-direction="<id>"]` = each direction) and `generated/tokens.ts`
   (`tokens`, `activeDirection`, `resolved[id]`, `active`, `contrast`). In dev, editing tokens.json rebuilds and hot-reloads.
   **Never hardcode a brand value (colour, font, size, easing) outside tokens.json.** Read them from CSS vars or `generated/tokens.ts`.
@@ -26,8 +29,8 @@ Plan: `/mnt/project-files/plans/likebirds-studio-build-plan.md` (read sections 1
 - Assets: `public/assets/<category>/` + `public/assets/manifest.json`. Resolve every image through `src/lib/assets.ts`
   (`resolveAsset`, `assetUrl`, `assetsIn`) so URLs carry `?v=updatedAt`. Elements with `data-asset="<name>"` are re-resolved
   live by `src/lib/assets-client.ts`, which also re-dispatches `lb:assets-updated` / `lb:tokens-updated` window events.
-  Missing assets render as a grey `[placeholder] <name>` box (`src/design-system/components/Asset.astro`). In canvas tools,
-  draw a missing asset as a grey box labelled `[placeholder] <name>`.
+  Missing assets render as a quiet paper-alt plate. In canvas tools, draw a missing asset as an unlabelled hatched plate
+  (`placeholderBox` / `tpl/kit.ts` `photo()`); never print `[placeholder]` in a design.
   Expected asset names (from plan section 9): `logo-wordmark`, `logo-mark`, `bird-<species>` (engravings),
   `floorplan-ground`, `floorplan-first`, `photo-<what>` (space), `portrait-<member-id>`, `cover-<book-id>`, `texture-paper`,
   `layout-poster-story`, `layout-poster-a3`.
@@ -37,10 +40,15 @@ Plan: `/mnt/project-files/plans/likebirds-studio-build-plan.md` (read sections 1
 - Shared site components: `src/design-system/components/` (Asset, Button, ProgrammeCard, BookCard, ExchangeColumn, MemberQuote, TryOutCTA, SiteHeader, SiteFooter).
 
 ## Content and look rules (from Charles)
-- Real-content rule: copy is real LikeBirds content from `src/content/` or a visibly marked `[placeholder]`. No invented Talk titles, names, quotes, dates or times.
-- Charles designs the look. Current direction is a **neutral grey placeholder**. Do not invent a visual style, palette, fonts or decoration.
-- No-fluff rule: no decorative stamps, handwriting, FIG captions for their own sake, mono kickers over every heading, emojis.
-- Never show Vicky as a face. No school imagery. Don't use Charles's old LikeBirds photos.
+- Content: real LikeBirds copy where it exists (src/content, `tpl/content.ts` REAL). Where it doesn't, write a plausible
+  `draft` (status "draft", source says what to confirm): real books, believable first names, dates in 2027. Designs never show
+  bracketed placeholders.
+- Editorial, not web cards: one big image and one big title carry each piece. No spec-sheet tables, no label/value rows,
+  few rules and labels, generous space. Palette is Linen (paper, ink, one green accent).
+- Images: fill everything. Use the library (Charles's generated images: `bird-swallow` cut-out, `photo-table-noon`,
+  `photo-book-swap`, all flagged `standIn` with their source). No old LikeBirds photos.
+- No-fluff rule: no decorative stamps, handwriting, decorative captions, mono kickers over every heading, emojis.
+- Never show Vicky as a face. No school imagery.
 
 ## Libraries (fixed)
 WebCodecs `VideoEncoder` + `mediabunny` (MP4/WebM), `pdf-lib` (A3 PDF with bleed), `opentype.js` (fonts), `wawoff2` (WOFF2). Installed already.

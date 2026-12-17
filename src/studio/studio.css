@@ -13,8 +13,8 @@
 .studio-bar__group a:hover { color: var(--s-ink); }
 .studio-bar__group a[aria-current='page'] { background: var(--s-paper); color: var(--s-ink); box-shadow: 0 0 0 1px var(--s-line); }
 .studio-bar__group:last-of-type ul { background: transparent; }
-.studio-bar__dir { margin-left: auto; display: flex; align-items: center; gap: var(--s-2); color: var(--s-ink-2); font-size: var(--s-text-sm); }
-.studio-bar__dir select { width: 220px; }
+
+
 
 .studio-main { padding: var(--s-4) var(--s-4) var(--s-7); min-width: 0; }
 .studio-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); margin: var(--s-2) 0 var(--s-4); }

@@ -34,9 +34,7 @@ const url = (a: { file: string; updatedAt: number }) => `/assets/${a.file}?v=${a
 <StudioLayout title="Design system" wide>
   <div class="hub-ds2">
     <p class:list={['hub-banner', { 'hub-banner--neutral': dir?.status !== 'placeholder' }]}>
-      Active direction: <strong>{dir?.label}</strong> (<code>{activeDirection}</code>).
-      {dir?.status === 'placeholder' && ' Neutral scaffold: never show it to Vicky.'}
-      Switch or compare on <a href="/hub/directions">Directions</a>.
+      Palette: <strong>{dir?.label}</strong>, the one LikeBirds palette.
     </p>
 
     <section class="hub-ds-section" aria-labelledby="colour-h">

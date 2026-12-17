@@ -1,0 +1,54 @@
+---
+/** Shared page body for the brand-asset tools. The client is src/studio/lib/tpl/tool.ts. */
+interface Props { tool: 'instagram' | 'print' | 'floorplan' | 'slides' | 'email' }
+const { tool } = Astro.props;
+---
+<div class="studio-tool tpl" data-tpl-tool={tool}>
+  <aside class="studio-tool__controls">
+    <section class="studio-panel tpl-head">
+      <h2 data-name></h2>
+      <p class="muted tpl-use" data-use></p>
+    </section>
+    <section class="studio-panel tpl-fields" data-fields></section>
+    <section class="studio-panel"><div class="row" data-exports></div></section>
+  </aside>
+  <div class="studio-stage tpl-stage">
+    <div class="tpl-main-wrap" data-main></div>
+    <div class="tpl-strip" data-strip></div>
+  </div>
+</div>
+<script>
+  import '../lib/tpl/tool';
+</script>
+<style is:global>
+  .tpl-stage { display: grid; grid-template-rows: minmax(0, 1fr) auto; place-items: stretch; gap: var(--s-4); padding: var(--s-5) var(--s-5) var(--s-4); overflow: hidden; }
+  .tpl-main-wrap { min-height: 0; display: grid; place-items: center; overflow: auto; }
+  .tpl-main { max-width: 100%; max-height: 100%; width: auto; height: auto; display: block; }
+  .tpl-main.is-draggable { cursor: grab; }
+  .tpl-main.is-draggable:active { cursor: grabbing; }
+  .tpl-mail { width: 680px; max-width: 100%; height: 100%; border: 0; background: transparent; border-radius: 6px; }
+  .tpl-strip { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 6px; align-items: end; }
+  .tpl-thumb { flex: none; display: grid !important; gap: 6px; justify-items: center; padding: 6px !important; min-height: 0 !important; background: transparent !important; border: 1px solid transparent !important; border-radius: 8px !important; color: #bdbdb8 !important; }
+  .tpl-thumb canvas { display: block; height: 84px; width: auto; box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.6); }
+  .tpl-thumb small { font-size: 11px; white-space: nowrap; }
+  .tpl-thumb[aria-pressed='true'] { border-color: #6d6d68 !important; color: #fff !important; }
+  .tpl-thumb--text { height: 112px; min-width: 96px; align-content: center; font-size: 13px; }
+  .tpl-thumb--text small { color: #8d8d88; }
+  .tpl-use { font-size: 12px; margin: 4px 0 0; }
+  .tpl-fields { display: grid; gap: var(--s-3); }
+  .tpl-images { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .tpl-img { aspect-ratio: 1; padding: 0 !important; min-height: 0 !important; border: 1px solid var(--s-line) !important; background-color: var(--s-paper-2) !important; background-position: center; background-size: cover; background-repeat: no-repeat; border-radius: 6px !important; color: var(--s-ink-2) !important; font-size: 11px !important; }
+  .tpl-img[aria-pressed='true'] { outline: 2px solid var(--s-accent); outline-offset: 1px; }
+  .tpl-hint { font-size: 12px; margin: 0; }
+  .tpl.is-dropping .tpl-stage { outline: 2px dashed #9a9a94; outline-offset: -8px; }
+  .tpl-phone { width: 400px; max-height: 100%; overflow: auto; background: #fff; border-radius: 28px; padding: 18px 0 0; box-shadow: 0 24px 60px -12px rgb(0 0 0 / 0.6); color: #111; font: 13px/1.35 -apple-system, system-ui, sans-serif; }
+  .tpl-phone__head { display: grid; grid-template-columns: 78px 1fr; gap: 14px; align-items: center; padding: 0 16px 12px; }
+  .tpl-phone__head canvas { width: 78px; height: 78px; border-radius: 50%; box-shadow: 0 0 0 1px #ddd; }
+  .tpl-phone__head p { margin: 2px 0 0; color: #333; }
+  .tpl-phone__hl { display: flex; gap: 14px; padding: 4px 16px 14px; }
+  .tpl-phone__hl figure { margin: 0; display: grid; justify-items: center; gap: 4px; font-size: 11px; }
+  .tpl-phone__hl canvas { width: 56px; height: 56px; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #ddd; }
+  .tpl-phone__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+  .tpl-phone__grid button { all: unset; cursor: pointer; aspect-ratio: 3 / 4; overflow: hidden; display: block; }
+  .tpl-phone__grid canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+</style>

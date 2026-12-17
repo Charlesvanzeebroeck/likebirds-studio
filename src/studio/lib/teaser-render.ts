@@ -5,7 +5,7 @@
  * window daylight drifting across the sheet. No floorplan, no logo, no extra labels.
  */
 import {
-  type Tok, type Img, typeStyle, setType, placeholderBox, natural, fitRect, beat, ease, len, windowLight, inkBite,
+  type Tok, type Img, typeStyle, setType, placeholderBox, natural, fitRect, beat, ease, len, windowLight,
 } from './render-kit';
 
 export const TEASER_MS = 5000;
@@ -125,10 +125,8 @@ export function renderTeaser(ctx: CanvasRenderingContext2D, input: TeaserInput, 
     if (input.bird.el) {
       const { w, h } = natural(input.bird.el);
       const r = fitRect(w, h, x, y, birdW, birdH, 'contain');
-      const sc = Math.hypot(ctx.getTransform().a, ctx.getTransform().b) || 1;
-      const pw = Math.min(r.w * sc, 1600);
-      const ink = inkBite(input.bird.el, pw, pw * (r.h / r.w), tok.imageTreatment?.inkThreshold ?? 0.55, tok.imageTreatment?.inkColor ?? tok.color.ink, 1, 1);
-      ctx.drawImage(ink, r.x, y + birdH - r.h, r.w, r.h);
+      // Cut-out engravings keep their full tone; the ink-bite stays a poster (Intaglio) effect.
+      ctx.drawImage(input.bird.el, r.x, y + birdH - r.h, r.w, r.h);
     } else {
       placeholderBox(ctx, tok, x, y, birdW, birdH, input.bird.name || 'bird-…');
     }

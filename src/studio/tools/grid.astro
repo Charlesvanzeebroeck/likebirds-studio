@@ -12,11 +12,7 @@ import tokens from '../../design-system/tokens.json';
 const ids = ['making-room', 'library-slip-pull'] as const;
 const presets = active.motion.presets as Record<string, { label: string; duration: string; easing: string; description: string; reduced: string }>;
 const easings = active.motion.easing as Record<string, string>;
-// Paper presets from the spec (Cotton / Linen / Walnut) when the token file has them, else every direction.
-const allDirs = tokens.directions as Record<string, { label?: string }>;
-const specPapers = ['cotton', 'linen', 'walnut'].filter((id) => allDirs[id]);
-const papers = (specPapers.length ? specPapers : Object.keys(allDirs)).map((id) => ({ id, label: id[0].toUpperCase() + id.slice(1) }));
-const defaultPaper = papers.some((p) => p.id === tokens.meta.activeDirection) ? tokens.meta.activeDirection : papers[0]?.id;
+const defaultPaper = tokens.meta.activeDirection; // Linen, the one palette
 const initial = Object.fromEntries(ids.map((id) => [id, {
   label: presets[id].label,
   durationMs: parseFloat(presets[id].duration),
@@ -36,12 +32,6 @@ const initial = Object.fromEntries(ids.map((id) => [id, {
     <div class="studio-tool__controls">
       <section class="studio-panel studio-grid" aria-labelledby="fr-h">
         <h2 id="fr-h" class="grid-h">Frame</h2>
-        <div class="field">
-          <label for="grid-paper">Paper</label>
-          <select id="grid-paper" data-paper>
-            {papers.map((p) => <option value={p.id} selected={p.id === defaultPaper}>{p.label}</option>)}
-          </select>
-        </div>
         <div class="field">
           <label for="grid-view">Viewport</label>
           <select id="grid-view" data-view>
@@ -184,9 +174,7 @@ const initial = Object.fromEntries(ids.map((id) => [id, {
   const viewSel = $<HTMLSelectElement>('[data-view]');
   viewSel.addEventListener('change', () => { frameWidth = Number(viewSel.value); fit(); });
 
-  // --- Paper preset: switch the frame's direction live; the stage frame takes the paper colour.
-  const paperSel = $<HTMLSelectElement>('[data-paper]');
-  paperSel.addEventListener('change', () => api()?.setPaper(paperSel.value));
+  const paperSel = { value: 'linen' };
 
   // --- Modules: which homepage sections the frame shows.
   const modules = Array.from(document.querySelectorAll<HTMLInputElement>('[data-module]'));
