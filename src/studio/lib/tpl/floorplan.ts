@@ -3,7 +3,7 @@
  * The room layout is a draft until Vicky's real floorplan arrives: drag rooms on the canvas to
  * match it (0.5 m snap); the layout is shared by every template in this tool.
  */
-import { type Template, type Env, type Data, col, text, fit, paper, fill, measure, trim } from './kit';
+import { inked, type Template, type Env, type Data, col, text, fit, paper, fill, measure, trim } from './kit';
 
 type Room = { id: string; name: string; x: number; y: number; w: number; h: number; kind?: 'table' | 'shelf' | 'talk' | 'booths' | 'stairs' | 'desks' };
 type Plan = { w: number; h: number; ground: Room[]; upstairs: Room[] };
@@ -70,6 +70,7 @@ function furniture(e: Env, r: Room, f: { k: number; ox: number; oy: number }) {
 
 /** Linework: outer wall (heavy), room walls (light), furniture, names in the display italic. */
 function drawPlan(e: Env, p: Plan, rooms: Room[], r: { x: number; y: number; w: number; h: number }, opts: { names?: boolean; mark?: string; nameSize?: number } = {}) {
+  if (e.press) { inked(e, (q) => drawPlan(q, p, rooms, r, opts)); return; }
   const f = frameOf(p, r);
   const { ctx } = e;
   const X = (m: number) => (f.ox + m * f.k) * e.u, Y = (m: number) => (f.oy + m * f.k) * e.u, K = f.k * e.u;

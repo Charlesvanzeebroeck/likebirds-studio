@@ -300,7 +300,7 @@ const data = { programme, members, trial: trial?.data.text ?? '[placeholder] tri
     const frame = frameFor(f, false);
     setBusy(true, 'Rendering PNG…');
     try {
-      const blob = await renderPng(frame.w, frame.h, (c) => renderPoster(c, input(f), frame, loopMs()));
+      const blob = await renderPng(frame.w, frame.h, (c) => renderPoster(c, input(f, true), frame, loopMs()));
       download(blob, `${slug()}-${f}.png`);
       toast(`PNG ${frame.w} × ${frame.h}`);
     } catch (e) { toast((e as Error).message, 'error'); }
@@ -311,7 +311,7 @@ const data = { programme, members, trial: trial?.data.text ?? '[placeholder] tri
     const frame = frameFor('a3', false);
     setBusy(true, `Rendering A3 PNG ${frame.w} × ${frame.h}…`);
     try {
-      const blob = await renderPng(frame.w, frame.h, (c) => renderPoster(c, input('a3'), frame, loopMs()));
+      const blob = await renderPng(frame.w, frame.h, (c) => renderPoster(c, input('a3', true), frame, loopMs()));
       download(blob, `${slug()}-a3-300dpi.png`);
       toast('A3 PNG 300 dpi');
     } catch (e) { toast((e as Error).message, 'error'); }
@@ -323,7 +323,7 @@ const data = { programme, members, trial: trial?.data.text ?? '[placeholder] tri
     const frame = frameFor('a3', true);
     setBusy(true, `Rendering A3 PDF (${g.pagePx.w} × ${g.pagePx.h} px incl. bleed)…`);
     try {
-      const blob = await a3Pdf(g, (c) => renderPoster(c, input('a3'), frame, loopMs()), { title: `LikeBirds poster · ${text().format}` });
+      const blob = await a3Pdf(g, (c) => renderPoster(c, input('a3', true), frame, loopMs()), { title: `LikeBirds poster · ${text().format}` });
       download(blob, `${slug()}-a3-bleed.pdf`);
       toast('A3 PDF with 3 mm bleed');
     } catch (e) { toast((e as Error).message, 'error'); }

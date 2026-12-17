@@ -4,6 +4,7 @@
  * perched on the rule (Perch & Snap: 3 discrete 8 fps hop frames, pause, one crisp head tilt),
  * window daylight drifting across the sheet. No floorplan, no logo, no extra labels.
  */
+import { pressed } from './press';
 import {
   type Tok, type Img, typeStyle, setType, placeholderBox, natural, fitRect, beat, ease, len, windowLight,
 } from './render-kit';
@@ -72,7 +73,8 @@ export function renderTeaser(ctx: CanvasRenderingContext2D, input: TeaserInput, 
     ctx.fillRect(L.live.x, ruleY - hair / 2, L.live.w * rp, hair);
   }
 
-  // 3 the welcome line: one line, sized to fit the width, masking up from behind the rule
+  // 3 the welcome line: one line, sized to fit the width, printed under the rule. The press roller
+  // crosses it and the ink bites in from speckle to solid (see press.ts).
   let disp = typeStyle(tok, 'social', 'display');
   disp = { ...disp, size: disp.size * 1.18, tracking: disp.tracking * 1.18 };
   setType(ctx, disp);
@@ -81,19 +83,15 @@ export function renderTeaser(ctx: CanvasRenderingContext2D, input: TeaserInput, 
   setType(ctx, disp);
   const lh = disp.size * disp.leading;
   const textTop = ruleY + L.gap * 0.55;
-  const wp = input.reduced ? 1 : paper(b('welcome'));
+  const wp = input.reduced ? 1 : b('welcome');
   if (wp > 0) {
-    const lpz = input.reduced ? 1 : paper(beat(t, beats.welcome.start, beats.welcome.dur));
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(L.live.x - 20, textTop - disp.size * 0.1, L.live.w + 40, lh + disp.size * 0.15);
-    ctx.clip();
-    setType(ctx, { ...disp, tracking: disp.tracking + disp.size * 0.04 * (1 - lpz) });
-    ctx.fillStyle = tok.color.ink;
-    ctx.textBaseline = 'alphabetic';
-    ctx.textAlign = 'left';
-    ctx.fillText(input.welcome, L.live.x, textTop + disp.size * 0.82 + (1 - lpz) * lh);
-    ctx.restore();
+    pressed(ctx, wp, 101, (k) => {
+      setType(k, disp);
+      k.fillStyle = tok.color.ink;
+      k.textBaseline = 'alphabetic';
+      k.textAlign = 'left';
+      k.fillText(input.welcome, L.live.x, textTop + disp.size * 0.82);
+    }, [0, 0], [textTop - disp.size * 0.1, textTop + lh]);
   }
 
   // 4 Perch & Snap: 3 discrete hop frames (8 fps) onto the rule, pause, one crisp head tilt

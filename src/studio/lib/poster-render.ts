@@ -17,6 +17,7 @@
  *
  * Every colour, face, size and easing comes from the resolved direction tokens.
  */
+import { pressed, keyPlate, register } from './press';
 import {
   type Tok, type Img, type TypeStyle, typeStyle, setType, wrap, natural, fitRect, placeholderBox,
   presetOf, beat, len, inkBite, windowLight, cubicBezier,
@@ -114,27 +115,13 @@ function lines(ctx: CanvasRenderingContext2D, text: string, s: TypeStyle, w: num
   return wrap(ctx, text, w);
 }
 
-/**
- * Headline that rises line by line from behind a clip; tracking tightens from +4% to the token value.
- * Returns the block height.
- */
-function risingLines(ctx: CanvasRenderingContext2D, ls: string[], s: TypeStyle, x: number, y: number, color: string, c: Clock, startMs: number, staggerMs: number, durMs: number, easeFn: (t: number) => number) {
+/** Headline lines laid down by the press: the roller's ink mask at progress p (see press.ts). */
+function pressLines(ctx: CanvasRenderingContext2D, ls: string[], s: TypeStyle, x: number, y: number, color: string, p: number) {
   const lh = s.size * s.leading;
-  ls.forEach((line, i) => {
-    const p = enter(c, startMs + i * staggerMs, durMs, easeFn);
-    if (p <= 0) return;
-    const top = y + i * lh;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(x - s.size, top - s.size * 0.12, 100000, lh + s.size * 0.2);
-    ctx.clip();
-    const loose = s.size * 0.04 * (1 - p);
-    setType(ctx, { ...s, tracking: s.tracking + loose });
-    ctx.fillStyle = color;
-    ctx.textBaseline = 'alphabetic';
-    ctx.textAlign = 'left';
-    ctx.fillText(line, x, top + s.size * 0.82 + (1 - p) * lh * 1.05);
-    ctx.restore();
+  pressed(ctx, p, 101, (c) => {
+    setType(c, s);
+    c.fillStyle = color; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+    ls.forEach((line, i) => c.fillText(line, x, y + i * lh + s.size * 0.82));
   });
   return ls.length * lh;
 }
@@ -245,7 +232,11 @@ export function renderPoster(ctx: CanvasRenderingContext2D, input: PosterInput, 
   const ink = tok.color.ink, accent = tok.color.accent;
   const tall = T.h / T.w > 1.5;
   const infoH = infoHeight(s);
-  const fade = (start: number) => enter(c, start, 800, paper);
+  // The press run: pass 1 lays the key plate (type, engraving, photo monotone), pass 2 the colour plate.
+  const run = cubicBezier('cubic-bezier(0.45, 0, 0.55, 1)');
+  const p1 = enter(c, L * 0.03, 2000, run);
+  const p2 = enter(c, L * 0.03 + 1600, 1500, run);
+  const press = (p: number, draw: (k: CanvasRenderingContext2D) => void, off?: [number, number]) => pressed(ctx, p, p === p2 ? 211 : 101, draw, off);
 
   ctx.save();
   ctx.fillStyle = tok.color.paper;
@@ -270,17 +261,28 @@ export function renderPoster(ctx: CanvasRenderingContext2D, input: PosterInput, 
     const f8 = Math.floor(c.t / 125);
     const shift: [number, number] = printing ? [((f8 * 37) % 5 - 2) * 0.6 * s.u, ((f8 * 53) % 5 - 2) * 0.6 * s.u] : [0, 0];
     engraving(ctx, input, s, T.x + T.w - birdW + T.w * 0.12, birdTop, birdW, birdH, step, steps, shift);
-    wordmark(ctx, input, s, box.x, box.y, ink, fade(L * 0.02));
-    risingLines(ctx, ls, st, box.x, headTop, ink, c, L * 0.16, 110, 950, paper);
-    info(ctx, input, s, box.x, box.y + box.h, ink, accent, fade(L * 0.3));
+    press(p1, (k) => wordmark(k, input, s, box.x, box.y, ink, 1));
+    pressLines(ctx, ls, st, box.x, headTop, ink, p1);
+    press(p1, (k) => info(k, input, s, box.x, box.y + box.h, ink, accent, 1));
     windowLight(ctx, tok, 0, 0, frame.w, frame.h, 0.42 + 0.08 * Math.sin((c.t / L) * Math.PI * 2), { strength: 0.5 });
   } else if (mode === 'folio') {
     // One big photograph, edge to edge, then the title and two lines.
     const imgH = T.h * (tall ? 0.6 : 0.56);
-    const cur = enter(c, L * 0.04, 1100, paper);
+    const cur = p1;
+    const px = T.x - frame.bleed, py = T.y - frame.bleed, pw = T.w + 2 * frame.bleed, ph = imgH + frame.bleed;
     ctx.save();
-    ctx.beginPath(); ctx.rect(T.x - frame.bleed, T.y - frame.bleed, (T.w + 2 * frame.bleed) * cur, imgH + frame.bleed); ctx.clip();
-    if (input.photo) photo(ctx, input, s, T.x - frame.bleed, T.y - frame.bleed, T.w + 2 * frame.bleed, imgH + frame.bleed);
+    ctx.beginPath(); ctx.rect(px, py, pw, ph); ctx.clip();
+    if (input.photo?.el) {
+      // Key plate (ink monotone), then the colour plate lands off register and settles.
+      if (p2 < 1) {
+        const { w: iw, h: ih } = natural(input.photo.el);
+        const r = fitRect(iw, ih, px, py, pw, ph, 'cover');
+        const sc = Math.hypot(ctx.getTransform().a, ctx.getTransform().b) || 1;
+        const key = keyPlate(input.photo.el, Math.min(r.w * sc, 2400), Math.min(r.w * sc, 2400) * (r.h / r.w), ink, tok.color.paper);
+        press(p1, (k) => k.drawImage(key, r.x, r.y, r.w, r.h));
+      }
+      press(p2, (k) => photo(k, input, s, px, py, pw, ph), register(p2, frame.w));
+    } else if (input.photo) photo(ctx, input, s, px, py, pw, ph);
     else {
       ctx.fillStyle = tok.color['paper-alt'];
       ctx.fillRect(0, 0, frame.w, T.y + imgH);
@@ -292,15 +294,15 @@ export function renderPoster(ctx: CanvasRenderingContext2D, input: PosterInput, 
       g.addColorStop(0, 'rgba(0,0,0,0.28)'); g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.save(); ctx.globalAlpha = cur; ctx.fillStyle = g; ctx.fillRect(0, 0, frame.w, box.y + s.title.size * 2); ctx.restore();
     }
-    wordmark(ctx, input, s, box.x, box.y, input.photo?.el ? tok.color['accent-ink'] : ink, fade(L * 0.1));
+    press(p1, (k) => wordmark(k, input, s, box.x, box.y, input.photo?.el ? tok.color['accent-ink'] : ink, 1));
     const infoTop = box.y + box.h - infoH;
     const room = infoTop - (T.y + imgH);
     let { st, ls } = fitHead(ctx, headText, s.display, s.display.size * (tall ? 2.1 : 1.6), box.w, 3);
     while (ls.length * st.size * st.leading > room - s.sp(9) && st.size > s.display.size * 0.5) ({ st, ls } = fitHead(ctx, headText, s.display, st.size * 0.94, box.w, 3));
     const headH = ls.length * st.size * st.leading;
     const headTop = T.y + imgH + Math.max(s.sp(6), (room - headH) * 0.38);
-    risingLines(ctx, ls, st, box.x, headTop, ink, c, L * 0.14, 110, 950, paper);
-    info(ctx, input, s, box.x, box.y + box.h, ink, accent, fade(L * 0.28));
+    pressLines(ctx, ls, st, box.x, headTop, ink, p1);
+    press(p1, (k) => info(k, input, s, box.x, box.y + box.h, ink, accent, 1));
     const exw = exitP(c);
     if (exw > 0) {
       const e = cubicBezier('cubic-bezier(0.65, 0, 0.35, 1)')(exw);
@@ -317,19 +319,18 @@ export function renderPoster(ctx: CanvasRenderingContext2D, input: PosterInput, 
     const ar = input.bird?.el ? natural(input.bird.el).h / natural(input.bird.el).w : 0.96;
     const birdW = Math.min(box.w * 0.55, (headTop - box.y - s.sp(8)) / ar), birdH = birdW * ar;
     if (birdH > s.sp(8)) {
-      const a = enter(c, L * 0.08, 900, paper);
+      const a = p1;
       ctx.save();
-      ctx.globalAlpha = a;
       // Feet land on the cap height of the first line.
-      engraving(ctx, input, s, box.x + box.w - birdW + drift * 14 * s.u, headTop + st.size * 0.12 - birdH + drift * -6 * s.u, birdW, birdH, a > 0 ? 1 : 0, 1, [0, 0]);
+      if (a > 0) press(p1, (k) => engraving(k, input, s, box.x + box.w - birdW + drift * 14 * s.u, headTop + st.size * 0.12 - birdH + drift * -6 * s.u, birdW, birdH, a > 0 ? 1 : 0, 1, [0, 0]));
       ctx.restore();
     }
-    wordmark(ctx, input, s, box.x, box.y, ink, fade(L * 0.02));
+    press(p1, (k) => wordmark(k, input, s, box.x, box.y, ink, 1));
     ctx.save();
     ctx.translate(drift * 5 * s.u, 0);
-    risingLines(ctx, ls, st, box.x, headTop, ink, c, L * 0.1, 120, 1000, paper);
+    pressLines(ctx, ls, st, box.x, headTop, ink, p1);
     ctx.restore();
-    info(ctx, input, s, box.x, box.y + box.h, ink, accent, fade(L * 0.26));
+    press(p1, (k) => info(k, input, s, box.x, box.y + box.h, ink, accent, 1));
     windowLight(ctx, tok, 0, 0, frame.w, frame.h, c.reduced ? 0.45 : c.t / L, { strength: 0.6 });
   }
   ctx.restore();

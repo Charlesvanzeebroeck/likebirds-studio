@@ -21,7 +21,7 @@ const { tool } = Astro.props;
   import '../lib/tpl/tool';
 </script>
 <style is:global>
-  .tpl-stage { display: grid; grid-template-rows: minmax(0, 1fr) auto; place-items: stretch; gap: var(--s-4); padding: var(--s-5) var(--s-5) var(--s-4); overflow: hidden; }
+  .tpl-stage { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; place-items: stretch; gap: 10px; padding: var(--s-5) var(--s-5) var(--s-3); overflow: hidden; }
   .tpl-main-wrap { min-height: 0; display: grid; place-items: center; overflow: auto; }
   .tpl-main { max-width: 100%; max-height: 100%; width: auto; height: auto; display: block; }
   .tpl-main.is-draggable { cursor: grab; }
@@ -29,11 +29,22 @@ const { tool } = Astro.props;
   .tpl-mail { width: 680px; max-width: 100%; height: 100%; border: 0; background: transparent; border-radius: 6px; }
   .tpl-strip { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 6px; align-items: end; }
   .tpl-thumb { flex: none; display: grid !important; gap: 6px; justify-items: center; padding: 6px !important; min-height: 0 !important; background: transparent !important; border: 1px solid transparent !important; border-radius: 8px !important; color: #bdbdb8 !important; }
-  .tpl-thumb canvas { display: block; height: 84px; width: auto; box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.6); }
+  .tpl-thumb canvas { display: block; height: 72px; width: auto; box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.6); }
   .tpl-thumb small { font-size: 11px; white-space: nowrap; }
   .tpl-thumb[aria-pressed='true'] { border-color: #6d6d68 !important; color: #fff !important; }
   .tpl-thumb--text { height: 112px; min-width: 96px; align-content: center; font-size: 13px; }
   .tpl-thumb--text small { color: #8d8d88; }
+  /* The press run: a roller travelling along a rule under the sheet. */
+  .tpl-press { --p: 1; display: grid; grid-template-columns: auto minmax(0, 520px); justify-content: center; align-items: center; gap: 16px; }
+  .tpl-press[hidden] { display: none; }
+  .tpl-press__run { all: unset; cursor: pointer; color: #d8d6cf; font-size: 13px; padding: 6px 2px; border-bottom: 1px solid #5d5d58; }
+  .tpl-press__run:hover { color: #fff; border-color: #fff; }
+  .tpl-press__run:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .tpl-press.is-running .tpl-press__run { color: #8d8d88; border-color: transparent; }
+  .tpl-press__scrub { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; margin: 0; background: linear-gradient(#e9e6dd, #e9e6dd) 0 50% / calc(var(--p) * 100%) 2px no-repeat, linear-gradient(#4a4a46, #4a4a46) 0 50% / 100% 1px no-repeat; cursor: ew-resize; }
+  .tpl-press__scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 6px; height: 22px; border-radius: 2px; background: #e9e6dd; box-shadow: 0 0 0 1px #1a1a18; }
+  .tpl-press__scrub::-moz-range-thumb { width: 6px; height: 22px; border: 0; border-radius: 2px; background: #e9e6dd; }
+  .tpl-press__scrub:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
   .tpl-use { font-size: 12px; margin: 4px 0 0; }
   .tpl-fields { display: grid; gap: var(--s-3); }
   .tpl-images { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }

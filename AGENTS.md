@@ -24,6 +24,13 @@ Plan: `/mnt/project-files/plans/likebirds-studio-build-plan.md` (read sections 1
   `:root` = active direction, `[data-direction="<id>"]` = each direction) and `generated/tokens.ts`
   (`tokens`, `activeDirection`, `resolved[id]`, `active`, `contrast`). In dev, editing tokens.json rebuilds and hot-reloads.
   **Never hardcode a brand value (colour, font, size, easing) outside tokens.json.** Read them from CSS vars or `generated/tokens.ts`.
+- The press run (`src/studio/lib/press.ts`) is the studio's one motion language: a roller sweeps the sheet top to
+  bottom and ink bites in (speckle to solid, a near-binary mask, never a fade). Pass 1 = key plate (type, engravings,
+  photos as ink monotone), pass 2 = colour plate (photos in colour, landing off register and settling). `tpl/kit.ts`
+  applies it automatically when `Env.press` is set (`text`, `photo`, `cutout`, plan linework; `inked()` for custom
+  drawing); the poster uses it for its type, photo and wordmark, the teaser for its welcome line and logo. Template
+  tools play it on select ("Run the press" + scrub) and export it as MP4/WebM. Paper gets `paperGrain`. No slide-up or
+  fade-in entrances.
 - Motion: `src/design-system/motion.ts` (`preset(id)`, `bezier`, `easing(name)`, `stepped`, `reducedMotion`). Five presets:
   perch-and-snap, library-slip-pull, making-room, intaglio-ink-bite, daylight-drift. Each needs a reduced-motion fallback.
 - Assets: `public/assets/<category>/` + `public/assets/manifest.json`. Resolve every image through `src/lib/assets.ts`

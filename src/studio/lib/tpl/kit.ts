@@ -10,6 +10,7 @@
  * includes the bleed on every side (`trim` is the cut size).
  */
 import type { Tok, Img } from '../render-kit';
+import { pressed, keyPlate, register, paperGrain, type Press } from '../press';
 import { wrap, natural, fitRect, windowLight } from '../render-kit';
 import type { Category } from '../../../lib/assets-core';
 
@@ -27,7 +28,18 @@ export type Env = {
   imgs: Record<string, Img | null>;
   /** Time in ms for templates that show a moment of motion (0 = rest). */
   t: number;
+  /** The press run in progress (see ../press.ts); undefined = the printed sheet at rest. */
+  press?: Press;
 };
+
+/** Run `draw` on the key (1) or colour (2) plate of the press run; plain draw at rest. */
+export function inked(e: Env, draw: (e: Env) => void, pass: 1 | 2 = 1, offset?: [number, number]) {
+  if (!e.press) { draw(e); return; }
+  const p = pass === 1 ? e.press.p1 : e.press.p2;
+  e.press.n++;
+  const seed = pass === 1 ? 101 : 211; // one roller per pass for the whole sheet
+  pressed(e.ctx, p, seed, (ctx) => draw({ ...e, ctx, press: undefined }), offset);
+}
 
 type FieldBase = { key: string; label: string; value: string; /** same value across the tool's templates */ shared?: boolean; hidden?: boolean };
 export type Field =
@@ -89,6 +101,7 @@ function font(e: Env, o: TextOpts) {
 /** Wrapped text, top-left at (x, y) in design units. Returns the height used (design units). */
 export function text(e: Env, s: string, x: number, y: number, w: number, o: TextOpts): number {
   if (!s) return 0;
+  if (e.press) { let h = 0; inked(e, (q) => { h = text(q, s, x, y, w, o); }); return h || measure(e, s, w, o); }
   const { ctx } = e;
   ctx.save();
   const px = font(e, o);
@@ -148,6 +161,7 @@ export function fill(e: Env, color: string, r?: Rect) {
 /** Paper ground over the whole canvas (bleed included), with soft window light. */
 export function paper(e: Env, role = 'paper', light = 0.35) {
   fill(e, col(e, role));
+  paperGrain(e.ctx, e.tok, e.W, e.H, role === 'paper' || role === 'paper-alt' ? 0.06 : 0.1);
   if (light > 0) windowLight(e.ctx, e.tok, 0, 0, e.W, e.H, 0.38, { strength: light });
 }
 
@@ -180,6 +194,18 @@ function plate(e: Env, r: Rect) {
 /** Photo, cover-cropped, with the token film grade. `focus` shifts the crop (0..1). */
 export function photo(e: Env, img: Img | null | undefined, r: Rect, focus: [number, number] = [0.5, 0.5]) {
   if (!img?.el) { plate(e, r); return; }
+  if (e.press) {
+    // Key plate: the photo as an ink monotone; then the colour plate lands off register and settles.
+    const { w: iw0, h: ih0 } = natural(img.el);
+    const s0 = Math.max((r.w * e.u) / iw0, (r.h * e.u) / ih0);
+    const key = keyPlate(img.el, iw0 * s0, ih0 * s0, col(e, 'ink'), col(e, 'paper'));
+    const dx0 = r.x * e.u + (r.w * e.u - iw0 * s0) * focus[0], dy0 = r.y * e.u + (r.h * e.u - ih0 * s0) * focus[1];
+    const clip = (q: Env) => { q.ctx.beginPath(); q.ctx.rect(r.x * e.u, r.y * e.u, r.w * e.u, r.h * e.u); q.ctx.clip(); };
+    if (e.press.p2 < 1) inked(e, (q) => { q.ctx.save(); clip(q); q.ctx.drawImage(key, dx0, dy0); q.ctx.restore(); });
+    else e.press.n++;
+    inked(e, (q) => { q.ctx.save(); clip(q); photo(q, img, r, focus); q.ctx.restore(); }, 2, register(e.press.p2, e.W));
+    return;
+  }
   const { ctx } = e;
   const { w: iw, h: ih } = natural(img.el);
   const s = Math.max((r.w * e.u) / iw, (r.h * e.u) / ih);
@@ -196,16 +222,18 @@ export function photo(e: Env, img: Img | null | undefined, r: Rect, focus: [numb
 /** Cut-out engraving, contained in the rect; `anchor` places it (0..1 on each axis). Returns the drawn rect. */
 export function cutout(e: Env, img: Img | null | undefined, r: Rect, anchor: [number, number] = [0.5, 1], opts: { flip?: boolean; alpha?: number } = {}): Rect | null {
   if (!img?.el) return null;
-  const { ctx } = e;
-  const { w: iw, h: ih } = natural(img.el);
+  const el = img.el;
+  const { w: iw, h: ih } = natural(el);
   const s = Math.min(r.w / iw, r.h / ih);
   const w = iw * s, h = ih * s;
   const x = r.x + (r.w - w) * anchor[0], y = r.y + (r.h - h) * anchor[1];
-  ctx.save();
-  ctx.globalAlpha = opts.alpha ?? 1;
-  if (opts.flip) { ctx.translate((x + w) * e.u, y * e.u); ctx.scale(-1, 1); ctx.drawImage(img.el, 0, 0, w * e.u, h * e.u); }
-  else ctx.drawImage(img.el, x * e.u, y * e.u, w * e.u, h * e.u);
-  ctx.restore();
+  inked(e, ({ ctx }) => {
+    ctx.save();
+    ctx.globalAlpha = opts.alpha ?? 1;
+    if (opts.flip) { ctx.translate((x + w) * e.u, y * e.u); ctx.scale(-1, 1); ctx.drawImage(el, 0, 0, w * e.u, h * e.u); }
+    else ctx.drawImage(el, x * e.u, y * e.u, w * e.u, h * e.u);
+    ctx.restore();
+  });
   return { x, y, w, h };
 }
 

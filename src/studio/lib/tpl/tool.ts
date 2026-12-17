@@ -16,6 +16,8 @@ import { PRINT } from './print';
 import { FLOORPLAN } from './floorplan';
 import { SLIDES } from './slides';
 import { EMAILS, type EmailTemplate } from './email';
+import { pressAt, RUN } from '../press';
+import { exportVideo, type Container } from '../export-video';
 
 type ToolId = 'instagram' | 'print' | 'floorplan' | 'slides' | 'email';
 const REGISTRY: Record<ToolId, (Template | EmailTemplate)[]> = { instagram: INSTAGRAM, print: PRINT, floorplan: FLOORPLAN, slides: SLIDES, email: EMAILS };
@@ -78,19 +80,75 @@ async function imagesFor(t: Template | EmailTemplate, d: Data): Promise<Record<s
 
 /** Render a canvas template into `canvas` so its long side is `maxPx` (0 = full size). */
 async function render(t: Template, d: Data, canvas: HTMLCanvasElement, maxPx = 0) {
+  return drawAt(t, d, canvas, maxPx, await imagesFor(t, d), -1);
+}
+
+/** Draw synchronously at press time `ms` (-1 = the printed sheet at rest). */
+function drawAt(t: Template, d: Data, canvas: HTMLCanvasElement, maxPx: number, imgs: Record<string, Img | null>, ms: number) {
   const { W, H, u, bleed } = canvasSize(t);
   const s = maxPx ? Math.min(1, maxPx / Math.max(W, H)) : 1;
-  canvas.width = Math.round(W * s); canvas.height = Math.round(H * s);
+  const cw = Math.round(W * s), ch = Math.round(H * s);
+  if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
   const ctx = canvas.getContext('2d')!;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   const e: Env = {
-    ctx, tok, W: canvas.width, H: canvas.height, u: u * s, t: 0,
-    trim: { x: bleed * s, y: bleed * s, w: canvas.width - 2 * bleed * s, h: canvas.height - 2 * bleed * s },
-    imgs: await imagesFor(t, d),
+    ctx, tok, W: cw, H: ch, u: u * s, t: Math.max(0, ms),
+    trim: { x: bleed * s, y: bleed * s, w: cw - 2 * bleed * s, h: ch - 2 * bleed * s },
+    imgs, press: ms >= 0 ? pressAt(ms) ?? undefined : undefined,
   };
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.clearRect(0, 0, cw, ch);
   t.draw(e, d);
   return e;
 }
+
+// ------------------------------------------------------------------ the press run (preview)
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pressBar = document.createElement('div');
+pressBar.className = 'tpl-press';
+pressBar.innerHTML = `<button type="button" class="tpl-press__run">Run the press</button>
+<input type="range" class="tpl-press__scrub" min="0" max="${RUN.rest}" step="10" value="${RUN.rest}" aria-label="Press run position">`;
+const runBtn = pressBar.querySelector<HTMLButtonElement>('button')!;
+const scrub = pressBar.querySelector<HTMLInputElement>('input')!;
+let runId = 0;
+let runImgs: Record<string, Img | null> | null = null;
+const PLAY_PX = 1200;
+
+function frame(ms: number) {
+  const t = list[current];
+  if (!isCanvasTpl(t) || !runImgs) return;
+  const at = ms >= RUN.rest ? -1 : ms;
+  drawAt(t, data.get(t.id)!, mainCanvas, at < 0 ? 1800 : PLAY_PX, runImgs, at);
+  scrub.value = String(Math.min(ms, RUN.rest));
+  pressBar.style.setProperty('--p', String(Math.min(1, ms / RUN.rest)));
+}
+
+async function runPress() {
+  const t = list[current];
+  if (!isCanvasTpl(t)) return;
+  const id = ++runId;
+  runImgs = await imagesFor(t, data.get(t.id)!);
+  pressBar.classList.add('is-running');
+  const t0 = performance.now();
+  const tick = (now: number) => {
+    if (id !== runId) return;
+    const ms = now - t0;
+    frame(ms);
+    if (ms < RUN.rest) requestAnimationFrame(tick);
+    else pressBar.classList.remove('is-running');
+  };
+  requestAnimationFrame(tick);
+}
+runBtn.addEventListener('click', runPress);
+scrub.addEventListener('input', async () => {
+  runId++;
+  pressBar.classList.remove('is-running');
+  const t = list[current];
+  if (!isCanvasTpl(t)) return;
+  runImgs ??= await imagesFor(t, data.get(t.id)!);
+  frame(Number(scrub.value));
+});
+let playNext = !reduced;
 
 const isCanvasTpl = (t: Template | EmailTemplate): t is Template => 'draw' in t;
 const mainCanvas = document.createElement('canvas');
@@ -115,18 +173,24 @@ async function renderMain() {
   const n = ++pending;
   const t = list[current];
   const d = data.get(t.id)!;
-  if (view === 'month') return renderMonth();
+  if (view === 'month') { runId++; pressBar.hidden = true; return renderMonth(); }
   if (isCanvasTpl(t)) {
     if (mainCanvas.parentElement !== stageMain) stageMain.replaceChildren(mainCanvas);
+    if (pressBar.parentElement !== root.querySelector('.tpl-stage')) stageMain.after(pressBar);
+    pressBar.hidden = false;
+    runId++; pressBar.classList.remove('is-running'); scrub.value = String(RUN.rest); pressBar.style.setProperty('--p', '1');
     const off = document.createElement('canvas');
     const e = await render(t, d, off, 1800);
     if (n !== pending) return;
+    runImgs = e.imgs;
     mainCanvas.width = off.width; mainCanvas.height = off.height;
     mainCanvas.getContext('2d')!.drawImage(off, 0, 0);
     mainEnv = e;
     mainCanvas.style.aspectRatio = `${off.width} / ${off.height}`;
     mainCanvas.classList.toggle('is-draggable', !!t.pick);
+    if (playNext) { playNext = false; runPress(); }
   } else {
+    pressBar.hidden = true;
     if (mailFrame.parentElement !== stageMain) stageMain.replaceChildren(mailFrame);
     mailFrame.srcdoc = t.html(emailData(d, t), tok, location.origin);
   }
@@ -167,7 +231,7 @@ async function renderStrip() {
 }
 
 function select(i: number) {
-  current = i; view = 'single';
+  current = i; view = 'single'; playNext = !reduced;
   syncPanel(); renderMain(); renderStrip();
   localStorage.setItem(`lb-tpl:${tool}:current`, String(i));
 }
@@ -292,6 +356,7 @@ function syncPanel() {
   }
   if (isCanvasTpl(t)) {
     exportsEl.append(btn('PNG', () => exportPng(t)));
+    if ('px' in t.size) exportsEl.append(btn('Press run MP4', () => exportRun(t, 'mp4'), true), btn('WebM', () => exportRun(t, 'webm'), true));
     if ('mm' in t.size) exportsEl.append(btn('PDF with bleed', () => exportPdf(t), true));
     if (tool === 'slides') exportsEl.append(btn('Whole deck as PDF', exportDeck, true));
   } else {
@@ -329,6 +394,28 @@ async function exportPng(t: Template) {
   await render(t, data.get(t.id)!, c, 0);
   download(await canvasToPng(c), `${slug(t)}.png`);
   toast(`${c.width} × ${c.height} px PNG`);
+}
+
+/** The press run as a video at full size: the sheet prints, then holds. */
+async function exportRun(t: Template, container: Container) {
+  const d = data.get(t.id)!;
+  const imgs = await imagesFor(t, d);
+  const { W, H } = canvasSize(t);
+  const sheet = document.createElement('canvas');
+  try {
+    toast('Rendering the press run…');
+    const { blob, frames } = await exportVideo({
+      width: W, height: H, durationMs: RUN.video, container,
+      draw: (ctx, ms) => {
+        drawAt(t, d, sheet, 0, imgs, ms >= RUN.rest ? -1 : ms);
+        ctx.drawImage(sheet, 0, 0);
+      },
+    });
+    download(blob, `${slug(t)}-press.${container}`);
+    toast(`${frames} frames, ${container.toUpperCase()}`);
+  } catch (e) {
+    toast(`Video export failed: ${(e as Error).message}`, 'error');
+  }
 }
 
 async function exportPdf(t: Template) {
@@ -444,7 +531,7 @@ async function boot() {
   syncPanel();
   await renderMain();
   await renderStrip();
-  (window as any).__tpl = { ready: true, list, data, render, select, setView: (v: 'single' | 'month') => { view = v; syncPanel(); renderMain(); renderStrip(); } };
+  (window as any).__tpl = { ready: true, list, data, render, select, drawAt, imagesFor, frame, runPress, exportRun, setView: (v: 'single' | 'month') => { view = v; syncPanel(); renderMain(); renderStrip(); } };
 }
 window.addEventListener('lb:tokens-updated', async () => { tok = await fetchTokens(); renderMain(); renderStrip(); });
 window.addEventListener('lb:assets-updated', async () => { manifest = await fetchManifest(); syncPanel(); renderMain(); renderStrip(); });
