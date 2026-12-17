@@ -9,7 +9,7 @@
  * `resolveAsset("bird-heron")` returns the variant marked active, else the base file.
  */
 
-export const CATEGORIES = ['engravings', 'floorplans', 'portraits', 'space', 'textures', 'logos', 'covers', 'fonts', 'layouts'] as const;
+export const CATEGORIES = ['engravings', 'floorplans', 'portraits', 'space', 'textures', 'logos', 'covers', 'fonts'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export type Asset = {

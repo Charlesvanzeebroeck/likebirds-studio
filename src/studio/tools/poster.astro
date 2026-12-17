@@ -195,7 +195,7 @@ const data = { programme, members, trial: trial?.data.text ?? '[placeholder] tri
   });
   async function refreshManifest(m?: Manifest) {
     manifest = m ?? (await fetchManifest());
-    fillSelect(el.bird, prefer(assetsIn('engravings', manifest).map((a) => a.base), ['bird-golden-eagle', 'bird-ringtailed-eagle', 'bird-redstart', 'bird-falcon', 'bird-pied-wagtail']), 'No bird', '[placeholder] bird-…');
+    fillSelect(el.bird, prefer(assetsIn('engravings', manifest).map((a) => a.base), ['bird-golden-eagle', 'bird-redstart', 'bird-swallow']), 'No bird', '[placeholder] bird-…');
     fillSelect(el.photo, prefer(assetsIn('space', manifest).map((a) => a.base), ['photo-reading-room-2', 'photo-reading-room', 'photo-coworking', 'photo-tables']), 'No photo', '[placeholder] photo-…');
     await loadImages();
   }

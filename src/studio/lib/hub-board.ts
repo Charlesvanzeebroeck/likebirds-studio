@@ -13,15 +13,6 @@ import { renderPoster, type PosterText, type PosterMode } from './poster-render'
 const root = document.querySelector<HTMLElement>('[data-hub-page]');
 if (root) init(root);
 
-const EXPECTED: Record<string, string[]> = {
-  logos: ['logo-wordmark', 'logo-mark'],
-  floorplans: ['floorplan-ground', 'floorplan-first'],
-  portraits: ['portrait-experienced-member', 'portrait-newer-member'],
-  covers: ['cover-book-pick-1', 'cover-book-pick-2', 'cover-book-pick-3'],
-  layouts: ['layout-homepage-desktop', 'layout-homepage-mobile', 'layout-poster-story', 'layout-poster-a3'],
-  engravings: [], space: [], textures: [], fonts: [],
-};
-
 const urlOf = (a: Asset) => `/assets/${a.file}?v=${a.updatedAt}`;
 const pretty = (n: string) => n.replace(/^(bird|photo|texture|portrait|cover|logo|layout|font)-/, '').replace(/-/g, ' ');
 const shortLicense = (s?: string) => !s ? '' : /public domain/i.test(s) ? 'Public domain' : /unsplash/i.test(s) ? 'Unsplash' : /ofl|open font/i.test(s) ? 'OFL' : s;
@@ -37,7 +28,6 @@ function init(root: HTMLElement) {
 
   let manifest: Manifest = { updatedAt: 0, assets: [] };
   let tok: Tok = initialTokens();
-  let pendingSlot: { name: string; category: string } | null = null;
   let filter = '';
 
   // ------------------------------------------------------------------ modal
@@ -275,24 +265,6 @@ function init(root: HTMLElement) {
     return tile;
   }
 
-  function placeholderTile(name: string, category: string): HTMLElement {
-    const t = h('article', { class: 'hub-tile hub-tile--ph', 'data-slot': name, 'data-cat': category, tabindex: '0', role: 'button', 'aria-label': `Add ${name}` },
-      h('div', { class: 'hub-tile__media hub-tile__media--ph' }, h('span', { class: 'hub-ph-box' }, `[placeholder] ${name}`)),
-      h('footer', { class: 'hub-tile__meta' }, h('span', { class: 'hub-tile__name' }, name), h('span', { class: 'hub-tile__sub' }, 'Add image')));
-    const pick = () => pickForSlot(name, category);
-    t.addEventListener('click', pick);
-    t.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
-    t.addEventListener('dragover', (e) => { if (!hasFiles(e)) return; e.preventDefault(); e.stopPropagation(); t.classList.add('is-over'); });
-    t.addEventListener('dragleave', () => t.classList.remove('is-over'));
-    t.addEventListener('drop', async (e) => {
-      if (!hasFiles(e)) return;
-      e.preventDefault(); e.stopPropagation(); t.classList.remove('is-over');
-      const f = e.dataTransfer?.files[0];
-      if (f) acceptFiles([f], { name, category });
-    });
-    return t;
-  }
-
   function matches(a: { name: string; credit?: string; license?: string; tags?: string[] }) {
     if (!filter) return true;
     return [a.name, a.credit, a.license, ...(a.tags ?? [])].some((s) => s?.toLowerCase().includes(filter));
@@ -311,21 +283,18 @@ function init(root: HTMLElement) {
     }
     const sections = CATEGORIES.map((cat) => {
       const inCat = manifest.assets.filter((a) => a.category === cat);
-      const shown = inCat.filter(matches).map(buildTile);
-      const expected = (EXPECTED[cat] ?? []).filter((name) => !inCat.some((a) => a.base === name || a.name === name) && (!filter || name.includes(filter)));
-      const ph = expected.map((n) => placeholderTile(n, cat));
-      const tiles = [...shown, ...ph];
-      if (!inCat.length && !tiles.length) tiles.push(placeholderTile(`${cat}-…`, cat));
-      if (filter && !tiles.length) return null;
+      if (!inCat.length) return null;
+      const tiles = inCat.filter(matches).map(buildTile);
+      if (!tiles.length) return null;
       return h('section', { class: 'hub-lib-cat', id: `cat-${cat}`, 'aria-labelledby': `cat-${cat}-h` },
         h('header', { class: 'hub-lib-cat__head' },
           h('h2', { class: 'hub-title', id: `cat-${cat}-h` }, cat),
-          h('span', { class: 'muted' }, `${inCat.length}${ph.length ? ` · ${ph.length} to add` : ''}`)),
+          h('span', { class: 'muted' }, `${inCat.length}`)),
         h('div', { class: 'hub-masonry' }, tiles));
     }).filter(Boolean) as HTMLElement[];
     if (!sections.length) sections.push(h('p', { class: 'muted' }, 'Nothing matches the filter.'));
     board.replaceChildren(h('nav', { class: 'hub-cat-jump', 'aria-label': 'Categories' },
-      CATEGORIES.filter((c) => manifest.assets.some((a) => a.category === c) || (EXPECTED[c]?.length ?? 0) > 0)
+      CATEGORIES.filter((c) => manifest.assets.some((a) => a.category === c))
         .map((c) => h('a', { href: `#cat-${c}` }, c))), ...sections);
   }
 
@@ -363,18 +332,13 @@ function init(root: HTMLElement) {
     } catch (e) { toast(`Not replaced: ${(e as Error).message}`, 'error'); }
   }
 
-  function pickForSlot(name: string, category: string) {
-    pendingSlot = { name, category };
-    fileInput.click();
-  }
-
-  function acceptFiles(files: Iterable<File>, slot?: { name: string; category: string }) {
+  function acceptFiles(files: Iterable<File>) {
     const rejected: string[] = [];
     for (const f of files) {
       const mime = mimeOf(f);
       if (!mime) { rejected.push(f.name || f.type || 'item'); continue; }
       const blob = f.type === mime ? f : new Blob([f], { type: mime });
-      addQuick(blob, mime, slot?.name ?? f.name.replace(/\.[a-z0-9]+$/i, ''), slot?.category ?? guessCategory(f.name, mime) ?? '');
+      addQuick(blob, mime, f.name.replace(/\.[a-z0-9]+$/i, ''), guessCategory(f.name, mime) ?? '');
     }
     if (rejected.length) toast(`Not accepted (${ACCEPTED.join(', ')}): ${rejected.join(', ')}`, 'error');
   }
@@ -431,10 +395,9 @@ function init(root: HTMLElement) {
   }
 
   // --------------------------------------------------------------- events
-  root.querySelectorAll<HTMLElement>('[data-hub-add]').forEach((btn) => btn.addEventListener('click', () => { pendingSlot = null; fileInput.click(); }));
+  root.querySelectorAll<HTMLElement>('[data-hub-add]').forEach((btn) => btn.addEventListener('click', () => fileInput.click()));
   fileInput.addEventListener('change', () => {
-    const slot = pendingSlot; pendingSlot = null;
-    if (fileInput.files) acceptFiles([...fileInput.files], slot ?? undefined);
+    if (fileInput.files) acceptFiles([...fileInput.files]);
     fileInput.value = '';
   });
   tray.querySelector('[data-tray-close]')?.addEventListener('click', () => { tray.hidden = true; });

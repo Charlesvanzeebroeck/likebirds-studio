@@ -133,7 +133,7 @@ const data = { lines: lines.length ? lines : ['[placeholder] baseline'] };
   }
   async function refreshManifest(m?: Manifest) {
     manifest = m ?? (await fetchManifest());
-    const pref = ['bird-golden-eagle', 'bird-ringtailed-eagle', 'bird-redstart', 'bird-falcon', 'bird-pied-wagtail'];
+    const pref = ['bird-golden-eagle', 'bird-redstart', 'bird-swallow'];
     const birds = assetsIn('engravings', manifest).map((a) => a.base).filter((n) => n.startsWith('bird-'))
       .sort((a, b) => (pref.indexOf(a) < 0 ? 99 : pref.indexOf(a)) - (pref.indexOf(b) < 0 ? 99 : pref.indexOf(b)) || a.localeCompare(b));
     const cur = el.bird.value;

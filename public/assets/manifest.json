@@ -1,121 +1,6 @@
 {
-  "updatedAt": 1797505870321,
+  "updatedAt": 1797509501626,
   "assets": [
-    {
-      "name": "bird-barn-owl",
-      "base": "bird-barn-owl",
-      "category": "engravings",
-      "file": "engravings/bird-barn-owl.png",
-      "mime": "image/png",
-      "width": 1229,
-      "height": 1600,
-      "credit": "Thomas Bewick, Barn Owl, A History of British Birds (1809)",
-      "source": "https://commons.wikimedia.org/wiki/File:Bewick_Thomas_Barn_Owl_Tyto_alba.png",
-      "license": "Public domain",
-      "tags": [
-        "bewick",
-        "engraving",
-        "owl",
-        "raptor"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468254871,
-      "updatedAt": 1797468294674
-    },
-    {
-      "name": "bird-bittern",
-      "base": "bird-bittern",
-      "category": "engravings",
-      "file": "engravings/bird-bittern.png",
-      "mime": "image/png",
-      "width": 1142,
-      "height": 1600,
-      "credit": "Thomas Bewick, Bittern, A History of British Birds (1804)",
-      "source": "https://commons.wikimedia.org/wiki/File:The_Bittern_Thomas_Bewick_1804.jpg",
-      "license": "Public domain",
-      "tags": [
-        "bewick",
-        "engraving",
-        "bittern",
-        "waterbird"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468254986,
-      "updatedAt": 1797468294786
-    },
-    {
-      "name": "bird-blackbird",
-      "base": "bird-blackbird",
-      "category": "engravings",
-      "file": "engravings/bird-blackbird.png",
-      "mime": "image/png",
-      "width": 1600,
-      "height": 1060,
-      "credit": "Thomas Bewick, Blackbird, A History of British Birds (1809)",
-      "source": "https://commons.wikimedia.org/wiki/File:Blackbird_by_Thomas_Bewick.jpg",
-      "license": "Public domain",
-      "tags": [
-        "bewick",
-        "engraving",
-        "blackbird",
-        "songbird"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468254845,
-      "updatedAt": 1797468294654
-    },
-    {
-      "name": "bird-crossbill",
-      "base": "bird-crossbill",
-      "category": "engravings",
-      "file": "engravings/bird-crossbill.png",
-      "mime": "image/png",
-      "width": 1600,
-      "height": 1377,
-      "credit": "Thomas Bewick, Crossbill, A History of British Birds (1809)",
-      "source": "https://commons.wikimedia.org/wiki/File:Crossbill_woodcut_by_Thomas_Bewick.jpg",
-      "license": "Public domain",
-      "tags": [
-        "bewick",
-        "engraving",
-        "crossbill",
-        "finch"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468254888,
-      "updatedAt": 1797468294698
-    },
-    {
-      "name": "bird-falcon",
-      "base": "bird-falcon",
-      "category": "engravings",
-      "file": "engravings/bird-falcon.png",
-      "mime": "image/png",
-      "width": 1241,
-      "height": 761,
-      "credit": "Thomas Bewick, Falcon and Lamb, A History of British Birds (1809)",
-      "source": "https://commons.wikimedia.org/wiki/File:A_History_of_British_Birds_-_Volume_1_-_Falcon_and_Lamb.png",
-      "license": "Public domain",
-      "tags": [
-        "bewick",
-        "engraving",
-        "falcon",
-        "raptor"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797454537664,
-      "updatedAt": 1797454537664
-    },
     {
       "name": "bird-golden-eagle",
       "base": "bird-golden-eagle",
@@ -132,189 +17,6 @@
         "engraving",
         "eagle",
         "raptor"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797454537664,
-      "updatedAt": 1797454537664
-    },
-    {
-      "name": "bird-goose",
-      "base": "bird-goose",
-      "category": "engravings",
-      "file": "engravings/bird-goose.png",
-      "mime": "image/png",
-      "width": 1443,
-      "height": 1492,
-      "credit": "Thomas Bewick, The Tame Goose, A History of British Birds (1809)",
-      "source": "https://commons.wikimedia.org/wiki/File:The_Tame_Goose_Thomas_Bewick.jpg",
-      "license": "Public domain",
-      "tags": [
-        "bewick",
-        "engraving",
-        "goose",
-        "waterbird"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468255158,
-      "updatedAt": 1797468294945
-    },
-    {
-      "name": "bird-goshawk",
-      "base": "bird-goshawk",
-      "category": "engravings",
-      "file": "engravings/bird-goshawk.png",
-      "mime": "image/png",
-      "width": 1600,
-      "height": 1441,
-      "credit": "Thomas Bewick, The Goshawk, Yale Center for British Art (CC0)",
-      "source": "https://commons.wikimedia.org/wiki/File:Thomas_Bewick_-_The_Goshawk_-_B1994.4.672_-_Yale_Center_for_British_Art.jpg",
-      "license": "CC0",
-      "tags": [
-        "bewick",
-        "engraving",
-        "goshawk",
-        "raptor"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468255117,
-      "updatedAt": 1797468294862
-    },
-    {
-      "name": "bird-great-auk",
-      "base": "bird-great-auk",
-      "category": "engravings",
-      "file": "engravings/bird-great-auk.png",
-      "mime": "image/png",
-      "width": 1027,
-      "height": 1600,
-      "credit": "Thomas Bewick, Great Auk, A History of British Birds (1804)",
-      "source": "https://commons.wikimedia.org/wiki/File:Great_Auk_Thomas_Bewick_1804.jpg",
-      "license": "Public domain",
-      "tags": [
-        "bewick",
-        "engraving",
-        "auk",
-        "seabird"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468254904,
-      "updatedAt": 1797468294718
-    },
-    {
-      "name": "bird-grebe",
-      "base": "bird-grebe",
-      "category": "engravings",
-      "file": "engravings/bird-grebe.png",
-      "mime": "image/png",
-      "width": 1217,
-      "height": 1213,
-      "credit": "Thomas Bewick, Sclavonian Grebe, A History of British Birds (1804)",
-      "source": "https://commons.wikimedia.org/wiki/File:Sclavonian_Grebe_Thomas_Bewick_1804.jpg",
-      "license": "Public domain",
-      "tags": [
-        "bewick",
-        "engraving",
-        "grebe",
-        "waterbird"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468255132,
-      "updatedAt": 1797468294901
-    },
-    {
-      "name": "bird-heron",
-      "base": "bird-heron",
-      "category": "engravings",
-      "file": "engravings/bird-heron.png",
-      "mime": "image/png",
-      "width": 1231,
-      "height": 1403,
-      "credit": "Thomas Bewick, Heron, A History of British Birds (1847)",
-      "source": "https://commons.wikimedia.org/wiki/File:Heron_woodcut_Bewick%27s_British_Birds_1847.jpg",
-      "license": "Public domain",
-      "tags": [
-        "bewick",
-        "engraving",
-        "heron",
-        "waterbird"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468254917,
-      "updatedAt": 1797468294733
-    },
-    {
-      "name": "bird-land-rail",
-      "base": "bird-land-rail",
-      "category": "engravings",
-      "file": "engravings/bird-land-rail.png",
-      "mime": "image/png",
-      "width": 1335,
-      "height": 748,
-      "credit": "Thomas Bewick, Land Rail, A History of British Birds (1797)",
-      "source": "https://commons.wikimedia.org/wiki/File:Bewickland_rail.jpg",
-      "license": "Public domain",
-      "tags": [
-        "bewick",
-        "engraving",
-        "rail",
-        "waterbird"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468255091,
-      "updatedAt": 1797468294843
-    },
-    {
-      "name": "bird-little-egret",
-      "base": "bird-little-egret",
-      "category": "engravings",
-      "file": "engravings/bird-little-egret.png",
-      "mime": "image/png",
-      "width": 1336,
-      "height": 1354,
-      "credit": "Thomas Bewick, Little Egret, A History of British Birds (1804)",
-      "source": "https://commons.wikimedia.org/wiki/File:Thomas_Bewick_The_Little_Egret_1804.jpg",
-      "license": "Public domain",
-      "tags": [
-        "bewick",
-        "engraving",
-        "egret",
-        "waterbird"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468255144,
-      "updatedAt": 1797468294923
-    },
-    {
-      "name": "bird-pied-wagtail",
-      "base": "bird-pied-wagtail",
-      "category": "engravings",
-      "file": "engravings/bird-pied-wagtail.png",
-      "mime": "image/png",
-      "width": 883,
-      "height": 563,
-      "credit": "Thomas Bewick, Pied Wagtail Nest, A History of British Birds (1809)",
-      "source": "https://commons.wikimedia.org/wiki/File:A_History_of_British_Birds_-_Volume_1_-_Pied_Wagtail_Nest.png",
-      "license": "Public domain",
-      "tags": [
-        "bewick",
-        "engraving",
-        "nest"
       ],
       "active": true,
       "standIn": false,
@@ -345,75 +47,6 @@
       "updatedAt": 1797454537664
     },
     {
-      "name": "bird-ringtailed-eagle",
-      "base": "bird-ringtailed-eagle",
-      "category": "engravings",
-      "file": "engravings/bird-ringtailed-eagle.png",
-      "mime": "image/png",
-      "width": 1735,
-      "height": 2147,
-      "credit": "Thomas Bewick, Ring-tailed Eagle, A History of British Birds (1809)",
-      "source": "https://commons.wikimedia.org/wiki/File:A_History_of_British_Birds_-_Volume_1_-_The_Ringtailed_Eagle.png",
-      "license": "Public domain",
-      "tags": [
-        "bewick",
-        "engraving",
-        "eagle",
-        "raptor"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797454537664,
-      "updatedAt": 1797454537664
-    },
-    {
-      "name": "bird-sabines-snipe",
-      "base": "bird-sabines-snipe",
-      "category": "engravings",
-      "file": "engravings/bird-sabines-snipe.png",
-      "mime": "image/png",
-      "width": 1197,
-      "height": 1053,
-      "credit": "Thomas Bewick, Sabine's Snipe, A History of British Birds (1847)",
-      "source": "https://commons.wikimedia.org/wiki/File:Sabine%27s_Snipe_woodcut_Bewick%27s_British_Birds_1847.jpg",
-      "license": "Public domain",
-      "tags": [
-        "bewick",
-        "engraving",
-        "snipe",
-        "wader"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468255072,
-      "updatedAt": 1797468294829
-    },
-    {
-      "name": "bird-sparrowhawk",
-      "base": "bird-sparrowhawk",
-      "category": "engravings",
-      "file": "engravings/bird-sparrowhawk.png",
-      "mime": "image/png",
-      "width": 1326,
-      "height": 1106,
-      "credit": "Thomas Bewick, Sparrowhawk, A History of British Birds (1797)",
-      "source": "https://commons.wikimedia.org/wiki/File:The_Sparrowhawk_woodcut_in_Bewick_British_Birds_1797.jpg",
-      "license": "Public domain",
-      "tags": [
-        "bewick",
-        "engraving",
-        "sparrowhawk",
-        "raptor"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468254936,
-      "updatedAt": 1797468294749
-    },
-    {
       "name": "bird-swallow",
       "base": "bird-swallow",
       "category": "engravings",
@@ -437,73 +70,119 @@
       "updatedAt": 1797463910502
     },
     {
-      "name": "bird-woodcock",
-      "base": "bird-woodcock",
-      "category": "engravings",
-      "file": "engravings/bird-woodcock.png",
-      "mime": "image/png",
-      "width": 826,
-      "height": 643,
-      "credit": "Thomas Bewick, Woodcock, A History of British Birds (1809)",
-      "source": "https://commons.wikimedia.org/wiki/File:Brief_History_of_Wood-engraving_Bewick_Woodcock.png",
-      "license": "Public domain",
+      "name": "plan-iso-colour",
+      "base": "plan-iso-colour",
+      "category": "floorplans",
+      "file": "floorplans/plan-iso-colour.jpg",
+      "mime": "image/jpeg",
+      "width": 1376,
+      "height": 768,
+      "credit": "Charles's design option",
+      "source": "~/Documents/LikeBirds/floorplan.tiff",
+      "license": "Charles's own work",
       "tags": [
-        "bewick",
-        "engraving",
-        "woodcock",
-        "wader"
+        "isometric",
+        "colour",
+        "placeholder"
       ],
       "active": true,
       "standIn": false,
       "warnings": [],
-      "createdAt": 1797468255004,
-      "updatedAt": 1797468294800
+      "createdAt": 1797505870321,
+      "updatedAt": 1797505870321,
+      "description": "Isometric floorplan, soft colour wash"
     },
     {
-      "name": "bird-yellow-wagtail",
-      "base": "bird-yellow-wagtail",
-      "category": "engravings",
-      "file": "engravings/bird-yellow-wagtail.png",
-      "mime": "image/png",
-      "width": 1231,
-      "height": 928,
-      "credit": "Thomas Bewick, Yellow Wagtail, A History of British Birds (1797)",
-      "source": "https://commons.wikimedia.org/wiki/File:Yellow_Wagtail_woodcut_in_Bewick_British_Birds_1797.jpg",
-      "license": "Public domain",
+      "name": "plan-iso-ink",
+      "base": "plan-iso-ink",
+      "category": "floorplans",
+      "file": "floorplans/plan-iso-ink.jpg",
+      "mime": "image/jpeg",
+      "width": 1376,
+      "height": 768,
+      "credit": "Charles's design option",
+      "source": "~/Documents/LikeBirds/floorplan3.tiff",
+      "license": "Charles's own work",
       "tags": [
-        "bewick",
-        "engraving",
-        "wagtail",
-        "songbird"
+        "isometric",
+        "ink",
+        "placeholder"
       ],
       "active": true,
       "standIn": false,
       "warnings": [],
-      "createdAt": 1797468254948,
-      "updatedAt": 1797468294765
+      "createdAt": 1797505870321,
+      "updatedAt": 1797505870321,
+      "description": "Isometric floorplan, bold ink"
     },
     {
-      "name": "bird-yellowhammer",
-      "base": "bird-yellowhammer",
-      "category": "engravings",
-      "file": "engravings/bird-yellowhammer.png",
-      "mime": "image/png",
-      "width": 852,
-      "height": 560,
-      "credit": "Thomas Bewick, Yellowhammer, A History of British Birds (1809)",
-      "source": "https://commons.wikimedia.org/wiki/File:Brief_History_of_Wood-engraving_Bewick_Yellowhammer.png",
-      "license": "Public domain",
+      "name": "plan-iso-line",
+      "base": "plan-iso-line",
+      "category": "floorplans",
+      "file": "floorplans/plan-iso-line.jpg",
+      "mime": "image/jpeg",
+      "width": 1376,
+      "height": 768,
+      "credit": "Charles's design option",
+      "source": "~/Documents/LikeBirds/floorplan1.tiff",
+      "license": "Charles's own work",
       "tags": [
-        "bewick",
-        "engraving",
-        "yellowhammer",
-        "songbird"
+        "isometric",
+        "line",
+        "placeholder"
       ],
       "active": true,
       "standIn": false,
       "warnings": [],
-      "createdAt": 1797468255051,
-      "updatedAt": 1797468294813
+      "createdAt": 1797505870321,
+      "updatedAt": 1797505870321,
+      "description": "Isometric floorplan, clean linework"
+    },
+    {
+      "name": "plan-iso-pencil",
+      "base": "plan-iso-pencil",
+      "category": "floorplans",
+      "file": "floorplans/plan-iso-pencil.jpg",
+      "mime": "image/jpeg",
+      "width": 1376,
+      "height": 768,
+      "credit": "Charles's design option",
+      "source": "~/Documents/LikeBirds/floorplan2.tiff",
+      "license": "Charles's own work",
+      "tags": [
+        "isometric",
+        "pencil",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797505870321,
+      "updatedAt": 1797505870321,
+      "description": "Isometric floorplan, pencil hatching"
+    },
+    {
+      "name": "plan-iso-warm",
+      "base": "plan-iso-warm",
+      "category": "floorplans",
+      "file": "floorplans/plan-iso-warm.jpg",
+      "mime": "image/jpeg",
+      "width": 1376,
+      "height": 768,
+      "credit": "Charles's design option",
+      "source": "~/Documents/LikeBirds/floorplan4.tiff",
+      "license": "Charles's own work",
+      "tags": [
+        "isometric",
+        "colour",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": false,
+      "warnings": [],
+      "createdAt": 1797505870321,
+      "updatedAt": 1797505870321,
+      "description": "Isometric floorplan, warm wood floors"
     },
     {
       "name": "font-ibm-plex-mono-400",
@@ -511,7 +190,7 @@
       "category": "fonts",
       "file": "fonts/ibm-plex-mono-latin-400-normal.woff2",
       "mime": "font/woff2",
-      "credit": "IBM Plex Mono (IBM) \u00b7 Fontsource",
+      "credit": "IBM Plex Mono (IBM) · Fontsource",
       "source": "https://fontsource.org/fonts/ibm-plex-mono",
       "license": "SIL Open Font License 1.1",
       "tags": [
@@ -530,7 +209,7 @@
       "category": "fonts",
       "file": "fonts/ibm-plex-mono-latin-500-normal.woff2",
       "mime": "font/woff2",
-      "credit": "IBM Plex Mono Medium (IBM) \u00b7 Fontsource",
+      "credit": "IBM Plex Mono Medium (IBM) · Fontsource",
       "source": "https://fontsource.org/fonts/ibm-plex-mono",
       "license": "SIL Open Font License 1.1",
       "tags": [
@@ -549,7 +228,7 @@
       "category": "fonts",
       "file": "fonts/instrument-serif-latin-400-normal.woff2",
       "mime": "font/woff2",
-      "credit": "Instrument Serif (Instrument) \u00b7 Fontsource",
+      "credit": "Instrument Serif (Instrument) · Fontsource",
       "source": "https://fontsource.org/fonts/instrument-serif",
       "license": "SIL Open Font License 1.1",
       "tags": [
@@ -568,7 +247,7 @@
       "category": "fonts",
       "file": "fonts/instrument-serif-latin-400-italic.woff2",
       "mime": "font/woff2",
-      "credit": "Instrument Serif Italic (Instrument) \u00b7 Fontsource",
+      "credit": "Instrument Serif Italic (Instrument) · Fontsource",
       "source": "https://fontsource.org/fonts/instrument-serif",
       "license": "SIL Open Font License 1.1",
       "tags": [
@@ -587,7 +266,7 @@
       "category": "fonts",
       "file": "fonts/inter-latin-400-normal.woff2",
       "mime": "font/woff2",
-      "credit": "Inter (Rasmus Andersson) \u00b7 Fontsource",
+      "credit": "Inter (Rasmus Andersson) · Fontsource",
       "source": "https://fontsource.org/fonts/inter",
       "license": "SIL Open Font License 1.1",
       "tags": [
@@ -606,7 +285,7 @@
       "category": "fonts",
       "file": "fonts/inter-latin-500-normal.woff2",
       "mime": "font/woff2",
-      "credit": "Inter Medium (Rasmus Andersson) \u00b7 Fontsource",
+      "credit": "Inter Medium (Rasmus Andersson) · Fontsource",
       "source": "https://fontsource.org/fonts/inter",
       "license": "SIL Open Font License 1.1",
       "tags": [
@@ -625,7 +304,7 @@
       "category": "fonts",
       "file": "fonts/inter-latin-600-normal.woff2",
       "mime": "font/woff2",
-      "credit": "Inter SemiBold (Rasmus Andersson) \u00b7 Fontsource",
+      "credit": "Inter SemiBold (Rasmus Andersson) · Fontsource",
       "source": "https://fontsource.org/fonts/inter",
       "license": "SIL Open Font License 1.1",
       "tags": [
@@ -637,6 +316,140 @@
       "warnings": [],
       "createdAt": 1797454721219,
       "updatedAt": 1797454721219
+    },
+    {
+      "name": "likebirds-ink-400-italic",
+      "base": "likebirds-ink",
+      "category": "fonts",
+      "file": "fonts/likebirds-ink-400-italic.woff2",
+      "mime": "font/woff2",
+      "credit": "LikeBirds Studio, Ink-Print Type tool",
+      "source": "Type tool, from Instrument Serif Italic (OFL), default ink settings, seeds 11/23/37/41",
+      "license": "SIL Open Font License (derived from Instrument Serif)",
+      "tags": [
+        "ink-print",
+        "display"
+      ],
+      "active": true,
+      "standIn": false,
+      "createdAt": 1797468899358,
+      "updatedAt": 1797468899358
+    },
+    {
+      "name": "likebirds-ink-400-normal",
+      "base": "likebirds-ink",
+      "category": "fonts",
+      "file": "fonts/likebirds-ink-400-normal.woff2",
+      "mime": "font/woff2",
+      "credit": "LikeBirds Studio, Ink-Print Type tool",
+      "source": "Type tool, from Instrument Serif Regular (OFL), default ink settings, seeds 11/23/37/41",
+      "license": "SIL Open Font License (derived from Instrument Serif)",
+      "tags": [
+        "ink-print",
+        "display"
+      ],
+      "active": true,
+      "standIn": false,
+      "createdAt": 1797468899358,
+      "updatedAt": 1797468899358
+    },
+    {
+      "name": "portrait-chair",
+      "base": "portrait-chair",
+      "category": "portraits",
+      "file": "portraits/portrait-chair.jpg",
+      "mime": "image/jpeg",
+      "width": 1200,
+      "height": 1499,
+      "credit": "Charles's pick (portrait reference), photographer unknown",
+      "source": "~/Documents/LikeBirds/portrait3.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "portrait",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder portrait: replace with a real member before publishing."
+      ],
+      "createdAt": 1797505870321,
+      "updatedAt": 1797505870321,
+      "description": "Portrait on a chair, window light"
+    },
+    {
+      "name": "portrait-close",
+      "base": "portrait-close",
+      "category": "portraits",
+      "file": "portraits/portrait-close.jpg",
+      "mime": "image/jpeg",
+      "width": 480,
+      "height": 600,
+      "credit": "Charles's pick (portrait reference), photographer unknown",
+      "source": "~/Documents/LikeBirds/portrait2.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "portrait",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder portrait: replace with a real member before publishing."
+      ],
+      "createdAt": 1797505870321,
+      "updatedAt": 1797505870321,
+      "description": "Portrait, close and quiet"
+    },
+    {
+      "name": "portrait-glasses",
+      "base": "portrait-glasses",
+      "category": "portraits",
+      "file": "portraits/portrait-glasses.jpg",
+      "mime": "image/jpeg",
+      "width": 400,
+      "height": 530,
+      "credit": "Charles's pick (portrait reference), photographer unknown",
+      "source": "~/Documents/LikeBirds/portrait.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "portrait",
+        "flash",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder portrait: replace with a real member before publishing."
+      ],
+      "createdAt": 1797505870321,
+      "updatedAt": 1797505870321,
+      "description": "Portrait, glasses, flash"
+    },
+    {
+      "name": "portrait-side",
+      "base": "portrait-side",
+      "category": "portraits",
+      "file": "portraits/portrait-side.jpg",
+      "mime": "image/jpeg",
+      "width": 736,
+      "height": 827,
+      "credit": "Charles's pick (portrait reference), photographer unknown",
+      "source": "~/Documents/LikeBirds/sideportrait.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "portrait",
+        "studio",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder portrait: replace with a real member before publishing."
+      ],
+      "createdAt": 1797505870321,
+      "updatedAt": 1797505870321,
+      "description": "Side portrait in front of drawings"
     },
     {
       "name": "photo-book-spines",
@@ -732,7 +545,7 @@
       "mime": "image/jpeg",
       "width": 1200,
       "height": 1800,
-      "credit": "Photo by Tom\u00e1\u0161 Hustoles on Burst",
+      "credit": "Photo by Tomáš Hustoles on Burst",
       "source": "https://burst.shopify.com/photos/person-sits-in-corner-of-cafe-by-a-bright-window",
       "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
       "tags": [
@@ -754,7 +567,7 @@
       "mime": "image/jpeg",
       "width": 1800,
       "height": 1200,
-      "credit": "Photo by Tom\u00e1\u0161 Hustoles on Burst",
+      "credit": "Photo by Tomáš Hustoles on Burst",
       "source": "https://burst.shopify.com/photos/person-sits-alone-by-the-window-of-a-quiet-restaurant",
       "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
       "tags": [
@@ -819,7 +632,7 @@
       "mime": "image/jpeg",
       "width": 1350,
       "height": 1800,
-      "credit": "Photo by Tom\u00e1\u0161 Hustoles on Burst",
+      "credit": "Photo by Tomáš Hustoles on Burst",
       "source": "https://burst.shopify.com/photos/self-serve-coffee-shop",
       "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
       "tags": [
@@ -861,7 +674,7 @@
       "mime": "image/jpeg",
       "width": 1200,
       "height": 1800,
-      "credit": "Photo by Giuseppe Mond\u00ec on Burst",
+      "credit": "Photo by Giuseppe Mondì on Burst",
       "source": "https://burst.shopify.com/photos/courtyard-in-the-summer-sun",
       "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
       "tags": [
@@ -905,7 +718,7 @@
       "mime": "image/jpeg",
       "width": 1800,
       "height": 1200,
-      "credit": "Photo by Tom\u00e1\u0161 Hustoles on Burst",
+      "credit": "Photo by Tomáš Hustoles on Burst",
       "source": "https://burst.shopify.com/photos/large-concrete-building-with-people-working-at-desks-inside",
       "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
       "tags": [
@@ -1006,6 +819,213 @@
       "updatedAt": 1797468295245
     },
     {
+      "name": "photo-insp-books-gaze",
+      "base": "photo-insp-books-gaze",
+      "category": "space",
+      "file": "space/photo-insp-books-gaze.jpg",
+      "mime": "image/jpeg",
+      "width": 555,
+      "height": 768,
+      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
+      "source": "~/Documents/LikeBirds/Inspiration/photo/Pasted 2026-12-17 at 11.23.35 AM.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "books",
+        "people",
+        "flash",
+        "inspiration",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder from the inspiration folder: replace before publishing."
+      ],
+      "createdAt": 1797503733417,
+      "updatedAt": 1797503733417
+    },
+    {
+      "name": "photo-insp-camera",
+      "base": "photo-insp-camera",
+      "category": "space",
+      "file": "space/photo-insp-camera.jpg",
+      "mime": "image/jpeg",
+      "width": 736,
+      "height": 920,
+      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
+      "source": "~/Documents/LikeBirds/Inspiration/photo/image 5.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "people",
+        "staged",
+        "inspiration",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder from the inspiration folder: replace before publishing."
+      ],
+      "createdAt": 1797503733417,
+      "updatedAt": 1797503733417
+    },
+    {
+      "name": "photo-insp-faces-behind-books",
+      "base": "photo-insp-faces-behind-books",
+      "category": "space",
+      "file": "space/photo-insp-faces-behind-books.jpg",
+      "mime": "image/jpeg",
+      "width": 735,
+      "height": 910,
+      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
+      "source": "~/Documents/LikeBirds/Inspiration/photo/image 3.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "books",
+        "people",
+        "flash",
+        "staged",
+        "inspiration",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder from the inspiration folder: replace before publishing."
+      ],
+      "createdAt": 1797503733417,
+      "updatedAt": 1797503733417
+    },
+    {
+      "name": "photo-insp-library-play",
+      "base": "photo-insp-library-play",
+      "category": "space",
+      "file": "space/photo-insp-library-play.jpg",
+      "mime": "image/jpeg",
+      "width": 893,
+      "height": 1129,
+      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
+      "source": "~/Documents/LikeBirds/Inspiration/photo/image 9.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "library",
+        "people",
+        "staged",
+        "inspiration",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder from the inspiration folder: replace before publishing."
+      ],
+      "createdAt": 1797503733417,
+      "updatedAt": 1797503733417
+    },
+    {
+      "name": "photo-insp-library-tree",
+      "base": "photo-insp-library-tree",
+      "category": "space",
+      "file": "space/photo-insp-library-tree.jpg",
+      "mime": "image/jpeg",
+      "width": 1746,
+      "height": 1130,
+      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
+      "source": "~/Documents/LikeBirds/Inspiration/photo/image 11.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "library",
+        "interior",
+        "inspiration",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder from the inspiration folder: replace before publishing."
+      ],
+      "createdAt": 1797503733417,
+      "updatedAt": 1797503733417
+    },
+    {
+      "name": "photo-insp-portrait-glasses",
+      "base": "photo-insp-portrait-glasses",
+      "category": "space",
+      "file": "space/photo-insp-portrait-glasses.jpg",
+      "mime": "image/jpeg",
+      "width": 609,
+      "height": 806,
+      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
+      "source": "~/Documents/LikeBirds/Inspiration/photo/image 2.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "portrait",
+        "people",
+        "flash",
+        "inspiration",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder from the inspiration folder: replace before publishing."
+      ],
+      "createdAt": 1797503733417,
+      "updatedAt": 1797503733417
+    },
+    {
+      "name": "photo-insp-reading-floor",
+      "base": "photo-insp-reading-floor",
+      "category": "space",
+      "file": "space/photo-insp-reading-floor.jpg",
+      "mime": "image/jpeg",
+      "width": 970,
+      "height": 1455,
+      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
+      "source": "~/Documents/LikeBirds/Inspiration/photo/image 8.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "books",
+        "people",
+        "staged",
+        "inspiration",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder from the inspiration folder: replace before publishing."
+      ],
+      "createdAt": 1797503733417,
+      "updatedAt": 1797503733417
+    },
+    {
+      "name": "photo-insp-shelf-reach",
+      "base": "photo-insp-shelf-reach",
+      "category": "space",
+      "file": "space/photo-insp-shelf-reach.jpg",
+      "mime": "image/jpeg",
+      "width": 736,
+      "height": 1110,
+      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
+      "source": "~/Documents/LikeBirds/Inspiration/photo/image 10.png",
+      "license": "Unknown, pitch placeholder only",
+      "tags": [
+        "books",
+        "shelf",
+        "people",
+        "inspiration",
+        "placeholder"
+      ],
+      "active": true,
+      "standIn": true,
+      "warnings": [
+        "Placeholder from the inspiration folder: replace before publishing."
+      ],
+      "createdAt": 1797503733417,
+      "updatedAt": 1797503733417
+    },
+    {
       "name": "photo-kitchen",
       "base": "photo-kitchen",
       "category": "space",
@@ -1013,7 +1033,7 @@
       "mime": "image/jpeg",
       "width": 1800,
       "height": 1200,
-      "credit": "Photo by Tom\u00e1\u0161 Hustoles on Burst",
+      "credit": "Photo by Tomáš Hustoles on Burst",
       "source": "https://burst.shopify.com/photos/kitchen-living",
       "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
       "tags": [
@@ -1316,7 +1336,7 @@
       "mime": "image/jpeg",
       "width": 1200,
       "height": 1800,
-      "credit": "Photo by Giuseppe Mond\u00ec on Burst",
+      "credit": "Photo by Giuseppe Mondì on Burst",
       "source": "https://burst.shopify.com/photos/silver-staircase-at-the-museum",
       "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
       "tags": [
@@ -1507,28 +1527,6 @@
       "updatedAt": 1797468295440
     },
     {
-      "name": "texture-book-cloth",
-      "base": "texture-book-cloth",
-      "category": "textures",
-      "file": "textures/texture-book-cloth.jpg",
-      "mime": "image/jpeg",
-      "width": 933,
-      "height": 1400,
-      "credit": "Photo by Safwan Thottoli on Unsplash",
-      "source": "https://unsplash.com/photos/QFQ6vsou7XA",
-      "license": "Unsplash License (free to use, attribution appreciated)",
-      "tags": [
-        "book cloth",
-        "fabric",
-        "texture"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797454537664,
-      "updatedAt": 1797454537664
-    },
-    {
       "name": "texture-brick-aged",
       "base": "texture-brick-aged",
       "category": "textures",
@@ -1549,138 +1547,6 @@
       "warnings": [],
       "createdAt": 1797468255734,
       "updatedAt": 1797468295602
-    },
-    {
-      "name": "texture-brick-grey",
-      "base": "texture-brick-grey",
-      "category": "textures",
-      "file": "textures/texture-brick-grey.jpg",
-      "mime": "image/jpeg",
-      "width": 1400,
-      "height": 934,
-      "credit": "Photo by Shopify Photos on Burst",
-      "source": "https://burst.shopify.com/photos/grey-painted-brick-wall",
-      "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
-      "tags": [
-        "brick",
-        "grey",
-        "texture"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468255841,
-      "updatedAt": 1797468295634
-    },
-    {
-      "name": "texture-brick-red",
-      "base": "texture-brick-red",
-      "category": "textures",
-      "file": "textures/texture-brick-red.jpg",
-      "mime": "image/jpeg",
-      "width": 1400,
-      "height": 933,
-      "credit": "Photo by Matthew Henry on Burst",
-      "source": "https://burst.shopify.com/photos/red-brick-wall-wide-texture",
-      "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
-      "tags": [
-        "brick",
-        "red",
-        "texture"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468255720,
-      "updatedAt": 1797468295573
-    },
-    {
-      "name": "texture-brick-warm",
-      "base": "texture-brick-warm",
-      "category": "textures",
-      "file": "textures/texture-brick-warm.jpg",
-      "mime": "image/jpeg",
-      "width": 1400,
-      "height": 934,
-      "credit": "Photo by Shopify Photos on Burst",
-      "source": "https://burst.shopify.com/photos/indoor-brick-wall-texture",
-      "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
-      "tags": [
-        "brick",
-        "warm",
-        "texture"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468255752,
-      "updatedAt": 1797468295622
-    },
-    {
-      "name": "texture-brick-white",
-      "base": "texture-brick-white",
-      "category": "textures",
-      "file": "textures/texture-brick-white.jpg",
-      "mime": "image/jpeg",
-      "width": 1400,
-      "height": 935,
-      "credit": "Photo by Pegleess Barrios on Burst",
-      "source": "https://burst.shopify.com/photos/white-brick-interior-wall-texture",
-      "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
-      "tags": [
-        "brick",
-        "white",
-        "texture"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468255708,
-      "updatedAt": 1797468295561
-    },
-    {
-      "name": "texture-concrete",
-      "base": "texture-concrete",
-      "category": "textures",
-      "file": "textures/texture-concrete.jpg",
-      "mime": "image/jpeg",
-      "width": 1400,
-      "height": 788,
-      "credit": "Photo by Matthew Henry on Burst",
-      "source": "https://burst.shopify.com/photos/concrete-industrial-walls",
-      "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
-      "tags": [
-        "concrete",
-        "industrial",
-        "texture"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468255855,
-      "updatedAt": 1797468295646
-    },
-    {
-      "name": "texture-deck",
-      "base": "texture-deck",
-      "category": "textures",
-      "file": "textures/texture-deck.jpg",
-      "mime": "image/jpeg",
-      "width": 1400,
-      "height": 933,
-      "credit": "Photo by Ryan Bruce on Burst",
-      "source": "https://burst.shopify.com/photos/deck-and-vines-texture",
-      "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
-      "tags": [
-        "wood",
-        "deck",
-        "texture"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468255903,
-      "updatedAt": 1797468295707
     },
     {
       "name": "texture-paper",
@@ -1725,506 +1591,6 @@
       "warnings": [],
       "createdAt": 1797454537664,
       "updatedAt": 1797454537664
-    },
-    {
-      "name": "texture-wood-bark",
-      "base": "texture-wood-bark",
-      "category": "textures",
-      "file": "textures/texture-wood-bark.jpg",
-      "mime": "image/jpeg",
-      "width": 1400,
-      "height": 933,
-      "credit": "Photo by Matthew Henry on Burst",
-      "source": "https://burst.shopify.com/photos/rotting-wood-texture",
-      "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
-      "tags": [
-        "wood",
-        "bark",
-        "texture"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468255890,
-      "updatedAt": 1797468295672
-    },
-    {
-      "name": "texture-wood-dark",
-      "base": "texture-wood-dark",
-      "category": "textures",
-      "file": "textures/texture-wood-dark.jpg",
-      "mime": "image/jpeg",
-      "width": 1400,
-      "height": 933,
-      "credit": "Photo by Matthew Henry on Burst",
-      "source": "https://burst.shopify.com/photos/black-wood-angle-texture",
-      "license": "Burst Photo License (free for commercial and noncommercial use, attribution appreciated)",
-      "tags": [
-        "wood",
-        "dark",
-        "texture"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797468255875,
-      "updatedAt": 1797468295658
-    },
-    {
-      "name": "likebirds-ink-400-normal",
-      "base": "likebirds-ink",
-      "category": "fonts",
-      "file": "fonts/likebirds-ink-400-normal.woff2",
-      "mime": "font/woff2",
-      "credit": "LikeBirds Studio, Ink-Print Type tool",
-      "source": "Type tool, from Instrument Serif Regular (OFL), default ink settings, seeds 11/23/37/41",
-      "license": "SIL Open Font License (derived from Instrument Serif)",
-      "tags": [
-        "ink-print",
-        "display"
-      ],
-      "active": true,
-      "standIn": false,
-      "createdAt": 1797468899358,
-      "updatedAt": 1797468899358
-    },
-    {
-      "name": "likebirds-ink-400-italic",
-      "base": "likebirds-ink",
-      "category": "fonts",
-      "file": "fonts/likebirds-ink-400-italic.woff2",
-      "mime": "font/woff2",
-      "credit": "LikeBirds Studio, Ink-Print Type tool",
-      "source": "Type tool, from Instrument Serif Italic (OFL), default ink settings, seeds 11/23/37/41",
-      "license": "SIL Open Font License (derived from Instrument Serif)",
-      "tags": [
-        "ink-print",
-        "display"
-      ],
-      "active": true,
-      "standIn": false,
-      "createdAt": 1797468899358,
-      "updatedAt": 1797468899358
-    },
-    {
-      "name": "photo-insp-books-gaze",
-      "base": "photo-insp-books-gaze",
-      "category": "space",
-      "file": "space/photo-insp-books-gaze.jpg",
-      "mime": "image/jpeg",
-      "width": 555,
-      "height": 768,
-      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
-      "source": "~/Documents/LikeBirds/Inspiration/photo/Pasted 2026-12-17 at 11.23.35 AM.png",
-      "license": "Unknown, pitch placeholder only",
-      "tags": [
-        "books",
-        "people",
-        "flash",
-        "inspiration",
-        "placeholder"
-      ],
-      "active": true,
-      "standIn": true,
-      "warnings": [
-        "Placeholder from the inspiration folder: replace before publishing."
-      ],
-      "createdAt": 1797503733417,
-      "updatedAt": 1797503733417
-    },
-    {
-      "name": "photo-insp-shelf-reach",
-      "base": "photo-insp-shelf-reach",
-      "category": "space",
-      "file": "space/photo-insp-shelf-reach.jpg",
-      "mime": "image/jpeg",
-      "width": 736,
-      "height": 1110,
-      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
-      "source": "~/Documents/LikeBirds/Inspiration/photo/image 10.png",
-      "license": "Unknown, pitch placeholder only",
-      "tags": [
-        "books",
-        "shelf",
-        "people",
-        "inspiration",
-        "placeholder"
-      ],
-      "active": true,
-      "standIn": true,
-      "warnings": [
-        "Placeholder from the inspiration folder: replace before publishing."
-      ],
-      "createdAt": 1797503733417,
-      "updatedAt": 1797503733417
-    },
-    {
-      "name": "photo-insp-library-tree",
-      "base": "photo-insp-library-tree",
-      "category": "space",
-      "file": "space/photo-insp-library-tree.jpg",
-      "mime": "image/jpeg",
-      "width": 1746,
-      "height": 1130,
-      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
-      "source": "~/Documents/LikeBirds/Inspiration/photo/image 11.png",
-      "license": "Unknown, pitch placeholder only",
-      "tags": [
-        "library",
-        "interior",
-        "inspiration",
-        "placeholder"
-      ],
-      "active": true,
-      "standIn": true,
-      "warnings": [
-        "Placeholder from the inspiration folder: replace before publishing."
-      ],
-      "createdAt": 1797503733417,
-      "updatedAt": 1797503733417
-    },
-    {
-      "name": "photo-insp-portrait-glasses",
-      "base": "photo-insp-portrait-glasses",
-      "category": "space",
-      "file": "space/photo-insp-portrait-glasses.jpg",
-      "mime": "image/jpeg",
-      "width": 609,
-      "height": 806,
-      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
-      "source": "~/Documents/LikeBirds/Inspiration/photo/image 2.png",
-      "license": "Unknown, pitch placeholder only",
-      "tags": [
-        "portrait",
-        "people",
-        "flash",
-        "inspiration",
-        "placeholder"
-      ],
-      "active": true,
-      "standIn": true,
-      "warnings": [
-        "Placeholder from the inspiration folder: replace before publishing."
-      ],
-      "createdAt": 1797503733417,
-      "updatedAt": 1797503733417
-    },
-    {
-      "name": "photo-insp-faces-behind-books",
-      "base": "photo-insp-faces-behind-books",
-      "category": "space",
-      "file": "space/photo-insp-faces-behind-books.jpg",
-      "mime": "image/jpeg",
-      "width": 735,
-      "height": 910,
-      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
-      "source": "~/Documents/LikeBirds/Inspiration/photo/image 3.png",
-      "license": "Unknown, pitch placeholder only",
-      "tags": [
-        "books",
-        "people",
-        "flash",
-        "staged",
-        "inspiration",
-        "placeholder"
-      ],
-      "active": true,
-      "standIn": true,
-      "warnings": [
-        "Placeholder from the inspiration folder: replace before publishing."
-      ],
-      "createdAt": 1797503733417,
-      "updatedAt": 1797503733417
-    },
-    {
-      "name": "photo-insp-camera",
-      "base": "photo-insp-camera",
-      "category": "space",
-      "file": "space/photo-insp-camera.jpg",
-      "mime": "image/jpeg",
-      "width": 736,
-      "height": 920,
-      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
-      "source": "~/Documents/LikeBirds/Inspiration/photo/image 5.png",
-      "license": "Unknown, pitch placeholder only",
-      "tags": [
-        "people",
-        "staged",
-        "inspiration",
-        "placeholder"
-      ],
-      "active": true,
-      "standIn": true,
-      "warnings": [
-        "Placeholder from the inspiration folder: replace before publishing."
-      ],
-      "createdAt": 1797503733417,
-      "updatedAt": 1797503733417
-    },
-    {
-      "name": "photo-insp-reading-floor",
-      "base": "photo-insp-reading-floor",
-      "category": "space",
-      "file": "space/photo-insp-reading-floor.jpg",
-      "mime": "image/jpeg",
-      "width": 970,
-      "height": 1455,
-      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
-      "source": "~/Documents/LikeBirds/Inspiration/photo/image 8.png",
-      "license": "Unknown, pitch placeholder only",
-      "tags": [
-        "books",
-        "people",
-        "staged",
-        "inspiration",
-        "placeholder"
-      ],
-      "active": true,
-      "standIn": true,
-      "warnings": [
-        "Placeholder from the inspiration folder: replace before publishing."
-      ],
-      "createdAt": 1797503733417,
-      "updatedAt": 1797503733417
-    },
-    {
-      "name": "photo-insp-library-play",
-      "base": "photo-insp-library-play",
-      "category": "space",
-      "file": "space/photo-insp-library-play.jpg",
-      "mime": "image/jpeg",
-      "width": 893,
-      "height": 1129,
-      "credit": "Charles's inspiration folder (Pinterest save), photographer unknown",
-      "source": "~/Documents/LikeBirds/Inspiration/photo/image 9.png",
-      "license": "Unknown, pitch placeholder only",
-      "tags": [
-        "library",
-        "people",
-        "staged",
-        "inspiration",
-        "placeholder"
-      ],
-      "active": true,
-      "standIn": true,
-      "warnings": [
-        "Placeholder from the inspiration folder: replace before publishing."
-      ],
-      "createdAt": 1797503733417,
-      "updatedAt": 1797503733417
-    },
-    {
-      "name": "plan-iso-colour",
-      "base": "plan-iso-colour",
-      "category": "floorplans",
-      "file": "floorplans/plan-iso-colour.jpg",
-      "mime": "image/jpeg",
-      "width": 1376,
-      "height": 768,
-      "credit": "Charles's design option",
-      "source": "~/Documents/LikeBirds/floorplan.tiff",
-      "license": "Charles's own work",
-      "tags": [
-        "isometric",
-        "colour",
-        "placeholder"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797505870321,
-      "updatedAt": 1797505870321,
-      "description": "Isometric floorplan, soft colour wash"
-    },
-    {
-      "name": "plan-iso-line",
-      "base": "plan-iso-line",
-      "category": "floorplans",
-      "file": "floorplans/plan-iso-line.jpg",
-      "mime": "image/jpeg",
-      "width": 1376,
-      "height": 768,
-      "credit": "Charles's design option",
-      "source": "~/Documents/LikeBirds/floorplan1.tiff",
-      "license": "Charles's own work",
-      "tags": [
-        "isometric",
-        "line",
-        "placeholder"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797505870321,
-      "updatedAt": 1797505870321,
-      "description": "Isometric floorplan, clean linework"
-    },
-    {
-      "name": "plan-iso-pencil",
-      "base": "plan-iso-pencil",
-      "category": "floorplans",
-      "file": "floorplans/plan-iso-pencil.jpg",
-      "mime": "image/jpeg",
-      "width": 1376,
-      "height": 768,
-      "credit": "Charles's design option",
-      "source": "~/Documents/LikeBirds/floorplan2.tiff",
-      "license": "Charles's own work",
-      "tags": [
-        "isometric",
-        "pencil",
-        "placeholder"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797505870321,
-      "updatedAt": 1797505870321,
-      "description": "Isometric floorplan, pencil hatching"
-    },
-    {
-      "name": "plan-iso-ink",
-      "base": "plan-iso-ink",
-      "category": "floorplans",
-      "file": "floorplans/plan-iso-ink.jpg",
-      "mime": "image/jpeg",
-      "width": 1376,
-      "height": 768,
-      "credit": "Charles's design option",
-      "source": "~/Documents/LikeBirds/floorplan3.tiff",
-      "license": "Charles's own work",
-      "tags": [
-        "isometric",
-        "ink",
-        "placeholder"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797505870321,
-      "updatedAt": 1797505870321,
-      "description": "Isometric floorplan, bold ink"
-    },
-    {
-      "name": "plan-iso-warm",
-      "base": "plan-iso-warm",
-      "category": "floorplans",
-      "file": "floorplans/plan-iso-warm.jpg",
-      "mime": "image/jpeg",
-      "width": 1376,
-      "height": 768,
-      "credit": "Charles's design option",
-      "source": "~/Documents/LikeBirds/floorplan4.tiff",
-      "license": "Charles's own work",
-      "tags": [
-        "isometric",
-        "colour",
-        "placeholder"
-      ],
-      "active": true,
-      "standIn": false,
-      "warnings": [],
-      "createdAt": 1797505870321,
-      "updatedAt": 1797505870321,
-      "description": "Isometric floorplan, warm wood floors"
-    },
-    {
-      "name": "portrait-glasses",
-      "base": "portrait-glasses",
-      "category": "portraits",
-      "file": "portraits/portrait-glasses.jpg",
-      "mime": "image/jpeg",
-      "width": 400,
-      "height": 530,
-      "credit": "Charles's pick (portrait reference), photographer unknown",
-      "source": "~/Documents/LikeBirds/portrait.png",
-      "license": "Unknown, pitch placeholder only",
-      "tags": [
-        "portrait",
-        "flash",
-        "placeholder"
-      ],
-      "active": true,
-      "standIn": true,
-      "warnings": [
-        "Placeholder portrait: replace with a real member before publishing."
-      ],
-      "createdAt": 1797505870321,
-      "updatedAt": 1797505870321,
-      "description": "Portrait, glasses, flash"
-    },
-    {
-      "name": "portrait-close",
-      "base": "portrait-close",
-      "category": "portraits",
-      "file": "portraits/portrait-close.jpg",
-      "mime": "image/jpeg",
-      "width": 480,
-      "height": 600,
-      "credit": "Charles's pick (portrait reference), photographer unknown",
-      "source": "~/Documents/LikeBirds/portrait2.png",
-      "license": "Unknown, pitch placeholder only",
-      "tags": [
-        "portrait",
-        "placeholder"
-      ],
-      "active": true,
-      "standIn": true,
-      "warnings": [
-        "Placeholder portrait: replace with a real member before publishing."
-      ],
-      "createdAt": 1797505870321,
-      "updatedAt": 1797505870321,
-      "description": "Portrait, close and quiet"
-    },
-    {
-      "name": "portrait-chair",
-      "base": "portrait-chair",
-      "category": "portraits",
-      "file": "portraits/portrait-chair.jpg",
-      "mime": "image/jpeg",
-      "width": 1200,
-      "height": 1499,
-      "credit": "Charles's pick (portrait reference), photographer unknown",
-      "source": "~/Documents/LikeBirds/portrait3.png",
-      "license": "Unknown, pitch placeholder only",
-      "tags": [
-        "portrait",
-        "placeholder"
-      ],
-      "active": true,
-      "standIn": true,
-      "warnings": [
-        "Placeholder portrait: replace with a real member before publishing."
-      ],
-      "createdAt": 1797505870321,
-      "updatedAt": 1797505870321,
-      "description": "Portrait on a chair, window light"
-    },
-    {
-      "name": "portrait-side",
-      "base": "portrait-side",
-      "category": "portraits",
-      "file": "portraits/portrait-side.jpg",
-      "mime": "image/jpeg",
-      "width": 736,
-      "height": 827,
-      "credit": "Charles's pick (portrait reference), photographer unknown",
-      "source": "~/Documents/LikeBirds/sideportrait.png",
-      "license": "Unknown, pitch placeholder only",
-      "tags": [
-        "portrait",
-        "studio",
-        "placeholder"
-      ],
-      "active": true,
-      "standIn": true,
-      "warnings": [
-        "Placeholder portrait: replace with a real member before publishing."
-      ],
-      "createdAt": 1797505870321,
-      "updatedAt": 1797505870321,
-      "description": "Side portrait in front of drawings"
     }
   ]
 }

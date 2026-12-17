@@ -95,9 +95,9 @@ export const three: Template = {
     { key: 'a', label: 'First', kind: 'text', value: 'The homepage' },
     { key: 'b', label: 'Second', kind: 'text', value: 'One month of Instagram' },
     { key: 'c', label: 'Third', kind: 'text', value: 'The Talk poster' },
-    { key: 'p1', label: 'Image 1', kind: 'image', value: 'photo-table-noon', category: ['space', 'layouts'] as any },
-    { key: 'p2', label: 'Image 2', kind: 'image', value: 'photo-book-swap', category: ['space', 'layouts'] as any },
-    { key: 'p3', label: 'Image 3', kind: 'image', value: 'photo-insp-faces-behind-books', category: ['space', 'engravings', 'layouts'] as any },
+    { key: 'p1', label: 'Image 1', kind: 'image', value: 'photo-table-noon', category: ['space'] as any },
+    { key: 'p2', label: 'Image 2', kind: 'image', value: 'photo-book-swap', category: ['space'] as any },
+    { key: 'p3', label: 'Image 3', kind: 'image', value: 'photo-insp-faces-behind-books', category: ['space', 'engravings'] as any },
   ],
   draw(e, d) {
     stock(e, 'green');

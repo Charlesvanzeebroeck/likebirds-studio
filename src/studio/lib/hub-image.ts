@@ -139,7 +139,7 @@ export function guessCategory(name: string, mime: string): string | null {
   const n = name.toLowerCase();
   const map: [RegExp, string][] = [
     [/^logo-/, 'logos'], [/^bird-/, 'engravings'], [/^floorplan-/, 'floorplans'], [/^portrait-/, 'portraits'],
-    [/^photo-/, 'space'], [/^texture-/, 'textures'], [/^cover-/, 'covers'], [/^layout-/, 'layouts'],
+    [/^photo-/, 'space'], [/^texture-/, 'textures'], [/^cover-/, 'covers'],
   ];
   for (const [re, c] of map) if (re.test(n)) return c;
   return null;
