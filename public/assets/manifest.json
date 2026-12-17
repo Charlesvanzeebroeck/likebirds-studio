@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1797463910502,
+  "updatedAt": 1797468899358,
   "assets": [
     {
       "name": "bird-swallow",
@@ -69,6 +69,42 @@
       "standIn": true,
       "createdAt": 1797463910502,
       "updatedAt": 1797463910502
+    },
+    {
+      "name": "likebirds-ink-400-normal",
+      "base": "likebirds-ink",
+      "category": "fonts",
+      "file": "fonts/likebirds-ink-400-normal.woff2",
+      "mime": "font/woff2",
+      "credit": "LikeBirds Studio, Ink-Print Type tool",
+      "source": "Type tool, from Instrument Serif Regular (OFL), default ink settings, seeds 11/23/37/41",
+      "license": "SIL Open Font License (derived from Instrument Serif)",
+      "tags": [
+        "ink-print",
+        "display"
+      ],
+      "active": true,
+      "standIn": false,
+      "createdAt": 1797468899358,
+      "updatedAt": 1797468899358
+    },
+    {
+      "name": "likebirds-ink-400-italic",
+      "base": "likebirds-ink",
+      "category": "fonts",
+      "file": "fonts/likebirds-ink-400-italic.woff2",
+      "mime": "font/woff2",
+      "credit": "LikeBirds Studio, Ink-Print Type tool",
+      "source": "Type tool, from Instrument Serif Italic (OFL), default ink settings, seeds 11/23/37/41",
+      "license": "SIL Open Font License (derived from Instrument Serif)",
+      "tags": [
+        "ink-print",
+        "display"
+      ],
+      "active": true,
+      "standIn": false,
+      "createdAt": 1797468899358,
+      "updatedAt": 1797468899358
     }
   ]
 }

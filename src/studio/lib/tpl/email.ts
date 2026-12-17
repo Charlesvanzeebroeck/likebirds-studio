@@ -11,12 +11,19 @@ import { REAL, DRAFT } from './content';
 export type EmailTemplate = { id: string; label: string; use: string; fields: Field[]; html(d: Data, tok: Tok, origin: string): string };
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const q = (f: Record<string, string>) => Object.fromEntries(Object.entries(f ?? {}).map(([k, v]) => [k, String(v).replace(/"/g, "'")])) as Record<string, string>;
 const paras = (s: string, style: string) => s.split(/\n{2,}/).map((p) => `<p style="${style}">${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
 
+/** @font-face for the token fonts with absolute URLs (Apple Mail and the preview load them; others fall back to the stack). */
+const faces = (tok: Tok, origin: string) => {
+  const ff = (tok.type?.fontFiles ?? []) as { family: string; src: string; weight?: string; style?: string }[];
+  return ff.length ? `<style>${ff.map((f) => `@font-face{font-family:'${f.family}';src:url(${origin}${f.src}) format('woff2');font-weight:${f.weight ?? 400};font-style:${f.style ?? 'normal'}}`).join('')}</style>` : '';
+};
+
 function shell(tok: Tok, origin: string, d: Data, inner: string) {
-  const c = tok.color, f = tok.type.family;
+  const c = tok.color, f = q(tok.type.family);
   const img = d.photo ? `<tr><td><img src="${origin}${d.photo}" width="600" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>` : '';
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(d.subject ?? '')}</title></head>
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(d.subject ?? '')}</title>${faces(tok, origin)}</head>
 <body style="margin:0;padding:0;background:${c['paper-alt']}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${c['paper-alt']}"><tr><td align="center" style="padding:32px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:100%;background:${c.paper}">
@@ -27,7 +34,7 @@ ${img}
 </table></td></tr></table></body></html>`;
 }
 
-const h1 = (tok: Tok, s: string) => `<h1 style="margin:0 0 20px;font-family:${tok.type.family.display};font-weight:400;font-size:44px;line-height:1.02;color:${tok.color.ink}">${esc(s)}</h1>`;
+const h1 = (tok: Tok, s: string) => `<h1 style="margin:0 0 20px;font-family:${q(tok.type.family).display};font-weight:400;font-size:44px;line-height:1.02;color:${tok.color.ink}">${esc(s)}</h1>`;
 const body = (tok: Tok, s: string) => paras(s, `margin:0 0 16px`);
 const line = (tok: Tok, s: string) => `<p style="margin:24px 0 0;color:${tok.color.accent}">${esc(s)}</p>`;
 
@@ -76,8 +83,8 @@ export const signature: EmailTemplate = {
     { key: 'role', label: 'Role', kind: 'text', value: 'Founder' },
     { key: 'phone', label: 'Phone', kind: 'text', value: '' },
   ],
-  html: (d, tok) => `<table role="presentation" cellpadding="0" cellspacing="0" style="font-family:${tok.type.family.text};font-size:13px;line-height:1.5;color:${tok.color.ink}">
-<tr><td style="padding:0 0 6px;font-family:${tok.type.family.display};font-size:22px">${esc(d.name)}</td></tr>
+  html: (d, tok) => `<table role="presentation" cellpadding="0" cellspacing="0" style="font-family:${q(tok.type.family).text};font-size:13px;line-height:1.5;color:${tok.color.ink}">
+<tr><td style="padding:0 0 6px;font-family:${q(tok.type.family).display};font-size:22px">${esc(d.name)}</td></tr>
 <tr><td style="color:${tok.color['ink-muted']}">${esc(d.role)}, LikeBirds${d.phone ? ` · ${esc(d.phone)}` : ''}</td></tr>
 <tr><td style="padding-top:6px">${esc(REAL.place)} · <a href="https://likebirds.be" style="color:${tok.color.accent}">likebirds.be</a></td></tr></table>`,
 };

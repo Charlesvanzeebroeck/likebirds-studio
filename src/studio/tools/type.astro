@@ -21,7 +21,7 @@ const displayStack: string = dir?.type?.family?.display ?? '';
 const inkStack: string = dir?.type?.family?.ink ?? '';
 const files: { family: string; src: string }[] = dir?.type?.fontFiles ?? [];
 // The direction's display font file is the default base, once there is one.
-const defaultBase = files.find((f) => displayStack.includes(f.family) && !inkStack.startsWith(`"${f.family}"`)) ?? null;
+const defaultBase = files.find((f) => displayStack.includes(f.family) && !inkStack.replace(/^["']/, '').startsWith(f.family)) ?? null;
 const boot = { lines, defaultBase };
 ---
 <StudioLayout title="Ink-Print Type" wide>
@@ -447,7 +447,8 @@ const boot = { lines, defaultBase };
       d.type.fontFiles = (d.type.fontFiles ?? []).filter((f: any) => !(f.family === family && f.weight === weight && f.style === style));
       d.type.fontFiles.push({ family, src: `/assets/${w.file}`, weight, style });
       const fallback = d.type.family.display || 'serif';
-      d.type.family.ink = `"${family}", ${fallback}`;
+      // Single quotes so the stack also fits inside HTML style="" attributes (email templates).
+      d.type.family.ink = `'${family}', ${fallback}`;
       await putTokens(t);
       toast(`Registered "${family}" as type.family.ink in ${d.label ?? t.meta.activeDirection}`);
       info.textContent = `Registered: /assets/${w.file} · type.family.ink = "${family}", ${fallback}`;
